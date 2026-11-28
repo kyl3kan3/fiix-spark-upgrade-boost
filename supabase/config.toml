@@ -79,3 +79,7 @@ verify_jwt = false
 # verify_jwt=false: AutoSEO webhook; Bearer AUTOSEO_WEBHOOK_TOKEN.
 [functions.receive-article]
 verify_jwt = false
+
+# verify_jwt=false: Public; one-time token from email_unsubscribe_tokens (anon apikey only).
+[functions.handle-email-unsubscribe]
+verify_jwt = false

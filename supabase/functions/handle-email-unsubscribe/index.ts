@@ -1,0 +1,115 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { corsHeadersForRequest } from '../_shared/cors.ts'
+
+function jsonResponse(req: Request, data: Record<string, unknown>, status = 200): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' },
+  })
+}
+
+Deno.serve(async (req) => {
+  const corsHeaders = corsHeadersForRequest(req)
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders })
+  }
+
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return jsonResponse(req, { error: 'Method not allowed' }, 405)
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')
+  const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+
+  if (!supabaseUrl || !supabaseServiceKey) {
+    return jsonResponse(req, { error: 'Server configuration error' }, 500)
+  }
+
+  const url = new URL(req.url)
+  let token: string | null = url.searchParams.get('token')
+
+  if (req.method === 'POST') {
+    const contentType = req.headers.get('content-type') ?? ''
+    if (contentType.includes('application/x-www-form-urlencoded')) {
+      const formText = await req.text()
+      const params = new URLSearchParams(formText)
+      if (!params.get('List-Unsubscribe')) {
+        const formToken = params.get('token')
+        if (formToken) {
+          token = formToken
+        }
+      }
+    } else {
+      try {
+        const body = await req.json()
+        if (body.token) {
+          token = body.token
+        }
+      } catch {
+        // Fall through — token may be query-only.
+      }
+    }
+  }
+
+  if (!token) {
+    return jsonResponse(req, { error: 'Token is required' }, 400)
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+    auth: { persistSession: false },
+  })
+
+  const { data: tokenRecord, error: lookupError } = await supabase
+    .from('email_unsubscribe_tokens')
+    .select('*')
+    .eq('token', token)
+    .maybeSingle()
+
+  if (lookupError || !tokenRecord) {
+    return jsonResponse(req, { error: 'Invalid or expired token' }, 404)
+  }
+
+  if (tokenRecord.used_at) {
+    return jsonResponse(req, { valid: false, reason: 'already_unsubscribed' })
+  }
+
+  if (req.method === 'GET') {
+    return jsonResponse(req, { valid: true })
+  }
+
+  const { data: updated, error: updateError } = await supabase
+    .from('email_unsubscribe_tokens')
+    .update({ used_at: new Date().toISOString() })
+    .eq('token', token)
+    .is('used_at', null)
+    .select()
+    .maybeSingle()
+
+  if (updateError) {
+    console.error('Failed to mark token as used', { error: updateError, token })
+    return jsonResponse(req, { error: 'Failed to process unsubscribe' }, 500)
+  }
+
+  if (!updated) {
+    return jsonResponse(req, { success: false, reason: 'already_unsubscribed' })
+  }
+
+  const { error: suppressError } = await supabase
+    .from('suppressed_emails')
+    .upsert(
+      { email: tokenRecord.email.toLowerCase(), reason: 'unsubscribe' },
+      { onConflict: 'email' },
+    )
+
+  if (suppressError) {
+    console.error('Failed to suppress email', {
+      error: suppressError,
+      email: tokenRecord.email,
+    })
+    return jsonResponse(req, { error: 'Failed to process unsubscribe' }, 500)
+  }
+
+  console.log('Email unsubscribed', { email: tokenRecord.email })
+
+  return jsonResponse(req, { success: true })
+})
