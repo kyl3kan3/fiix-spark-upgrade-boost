@@ -122,6 +122,12 @@ checkEntrypoints("deno.generated.json", generatedEntrypoints);
 const corsTests = [
   path.join("supabase", "functions", "_shared", "cors.test.ts"),
   path.join("supabase", "functions", "mcp", "cors.test.ts"),
+  path.join(
+    "supabase",
+    "functions",
+    "handle-email-unsubscribe",
+    "request-token.test.ts",
+  ),
 ];
 const denoConfig = path.join("supabase", "functions", "deno.json");
 const testCommand = useInstalledDeno ? "deno" : process.execPath;
