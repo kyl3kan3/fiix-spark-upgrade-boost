@@ -31,10 +31,7 @@ async function completeUnsubscribe(
     .upsert({ email: normalized, reason: 'unsubscribe' }, { onConflict: 'email' })
 
   if (suppressError) {
-    console.error('Failed to upsert suppressed_emails', {
-      code: suppressError.code,
-      message: suppressError.message,
-    })
+    console.error('Failed to upsert suppressed_emails', { code: suppressError.code })
     return { kind: 'error', status: 500, message: 'Failed to process unsubscribe' }
   }
 
@@ -47,10 +44,7 @@ async function completeUnsubscribe(
     .maybeSingle()
 
   if (updateError) {
-    console.error('Failed to mark unsubscribe token used', {
-      code: updateError.code,
-      message: updateError.message,
-    })
+    console.error('Failed to mark unsubscribe token used', { code: updateError.code })
     return { kind: 'error', status: 500, message: 'Failed to process unsubscribe' }
   }
 
@@ -68,7 +62,6 @@ async function completeUnsubscribe(
   if (suppressedLookupError) {
     console.error('Failed to verify suppression after token update race', {
       code: suppressedLookupError.code,
-      message: suppressedLookupError.message,
     })
     return { kind: 'error', status: 500, message: 'Failed to process unsubscribe' }
   }
@@ -115,10 +108,7 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   if (lookupError) {
-    console.error('Failed to look up unsubscribe token', {
-      code: lookupError.code,
-      message: lookupError.message,
-    })
+    console.error('Failed to look up unsubscribe token', { code: lookupError.code })
     return jsonResponse(req, { error: 'Failed to validate token' }, 500)
   }
 

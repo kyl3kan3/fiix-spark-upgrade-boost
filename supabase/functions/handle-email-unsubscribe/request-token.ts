@@ -13,11 +13,8 @@ export async function extractUnsubscribeToken(
   if (contentType.includes('application/x-www-form-urlencoded')) {
     const formText = await req.text()
     const params = new URLSearchParams(formText)
-    // RFC 8058 one-click: token stays on the query string; otherwise read form body.
-    if (!params.get('List-Unsubscribe')) {
-      const formToken = params.get('token')
-      if (formToken) token = formToken
-    }
+    const formToken = params.get('token')
+    if (formToken) token = formToken
     return token
   }
 
