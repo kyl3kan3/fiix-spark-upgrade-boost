@@ -53,7 +53,7 @@ function extractCanonical(html: string): string | null {
 }
 
 function extractTitle(html: string): string | null {
-  const m = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+  const m = html.match(/<title\b[^>]*>([^<]+)<\/title>/i);
   return m ? m[1].trim() : null;
 }
 
