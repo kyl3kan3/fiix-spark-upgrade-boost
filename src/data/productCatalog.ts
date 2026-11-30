@@ -244,6 +244,10 @@ export const ORGANIZATION_JSON_LD = {
     name: "Decent4",
     url: "https://decent4.com/",
   },
+  sameAs: [
+    "https://decent4.com/work/maintenease/",
+    "https://decent4.com/",
+  ],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",

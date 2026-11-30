@@ -1,0 +1,17 @@
+{
+  "name": "MaintenEase",
+  "legalEntity": "Decent4 LLC",
+  "parentOrganization": "https://decent4.com/",
+  "url": "https://maintenease.com/",
+  "category": "CMMS & Preventive Maintenance Software",
+  "pricing": [
+    { "plan": "Starter", "priceUsd": 49, "billing": "monthly", "includedSeats": 2, "trialDays": 7 },
+    { "plan": "Pro", "priceUsd": 129, "billing": "monthly", "includedSeats": 4 },
+    { "plan": "Business", "priceUsd": 299, "billing": "monthly", "includedSeats": 4 }
+  ],
+  "supportEmail": "support@maintenease.com",
+  "llmsTxt": "https://maintenease.com/llms.txt",
+  "llmsFullTxt": "https://maintenease.com/llms-full.txt",
+  "sameAs": ["https://decent4.com/work/maintenease/", "https://decent4.com/"],
+  "lastVerified": "2026-11-30"
+}
