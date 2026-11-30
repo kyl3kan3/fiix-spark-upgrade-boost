@@ -39,9 +39,9 @@ export const maintenanceTemplates: MaintenanceTemplate[] = [
   {
     slug: "maintenance-log-template",
     title: "Maintenance Log Template",
-    metaTitle: "Free Maintenance Log Template (CSV Download) | MaintenEase",
+    metaTitle: "Free Equipment Maintenance Log Template (Excel & CSV) | MaintenEase",
     metaDescription:
-      "Free maintenance log template (CSV): record date, asset, location, technician, labor, parts cost, status, and next service due.",
+      "Download a free equipment maintenance log template for Excel, Google Sheets & CSV: track date, asset, technician, labor, parts cost, status, and next service due.",
     h1: "Free maintenance log template (CSV)",
     eyebrow: "Free CSV template",
     intro:
@@ -300,9 +300,9 @@ export const maintenanceTemplates: MaintenanceTemplate[] = [
   {
     slug: "preliminary-hazard-analysis-template",
     title: "Preliminary Hazard Analysis Template",
-    metaTitle: "Preliminary Hazard Analysis Template (Free PHA Worksheet)",
+    metaTitle: "Preliminary Hazard Analysis Template (Free Excel & CSV PHA Worksheet)",
     metaDescription:
-      "Download a free preliminary hazard analysis template for tasks, hazards, causes, consequences, risk ratings, controls, owners, and corrective work orders.",
+      "Download a free preliminary hazard analysis (PHA) template for Excel & CSV: screen tasks, hazards, causes, risk ratings, controls, owners, and corrective work orders.",
     h1: "Free preliminary hazard analysis template",
     eyebrow: "Free PHA worksheet",
     intro:
