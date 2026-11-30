@@ -96,8 +96,13 @@ const MroReorderPointCalculatorPage = () => {
         <meta property="og:title" content={PAGE.metaTitle} />
         <meta property="og:description" content={PAGE.metaDescription} />
         <meta property="og:url" content={CANONICAL_URL} />
+        {jsonLd.map((block, index) => (
+          <script key={index} type="application/ld+json">
+            {JSON.stringify(block)}
+          </script>
+        ))}
       </Helmet>
-      <MarketingJsonLd data={jsonLd} />
+      <MarketingJsonLd />
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
         <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted-foreground">
