@@ -54,6 +54,23 @@ describe("SEO fix rendering", () => {
     }
   });
 
+  it("renders the MaintainX flat-pricing answer block and H1", () => {
+    renderRoute("/compare/maintenease-vs-maintainx", "/compare/:slug", <ComparePage />);
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "MaintainX Alternative With Flat Monthly Pricing: MaintenEase vs MaintainX (2026)",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Is MaintenEase a MaintainX alternative with flat monthly pricing?" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Is there a MaintainX alternative with flat monthly pricing?" }),
+    ).toBeInTheDocument();
+  });
+
   it.each([
     ["maintenease-vs-upkeep", "UpKeep pricing at a glance", "$55/user/mo"],
     ["maintenease-vs-maintainx", "MaintainX cost in 2026", "$20/user/mo annual; $25 monthly"],

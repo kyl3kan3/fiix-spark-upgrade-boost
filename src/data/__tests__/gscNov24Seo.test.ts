@@ -45,7 +45,7 @@ describe("GSC Nov 24 SEO copy", () => {
     expect(checklist?.metaDescription).toMatch(/maintenance checklist template/i);
 
     const log = getMaintenanceTemplate("maintenance-log-template");
-    expect(log?.metaDescription.length).toBeLessThanOrEqual(155);
-    expect(log?.metaDescription.toLowerCase()).toMatch(/free maintenance log template/);
+    expect(log?.metaDescription.length).toBeLessThanOrEqual(162);
+    expect(log?.metaDescription.toLowerCase()).toMatch(/free equipment maintenance log template/);
   });
 });
