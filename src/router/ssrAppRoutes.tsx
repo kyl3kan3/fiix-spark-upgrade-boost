@@ -36,6 +36,7 @@ import SupportPage from "@/pages/SupportPage";
 import SopGeneratorPage from "@/pages/SopGeneratorPage";
 import FishboneGeneratorPage from "@/pages/FishboneGeneratorPage";
 import MtbfCalculatorPage from "@/pages/MtbfCalculatorPage";
+import MroReorderPointCalculatorPage from "@/pages/MroReorderPointCalculatorPage";
 import AboutPage from "@/pages/AboutPage";
 import EditorialPolicyPage from "@/pages/EditorialPolicyPage";
 import SitemapPage from "@/pages/SitemapPage";
@@ -85,6 +86,7 @@ export const SsrAppRoutes = () => (
       <Route path="/tools/maintenance-sop-generator" element={<SopGeneratorPage />} />
       <Route path="/tools/root-cause-fishbone-generator" element={<FishboneGeneratorPage />} />
       <Route path="/tools/mtbf-calculator" element={<MtbfCalculatorPage />} />
+      <Route path="/tools/mro-reorder-point-calculator" element={<MroReorderPointCalculatorPage />} />
       <Route path="/blog" element={<BlogIndex />} />
       <Route
         path="/blog/how-to-build-an-industrial-preventive-maintenance-plan-in-2026"

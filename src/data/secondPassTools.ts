@@ -1,5 +1,9 @@
 export type SecondPassToolPage = {
-  slug: "maintenance-sop-generator" | "root-cause-fishbone-generator" | "mtbf-calculator";
+  slug:
+    | "maintenance-sop-generator"
+    | "root-cause-fishbone-generator"
+    | "mtbf-calculator"
+    | "mro-reorder-point-calculator";
   path: string;
   /** Ancestor pages for the visible breadcrumb and BreadcrumbList JSON-LD. */
   breadcrumbs?: { label: string; href: string }[];
@@ -169,6 +173,57 @@ export const SECOND_PASS_TOOL_PAGES: SecondPassToolPage[] = [
       { label: "MTTR: what drives repair time", href: "/learn/mttr" },
       { label: "Maintenance KPI reference", href: "/learn/cmms-benchmarks-2026" },
       { label: "Root-cause fishbone generator", href: "/tools/root-cause-fishbone-generator" },
+    ],
+  },
+  {
+    slug: "mro-reorder-point-calculator",
+    path: "/tools/mro-reorder-point-calculator",
+    eyebrow: "Free MRO inventory utility",
+    metaTitle: "Free MRO Reorder Point & Safety Stock Calculator | MaintenEase",
+    metaDescription:
+      "Calculate MRO spare parts reorder point (ROP), safety stock, min/max levels, and carrying value from daily usage and supplier lead time.",
+    h1: "MRO reorder point & safety stock calculator",
+    intro:
+      "Set practical min/max levels for MRO supplies and critical spare parts without guessing. Enter average and peak daily usage alongside supplier lead time to calculate your exact safety stock, reorder point, and carrying value.",
+    published: "2026-11-30",
+    updated: "2026-11-30",
+    sections: [
+      {
+        heading: "How the MRO reorder point formula works",
+        body: "A spare-parts reorder point equals expected usage during supplier lead time plus a safety stock buffer: ROP = (Average Daily Usage × Average Lead Time) + Safety Stock. Using worst-case usage and lead time for safety stock keeps critical equipment running when deliveries slip.",
+      },
+      {
+        heading: "Separating critical spares from MRO consumables",
+        body: "Consumables like filters, belts, fasteners, and lubricants turn steadily and fit standard min/max reorder points well. Insurance spares for critical assets may sit unused for years — base their min stock on downtime cost and supplier lead time rather than average daily burn.",
+      },
+      {
+        heading: "Closing the loop in your CMMS storeroom",
+        body: "Reorder points only stay accurate when parts are checked out against work orders and received against purchase orders. Reviewing slow-moving MRO stock every six months prevents storeroom cash from getting locked in obsolete parts.",
+      },
+    ],
+    faqs: [
+      {
+        q: "How do you calculate an MRO reorder point?",
+        a: "Multiply average daily usage by average supplier lead time in days, then add safety stock. For example, 2 units/day over a 10-day lead time plus 44 units of safety stock sets a reorder point of 64 units.",
+      },
+      {
+        q: "How do you calculate MRO safety stock?",
+        a: "A practical storeroom formula is Safety Stock = (Maximum Daily Usage × Maximum Lead Time) − (Average Daily Usage × Average Lead Time). It buffers against both demand spikes and late vendor shipments.",
+      },
+      {
+        q: "What should the max stock level be for MRO supplies?",
+        a: "Set target max stock equal to your reorder point plus your standard reorder quantity (or economic order quantity). When stock drops to the reorder point, ordering that quantity brings inventory back toward max as the shipment arrives.",
+      },
+      {
+        q: "What counts as MRO inventory?",
+        a: "MRO (Maintenance, Repair, and Operations) inventory includes spare parts, bearings, belts, filters, seals, fasteners, lubricants, electrical components, PPE, tools, and facility consumables used to keep equipment and buildings running.",
+      },
+    ],
+    related: [
+      { label: "What is MRO? Supplies & supply chain guide", href: "/learn/mro" },
+      { label: "Free MTBF calculator", href: "/tools/mtbf-calculator" },
+      { label: "Free equipment maintenance log template", href: "/templates/maintenance-log-template" },
+      { label: "Asset tracking software", href: "/solutions/asset-tracking-software" },
     ],
   },
 ];

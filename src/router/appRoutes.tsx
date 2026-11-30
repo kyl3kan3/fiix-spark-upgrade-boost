@@ -43,6 +43,7 @@ const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const SopGeneratorPage = lazy(() => import("@/pages/SopGeneratorPage"));
 const FishboneGeneratorPage = lazy(() => import("@/pages/FishboneGeneratorPage"));
 const MtbfCalculatorPage = lazy(() => import("@/pages/MtbfCalculatorPage"));
+const MroReorderPointCalculatorPage = lazy(() => import("@/pages/MroReorderPointCalculatorPage"));
 const AboutPage = lazy(() => import("@/pages/AboutPage"));
 const EditorialPolicyPage = lazy(() => import("@/pages/EditorialPolicyPage"));
 const SitemapPage = lazy(() => import("@/pages/SitemapPage"));
@@ -91,6 +92,7 @@ export const AppRoutes = ({ skipRouteSuspense = false }: { skipRouteSuspense?: b
         <Route path="/tools/maintenance-sop-generator" element={<SopGeneratorPage />} />
         <Route path="/tools/root-cause-fishbone-generator" element={<FishboneGeneratorPage />} />
         <Route path="/tools/mtbf-calculator" element={<MtbfCalculatorPage />} />
+        <Route path="/tools/mro-reorder-point-calculator" element={<MroReorderPointCalculatorPage />} />
 
         <Route path="/blog" element={<BlogIndex />} />
         <Route

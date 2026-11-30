@@ -27,6 +27,7 @@ const INDEXABLE_ROUTES = new Set([
   "/tools/maintenance-sop-generator",
   "/tools/root-cause-fishbone-generator",
   "/tools/mtbf-calculator",
+  "/tools/mro-reorder-point-calculator",
   "/support",
   "/about",
   "/editorial-policy",

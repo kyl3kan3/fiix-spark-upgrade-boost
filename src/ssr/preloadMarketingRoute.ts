@@ -28,6 +28,7 @@ const exact: Record<string, Loader> = {
   "/tools/maintenance-sop-generator": () => import("@/pages/SopGeneratorPage"),
   "/tools/root-cause-fishbone-generator": () => import("@/pages/FishboneGeneratorPage"),
   "/tools/mtbf-calculator": () => import("@/pages/MtbfCalculatorPage"),
+  "/tools/mro-reorder-point-calculator": () => import("@/pages/MroReorderPointCalculatorPage"),
   "/blog": () => import("@/pages/BlogIndex"),
   "/landing": () => import("@/pages/Landing"),
 };

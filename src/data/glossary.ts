@@ -647,7 +647,7 @@ export const glossary: GlossaryTerm[] = [
  },
  {
  heading: "MRO best practices",
- body: "Standardize on as few part numbers as possible; consolidate suppliers to negotiate better terms; lock the storeroom and require check-out; do a quarterly cycle count rather than an annual full inventory; and review the slow-moving list every six months to write off true obsolescence.",
+ body: "Standardize on as few part numbers as possible; consolidate suppliers to negotiate better terms; lock the storeroom and require check-out; do a quarterly cycle count rather than an annual full inventory; set min/max levels with our [free MRO reorder point & safety stock calculator](/tools/mro-reorder-point-calculator); and review the slow-moving list every six months to write off true obsolescence.",
  },
  ],
  faqs: [
