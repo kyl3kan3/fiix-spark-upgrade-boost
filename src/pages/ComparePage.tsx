@@ -104,6 +104,24 @@ const ComparePage = () => {
         </Button>
       </section>
 
+      {c.directAnswer ? (
+        <section className="container mx-auto max-w-3xl px-4 pb-8">
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 shadow-sm sm:p-8">
+            <h2 className="font-headline text-xl font-bold text-foreground text-balance sm:text-2xl">
+              {c.directAnswer.heading}
+            </h2>
+            {c.directAnswer.paragraphs.map((p, i) => (
+              <p key={i} className="mt-4 text-muted-foreground leading-relaxed text-pretty">{p}</p>
+            ))}
+            <p className="mt-4 text-sm">
+              <Link to="/pricing" className="font-medium text-primary underline underline-offset-4 hover:text-primary/80">
+                See full plan details on the pricing page
+              </Link>
+            </p>
+          </div>
+        </section>
+      ) : null}
+
       {c.pricingTable ? (
         <section className="container mx-auto max-w-4xl px-4 pb-16">
           <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">

@@ -902,6 +902,9 @@ const compareRoutes: Route[] = comparisons.map((c) => ({
   h1: c.h1,
   intro: c.intro,
   sections: [
+    ...(c.directAnswer
+      ? [{ heading: c.directAnswer.heading, body: c.directAnswer.paragraphs.join(" ") }]
+      : []),
     ...(c.pricingTable ? [{ heading: c.pricingTable.heading, body: c.pricingTable.summary }] : []),
     ...(c.sections ?? []).map((s) => ({ heading: s.heading, body: s.paragraphs.join(" ") })),
     ...c.differentiators.map((d) => ({ heading: d.title, body: d.body })),

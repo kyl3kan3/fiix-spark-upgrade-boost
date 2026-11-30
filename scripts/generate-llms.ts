@@ -130,6 +130,9 @@ function compareMd(c: (typeof comparisons)[number]) {
   const competitorPrice = c.competitorPricePerUser === null
     ? `${c.competitor} requires a custom estimate and does not publish a fixed dollar price.`
     : `${c.competitor}'s listed ${c.competitorPlan} plan is $${c.competitorPricePerUser}/user/mo (publicly listed pricing as of 2026 — verify with the vendor).`;
+  const directAnswer = c.directAnswer
+    ? `## ${c.directAnswer.heading}\n\n${c.directAnswer.paragraphs.join("\n\n")}\n\n`
+    : "";
   const narrative = c.sections?.length
     ? `\n\n${c.sections.map((section) => `## ${section.heading}\n\n${section.paragraphs.join("\n\n")}`).join("\n\n")}`
     : "";
@@ -144,7 +147,7 @@ Canonical URL: ${SITE}/compare/${c.slug}
 
 ${c.intro}
 
-${pricingTable}## Side-by-side
+${directAnswer}${pricingTable}## Side-by-side
 
 | Feature | MaintenEase | ${c.competitor} (${c.competitorPlan}) |
 | --- | --- | --- |

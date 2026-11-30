@@ -68,12 +68,13 @@ describe("comparisons data", () => {
     expect(JSON.stringify(maintainx)).toContain("$15 monthly rate");
   });
 
-  it("uses the six visible page-specific MaintainX FAQs verbatim in schema", () => {
+  it("uses the seven visible page-specific MaintainX FAQs verbatim in schema", () => {
     const comparison = getComparison("maintenease-vs-maintainx");
     expect(comparison).toBeDefined();
 
     const schemaFaqs = getFaqSchemaEntries(comparison!);
-    expect(schemaFaqs).toHaveLength(6);
-    expect(schemaFaqs).toEqual(comparison!.faqs.slice(0, 6));
+    expect(schemaFaqs).toHaveLength(7);
+    expect(schemaFaqs).toEqual(comparison!.faqs.slice(0, 7));
+    expect(schemaFaqs[0].q).toBe("Is there a MaintainX alternative with flat monthly pricing?");
   });
 });

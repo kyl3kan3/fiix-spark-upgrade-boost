@@ -10,8 +10,14 @@
  * rather than asserted as missing, so the comparison stays fair and defensible.
  */
 import {
+  COMMON_PLAN_FACTS,
+  EXTRA_BUSINESS_SEAT_MONTHLY,
+  PLAN_CAPACITY_SUMMARY,
+  PLAN_SEAT_SUMMARY,
   PLAN_BY_TIER,
   PRODUCT_LAST_MODIFIED,
+  PRODUCT_PLANS,
+  PRODUCT_TRIAL_SUMMARY,
   getMaintenEaseTeamPrice,
 } from "@/data/productCatalog";
 
@@ -80,6 +86,17 @@ export type Comparison = {
   datePublished?: string;
   /** ISO date (YYYY-MM-DD) of the last substantive content change. */
   dateModified?: string;
+  /** Snippet-friendly answer block rendered below the hero (optional). */
+  directAnswer?: { heading: string; paragraphs: string[] };
+};
+
+/** Factual MaintenEase plan summary for comparison SEO blocks — values from productCatalog only. */
+const maintenEasePublishedPlanAnswer = () => {
+  const planLines = PRODUCT_PLANS.map(
+    (plan) =>
+      `${plan.name} is $${plan.monthlyPrice}/month with ${plan.includedSeats} included seat${plan.includedSeats === 1 ? "" : "s"}`,
+  ).join("; ");
+  return `${planLines}. Additional Business seats are $${EXTRA_BUSINESS_SEAT_MONTHLY}/month each. ${PLAN_CAPACITY_SUMMARY} ${PRODUCT_TRIAL_SUMMARY} ${COMMON_PLAN_FACTS.find((fact) => fact.startsWith("Free onboarding")) ?? "Free onboarding and data import"}.`;
 };
 
 /** Standard, honest comparison rows for a per-seat competitor. */
@@ -331,12 +348,19 @@ export const comparisons: Comparison[] = [
     // publication record exists in the squashed history, so publication is
     // recorded as the same date rather than fabricating an older one.
     datePublished: "2026-07-25",
-    dateModified: "2026-11-14",
-    metaTitle: "MaintainX Pricing 2026 vs MaintenEase: Team Cost",
+    dateModified: "2026-11-30",
+    metaTitle: "MaintainX Alternative With Flat Monthly Pricing: MaintenEase vs MaintainX (2026)",
     metaDescription:
-      "MaintainX per-user pricing vs MaintenEase flat plans from $49/mo and free onboarding. See the real monthly bill for your crew size.",
-    h1: "MaintainX Pricing vs MaintenEase",
-    tagline: "Account plans with included seats and published capacity limits.",
+      "MaintainX alternative with flat monthly pricing: MaintenEase Starter, Pro, and Business account plans with included seats vs MaintainX per-user billing. Compare team cost.",
+    h1: "MaintainX Alternative With Flat Monthly Pricing: MaintenEase vs MaintainX (2026)",
+    tagline: "Flat monthly account plans with included seats vs MaintainX per-user pricing.",
+    directAnswer: {
+      heading: "Is MaintenEase a MaintainX alternative with flat monthly pricing?",
+      paragraphs: [
+        `Yes. MaintenEase publishes flat monthly account plans with included seats instead of billing every technician per user per month like MaintainX. ${PLAN_SEAT_SUMMARY}`,
+        maintenEasePublishedPlanAnswer(),
+      ],
+    },
     intro:
       "MaintainX is a popular work-order and procedure app billed per user per month, with a free tier for very small teams and paid tiers that unlock reporting, PMs, and analytics. MaintenEase covers the same everyday workflow — work orders, assets and history, preventive maintenance, inspections, mobile access, and reporting — through account plans with included seats. This page lays out where the products overlap, where MaintainX is the better fit, and how the published pricing models compare.",
     rows: makeRows("MaintainX", 20),
@@ -429,6 +453,10 @@ export const comparisons: Comparison[] = [
       { title: "Free, hands-on onboarding", body: "We import your assets, open work orders, and PM schedules and help build the initial setup. Timing depends on the volume and condition of the source data." },
     ],
     faqs: [
+      {
+        q: "Is there a MaintainX alternative with flat monthly pricing?",
+        a: `Yes. MaintenEase is a MaintainX alternative that publishes flat monthly account pricing with included seats. ${maintenEasePublishedPlanAnswer()}`,
+      },
       pricingFaq("MaintainX", 20),
       {
         q: "How much does MaintainX cost per user?",
@@ -621,11 +649,11 @@ export const pricedComparisons = comparisons.filter(
 export const getComparison = (slug: string) => comparisons.find((c) => c.slug === slug);
 
 /**
- * The MaintainX page has six page-specific FAQs followed by two shared
+ * The MaintainX page has seven page-specific FAQs followed by two shared
  * migration/affiliation FAQs. Its requested FAQPage markup covers only the
- * six page-specific questions; every other comparison marks up its full list.
+ * seven page-specific questions; every other comparison marks up its full list.
  */
 export const getFaqSchemaEntries = (comparison: Comparison) =>
   comparison.slug === "maintenease-vs-maintainx"
-    ? comparison.faqs.slice(0, 6)
+    ? comparison.faqs.slice(0, 7)
     : comparison.faqs;
