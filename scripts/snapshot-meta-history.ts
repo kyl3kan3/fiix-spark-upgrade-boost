@@ -71,7 +71,7 @@ function extractMeta(html: string, attr: "property" | "name", key: string): stri
 }
 
 function extractTitle(html: string): string | null {
-  return html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? null;
+  return html.match(/<title\b[^>]*>([^<]*)<\/title>/i)?.[1] ?? null;
 }
 
 function extractCanonical(html: string): string | null {
