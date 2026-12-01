@@ -84,17 +84,11 @@ function ProviderTree({
 }
 
 export const AppProviders: React.FC<AppProvidersProps> = ({ children, ssr, marketingHydrate }) => {
-  const [useBrowserRouter, setUseBrowserRouter] = useState(!(ssr || marketingHydrate));
-
-  useEffect(() => {
-    if (marketingHydrate) setUseBrowserRouter(true);
-  }, [marketingHydrate]);
-
-  const ssrActive = Boolean(ssr && !useBrowserRouter);
+  const ssrActive = Boolean(ssr && !marketingHydrate);
 
   const initialBlogSsrPayload = useMemo(
-    () => (ssrActive ? ssr!.blog ?? null : readBlogSsrPayloadFromDom()),
-    [ssr, ssrActive],
+    () => (ssr?.blog !== undefined ? ssr.blog : readBlogSsrPayloadFromDom()),
+    [ssr],
   );
 
   if (ssrActive && ssr) {

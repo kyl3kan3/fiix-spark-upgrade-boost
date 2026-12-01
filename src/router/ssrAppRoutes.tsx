@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -45,7 +46,8 @@ import { PROTECTED_ROUTES } from "./routeManifest";
 /** SSR-only route tree: eager imports so renderToString does not suspend. */
 export const SsrAppRoutes = () => (
   <ErrorBoundary>
-    <Routes>
+    <Suspense fallback={null}>
+      <Routes>
       <Route path="/" element={<Index />} />
       <Route path="/landing" element={<Landing />} />
       <Route path="/index" element={<Navigate to="/" replace />} />
@@ -107,6 +109,7 @@ export const SsrAppRoutes = () => (
         />
       ))}
       <Route path="*" element={<NotFound />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   </ErrorBoundary>
 );
