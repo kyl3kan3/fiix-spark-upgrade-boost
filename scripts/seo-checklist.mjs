@@ -40,7 +40,7 @@ const countWords = (text) => text.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/
 
 // 1. index.html title + description
 const indexHtml = readFileSync(join(ROOT, "index.html"), "utf8");
-const titleMatch = indexHtml.match(/<title>([^<]*)<\/title>/);
+const titleMatch = indexHtml.match(/<title\b[^>]*>([^<]*)<\/title>/);
 if (!titleMatch) fail("index.html: <title> missing");
 else {
   const t = titleMatch[1].trim();
