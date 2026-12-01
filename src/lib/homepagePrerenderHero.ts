@@ -53,7 +53,7 @@ const g = HOMEPAGE_HERO_GEOMETRY;
 
 /** Critical CSS for the homepage prerender hero (no Tailwind on static HTML). */
 export const HOMEPAGE_HERO_CRITICAL_CSS = `
-@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:swap;src:url("${HERO_FONT}") format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:optional;src:url("${HERO_FONT}") format("woff2")}
 .prerender-hero{background-color:hsl(207 22% 10%);color:#fff;padding:${g.paddingTopRem}rem 0 ${g.paddingBottomRem}rem;overflow:hidden}
 @media (min-width:${g.mdBreakpointPx}px){.prerender-hero{padding-bottom:${g.paddingBottomMdRem}rem;padding-top:${g.paddingTopMdRem}rem}}
 .prerender-hero-inner{max-width:${g.containerMaxWidthRem}rem;margin:0 auto;padding:0 ${g.containerPaddingXRem}rem}
@@ -66,7 +66,7 @@ export const HOMEPAGE_HERO_CRITICAL_CSS = `
 
 /** Critical CSS for SSR homepage: paints the real Hero header before the app stylesheet loads. */
 export const HOMEPAGE_SSR_HERO_CRITICAL_CSS = `
-@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:swap;src:url("${HERO_FONT}") format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-style:normal;font-weight:700;font-display:optional;src:url("${HERO_FONT}") format("woff2")}
 #root header.relative{position:relative;overflow:hidden;background-color:hsl(207 22% 10%);color:#fff;padding:${g.paddingTopRem}rem 0 ${g.paddingBottomRem}rem}
 @media (min-width:${g.mdBreakpointPx}px){#root header.relative{padding-top:${g.paddingTopMdRem}rem;padding-bottom:${g.paddingBottomMdRem}rem}}
 #root header h1{font-family:"Barlow Semi Condensed",system-ui,sans-serif;font-size:${g.h1.baseFontSizeRem}rem;font-weight:700;line-height:${g.h1.baseLineHeight};margin:0;color:#fff}
@@ -77,7 +77,6 @@ export const HOMEPAGE_SSR_HERO_CRITICAL_CSS = `
 
 export function buildHomepageSsrHeadBoost(stylesheetHref?: string): string {
   const parts = [
-    `<link rel="preload" href="${HERO_FONT}" as="font" type="font/woff2" crossorigin />`,
     `<style data-ssr="hero-critical">${HOMEPAGE_SSR_HERO_CRITICAL_CSS}</style>`,
   ];
   if (stylesheetHref) {
