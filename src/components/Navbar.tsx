@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, User } from "lucide-react";
 import BrandMark from "@/components/shell/BrandMark";
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { shouldDeferAuthBootstrap, scheduleIdleTask } from '@/lib/deferAuthBootstrap';
+import { shouldDeferAuthBootstrap } from '@/lib/deferAuthBootstrap';
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -33,9 +33,16 @@ const Navbar = () => {
 
   useEffect(() => {
     if (shouldDeferAuthBootstrap(window.location.pathname)) {
-      cancelScheduledAuth.current = scheduleIdleTask(() => {
+      const trigger = () => {
         void runAuthCheck();
-      });
+      };
+      const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+      events.forEach((ev) => window.addEventListener(ev, trigger, { once: true, passive: true }));
+      const cleanup = () => {
+        events.forEach((ev) => window.removeEventListener(ev, trigger));
+      };
+      cancelScheduledAuth.current = cleanup;
+      return cleanup;
     } else {
       void runAuthCheck();
     }

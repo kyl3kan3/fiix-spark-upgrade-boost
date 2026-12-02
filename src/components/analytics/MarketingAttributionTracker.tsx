@@ -26,12 +26,23 @@ export function MarketingAttributionTracker() {
   useEffect(() => {
     if (classifySeoPath(location.pathname) === "indexable") {
       const pageSlug = marketingPageSlugFromPath(location.pathname);
-      void trackMarketingEvent({
-        eventType: "page_view",
-        pageSlug,
-        metadata: { source_path: location.pathname, ...getAttributionMetadata() },
-        dedupeKey: buildPageViewDedupeKey(pageSlug) ?? undefined,
-      });
+      const sendPageView = () => {
+        void trackMarketingEvent({
+          eventType: "page_view",
+          pageSlug,
+          metadata: { source_path: location.pathname, ...getAttributionMetadata() },
+          dedupeKey: buildPageViewDedupeKey(pageSlug) ?? undefined,
+        });
+      };
+      const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+      const onInteract = () => {
+        events.forEach((ev) => window.removeEventListener(ev, onInteract));
+        sendPageView();
+      };
+      events.forEach((ev) => window.addEventListener(ev, onInteract, { once: true, passive: true }));
+      return () => {
+        events.forEach((ev) => window.removeEventListener(ev, onInteract));
+      };
     }
 
     if (location.pathname === "/auth" && new URLSearchParams(location.search).get("signup") === "true") {

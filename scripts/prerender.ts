@@ -1482,6 +1482,7 @@ async function renderRouteWithSsr(route: Route): Promise<string> {
       helmet,
       origin: ORIGIN,
       blogSsrPayload: blog,
+      distDir: DIST,
     }),
   );
 }

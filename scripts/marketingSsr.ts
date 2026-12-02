@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BlogSsrPayload } from "../src/ssr/blogSsr";
 import { buildHomepageSsrHeadBoost } from "../src/lib/homepagePrerenderHero";
@@ -68,14 +68,29 @@ export function injectSsrDocument(options: {
   helmet: HelmetFragments;
   origin: string;
   blogSsrPayload?: unknown;
+  distDir?: string;
 }): string {
-  const { shell, routePath, indexable, appHtml, helmet, origin, blogSsrPayload } = options;
+  const { shell, routePath, indexable, appHtml, helmet, origin, blogSsrPayload, distDir } = options;
   let html = stripDefaultHead(shell);
   if (routePath === "/") {
-    const stylesheetHref = html.match(/<link rel="stylesheet"[^>]+href="([^"]+)"/)?.[1];
+    const stylesheetTagRe = /<link rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/;
+    const stylesheetMatch = html.match(stylesheetTagRe);
+    const stylesheetHref = stylesheetMatch?.[1];
+    let inlined = false;
+    if (distDir && stylesheetHref && stylesheetHref.startsWith("/")) {
+      const cssPath = join(distDir, stylesheetHref.slice(1));
+      if (existsSync(cssPath)) {
+        const cssText = readFileSync(cssPath, "utf8").replace(/<\/style/gi, "<\\/style");
+        html = html.replace(
+          stylesheetTagRe,
+          `<style data-ssr="inline-css">${cssText}</style>`,
+        );
+        inlined = true;
+      }
+    }
     html = html.replace(
       /<head>/i,
-      `<head>\n    ${buildHomepageSsrHeadBoost(stylesheetHref)}\n`,
+      `<head>\n    ${buildHomepageSsrHeadBoost(inlined ? undefined : stylesheetHref)}\n`,
     );
   }
   const headParts = [
