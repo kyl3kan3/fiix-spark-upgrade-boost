@@ -58,7 +58,9 @@ jobs:
           # to repo secrets; enables automatic Facebook cache invalidation
           # when mismatches are detected.
           FB_APP_ACCESS_TOKEN: ${{ secrets.FB_APP_ACCESS_TOKEN }}
-        run: npx tsx scripts/check-social-cache.ts 2>&1 | tee social-audit.log
+        run: |
+          set -o pipefail
+          npx tsx scripts/check-social-cache.ts 2>&1 | tee social-audit.log
 
       - name: Snapshot metadata history
         id: snapshot
