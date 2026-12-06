@@ -619,7 +619,7 @@ export const glossary: GlossaryTerm[] = [
  metaTitle: "What Is MRO? Meaning, Supplies & MRO in Supply Chain",
  metaDescription:
    "MRO stands for maintenance, repair, and operations supplies. See common MRO items, how MRO fits the supply chain, and how to control storeroom inventory.",
- updated: "2026-10-22",
+ updated: "2026-12-06",
  sections: [
  {
  heading: "MRO stands for maintenance, repair, and operations",
@@ -632,6 +632,17 @@ export const glossary: GlossaryTerm[] = [
  {
  heading: "Common MRO supplies and items",
  body: "Typical MRO supplies include fasteners and hardware, bearings and seals, lubricants and greases, filters, belts and hoses, electrical components, cleaning chemicals, PPE, lighting, batteries, and small power tools. The exact list depends on your assets; tie each stocked item to compatible equipment in the CMMS so technicians pick the right part the first time.",
+ table: {
+ caption: "Core MRO categories, example supplies, and storeroom control approach",
+ headers: ["MRO Category", "Example Supplies & Parts", "Stocking & Reorder Strategy"],
+ rows: [
+ ["Critical spare parts", "Gearbox seals, control boards, custom shafts, VFDs", "Dedicated min/max buffer sized to vendor lead time"],
+ ["Consumables & fasteners", "Air filters, V-belts, O-rings, bolts, greases", "Two-bin kanban or periodic bulk reorder points"],
+ ["Tools & test gear", "Torque wrenches, multimeters, thermal cameras", "Crib checkout + calibration date tracking in CMMS"],
+ ["Safety & PPE", "Gloves, lockout padlocks, goggles, spill kits", "Standardized SKU list stocked across all shop locations"],
+ ["Janitorial & facility supplies", "Lighting ballasts, HVAC filters, cleaning chemicals", "Planned replenishment tied to recurring PM schedules"],
+ ],
+ },
  },
  {
  heading: "MRO in the supply chain",

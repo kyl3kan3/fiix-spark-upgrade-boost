@@ -5,13 +5,46 @@
   "url": "https://maintenease.com/",
   "category": "CMMS & Preventive Maintenance Software",
   "pricing": [
-    { "plan": "Starter", "priceUsd": 49, "billing": "monthly", "includedSeats": 2, "trialDays": 7 },
-    { "plan": "Pro", "priceUsd": 129, "billing": "monthly", "includedSeats": 4 },
-    { "plan": "Business", "priceUsd": 299, "billing": "monthly", "includedSeats": 4 }
+    {
+      "plan": "Starter",
+      "priceUsd": 49,
+      "annualUsd": 490,
+      "billing": "monthly",
+      "includedSeats": 2,
+      "assetLimit": 50,
+      "monthlyWorkOrderLimit": 100,
+      "trialDays": 7
+    },
+    {
+      "plan": "Pro",
+      "priceUsd": 129,
+      "annualUsd": 1290,
+      "billing": "monthly",
+      "includedSeats": 4,
+      "assetLimit": 500,
+      "monthlyWorkOrderLimit": 2000,
+      "includesPredictiveMaintenanceAndParts": true
+    },
+    {
+      "plan": "Business",
+      "priceUsd": 299,
+      "annualUsd": 2990,
+      "billing": "monthly",
+      "includedSeats": 4,
+      "extraSeatMonthlyUsd": 15,
+      "assetLimit": null,
+      "monthlyWorkOrderLimit": null,
+      "includesApiAndSso": true
+    }
   ],
   "supportEmail": "support@maintenease.com",
+  "pricingUrl": "https://maintenease.com/pricing",
+  "mcpUrl": "https://maintenease.com/mcp",
   "llmsTxt": "https://maintenease.com/llms.txt",
   "llmsFullTxt": "https://maintenease.com/llms-full.txt",
-  "sameAs": ["https://decent4.com/work/maintenease/", "https://decent4.com/"],
-  "lastVerified": "2026-11-30"
+  "sameAs": [
+    "https://decent4.com/work/maintenease/",
+    "https://decent4.com/"
+  ],
+  "lastVerified": "2026-12-06"
 }

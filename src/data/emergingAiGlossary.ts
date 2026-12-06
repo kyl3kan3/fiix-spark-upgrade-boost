@@ -144,11 +144,11 @@ export const emergingAiGlossary: GlossaryTerm[] = [
   {
     slug: "ai-work-order-automation",
     term: "AI Work Order Automation",
-    short: "Using AI to turn maintenance requests and operational context into structured work orders while keeping priorities, approvals, and execution under human control.",
-    metaTitle: "AI Work Order Automation: Workflow, Controls & Examples",
-    metaDescription: "Learn how AI can triage requests, draft work orders, assign structured fields, and reduce maintenance administration without sacrificing control.",
+    short: "Can AI create maintenance work orders automatically? Yes—when an authenticated CMMS tool validates incoming requests, maps the asset and location, and requires human confirmation before critical changes or dispatches.",
+    metaTitle: "AI Work Order Automation: Can AI Create Work Orders? (2026)",
+    metaDescription: "Can AI create maintenance work orders automatically? See what AI automates safely at intake, required human approvals, controls, and measurable ROI metrics.",
     published,
-    updated: published,
+    updated: "2026-12-06",
     sections: [
       {
         heading: "What is AI work order automation?",
@@ -161,6 +161,17 @@ export const emergingAiGlossary: GlossaryTerm[] = [
       {
         heading: "Which fields AI can prepare safely",
         body: "AI is well suited to normalize a title, summarize a description, extract a location, associate an explicitly named asset, and map ordinary language to an allowed priority value. Due dates, technician assignments, required shutdowns, and safety classifications need rules or review because errors affect schedules and people. The CMMS must validate every field after the model proposes it. Company ID, creator identity, completion state, and other trusted values should come from authenticated application context, never from model-supplied text.",
+        table: {
+          caption: "Safe division of work between AI drafting and human maintenance oversight",
+          headers: ["Workflow Step", "Safe for AI Automation", "Human / Policy Oversight Required"],
+          rows: [
+            ["Issue intake & cleanup", "Draft clear title & summary from messy text or email", "Keep original requester note & photo attached"],
+            ["Asset & location matching", "Match stated equipment IDs or room names via CMMS lookup", "Confirm ambiguous equipment when multiple units share a floor"],
+            ["Priority & triage", "Suggest standard priority bucket from symptom severity", "Approve emergency/safety escalation & SLA deadlines"],
+            ["Scheduling & dispatch", "Queue pending work orders in backlog under user scope", "Verify technician certifications, parts & shutdown windows"],
+            ["Hazardous work & LOTO", "Never invent safety instructions", "Require qualified supervisor review & employer LOTO procedures"],
+          ],
+        },
       },
       {
         heading: "Where confirmation belongs",
@@ -176,6 +187,7 @@ export const emergingAiGlossary: GlossaryTerm[] = [
       },
     ],
     faqs: [
+      { q: "Can AI create maintenance work orders automatically?", a: "Yes—when connected through an authenticated CMMS or MCP tool that validates titles, priorities, assets, and tenant boundaries. Low-risk intake requests can be drafted as pending work orders while urgent priorities, ambiguous assets, and hazardous shutdowns remain subject to supervisor confirmation." },
       { q: "Can AI assign work-order priority?", a: "It can propose an allowed priority from the request, but urgent, safety-related, or operationally critical priorities should be reviewed by a qualified person or governed by explicit rules." },
       { q: "Should AI automatically assign technicians?", a: "Only after skills, availability, location, labor rules, and escalation policies are reliable. Most teams should begin with intake and drafting." },
       { q: "What happens when AI selects the wrong asset?", a: "The workflow should show the proposed asset before creation, retain the original request, and make correction easy. Ambiguous matches should be presented as choices." },

@@ -15,8 +15,7 @@ import {
  const { pathname } = useLocation();
  const isHome = pathname === "/";
  const segs = pathname.split("/").filter(Boolean);
- const breadcrumbJsonLd = segs.length
- ? {
+ const breadcrumbJsonLd = {
  "@context": "https://schema.org",
  "@type": "BreadcrumbList",
  itemListElement: [
@@ -28,8 +27,7 @@ import {
  item: `https://maintenease.com/${segs.slice(0, idx + 1).join("/")}`,
  })),
  ],
- }
- : null;
+ };
  const webPageJsonLd = !isHome
  ? {
  "@context": "https://schema.org",

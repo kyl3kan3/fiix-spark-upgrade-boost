@@ -57,11 +57,11 @@ const SolutionsIndex = () => (
  })}</script>
  </Helmet>
  <MarketingJsonLd />
- <MarketingPageHeader
- title="CMMS Solutions for Maintenance & Facility Teams"
- subtitle="Quick answer: MaintenEase combines seven core maintenance workflows—work orders, preventive maintenance, facility management, fleet tracking, asset registers, inspections, and public request intake—into one flat-rate CMMS starting at $49/month."
- />
+ <MarketingPageHeader title="CMMS Solutions for Maintenance & Facility Teams" />
  <section className="container mx-auto px-4 pb-16 max-w-5xl space-y-12">
+ <p className="text-lg text-muted-foreground leading-relaxed">
+ Quick answer: MaintenEase combines seven core maintenance workflows—work orders, preventive maintenance, facility management, fleet tracking, asset registers, inspections, and public request intake—into one flat-rate CMMS starting at $49/month.
+ </p>
  <p className="text-sm text-muted-foreground">
  Updated December 2, 2026 · Built by Decent4 LLC · Aligned with{" "}
  <a href="https://www.iso.org/standard/55088.html" rel="noopener noreferrer" target="_blank" className="underline text-primary">ISO 55000</a>{" "}
