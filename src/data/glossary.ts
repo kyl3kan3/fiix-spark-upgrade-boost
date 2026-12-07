@@ -16,6 +16,8 @@ export type GlossaryTerm = {
  table?: { caption?: string; headers: string[]; rows: string[][] };
  }[];
  faqs: { q: string; a: string }[];
+ /** Short buyer-facing answer shown near the top of select Learn articles. */
+ quickAnswer?: string;
  related: string[];
  internalLinks?: { label: string; href: string }[];
  sources?: { label: string; url: string }[];

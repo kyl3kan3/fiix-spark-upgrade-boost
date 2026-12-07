@@ -843,7 +843,7 @@ const learnRoutes: Route[] = glossary.map((g) => {
     title: g.metaTitle,
     description: g.metaDescription,
     h1: g.term,
-    intro: g.short,
+    intro: g.quickAnswer ? `${g.quickAnswer} ${g.short}` : g.short,
     ogType: "article",
     image: g.image,
     jsonLd: [
