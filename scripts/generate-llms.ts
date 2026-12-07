@@ -176,7 +176,7 @@ function glossaryMd(g: (typeof glossary)[number]) {
 
 Canonical URL: ${SITE}/learn/${g.slug}
 
-${g.sections.map((s) => `## ${s.heading}\n\n${s.body}${s.table ? mdTable(s.table) : ""}`).join("\n\n")}
+${g.quickAnswer ? `## Quick answer\n\n${g.quickAnswer}\n\n` : ""}${g.sections.map((s) => `## ${s.heading}\n\n${s.body}${s.table ? mdTable(s.table) : ""}`).join("\n\n")}
 
 ## FAQ
 

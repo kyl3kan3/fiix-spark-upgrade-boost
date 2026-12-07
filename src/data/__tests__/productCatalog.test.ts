@@ -47,11 +47,31 @@ describe("product catalog", () => {
 
   it("declares organization knowsAbout topics on the homepage schema", () => {
     expect(ORGANIZATION_JSON_LD.knowsAbout).toEqual([
-      "CMMS",
-      "preventive maintenance",
-      "work order management",
-      "predictive maintenance",
-      "asset management",
+      {
+        "@type": "Thing",
+        name: "CMMS",
+        sameAs: "https://en.wikipedia.org/wiki/Computerized_maintenance_management_system",
+      },
+      {
+        "@type": "Thing",
+        name: "Preventive maintenance",
+        sameAs: "https://en.wikipedia.org/wiki/Preventive_maintenance",
+      },
+      {
+        "@type": "Thing",
+        name: "Work order management",
+        sameAs: "https://en.wikipedia.org/wiki/Work_order",
+      },
+      {
+        "@type": "Thing",
+        name: "Predictive maintenance",
+        sameAs: "https://en.wikipedia.org/wiki/Predictive_maintenance",
+      },
+      {
+        "@type": "Thing",
+        name: "Asset management",
+        sameAs: "https://en.wikipedia.org/wiki/Asset_management",
+      },
     ]);
     expect(ORGANIZATION_JSON_LD.parentOrganization).toEqual({
       "@type": "Organization",

@@ -203,6 +203,11 @@ const LearnArticle = () => {
    <strong className="font-semibold text-primary">Quick answer:</strong> CMMS stands for computerized maintenance management system — software that tracks assets, work orders, and preventive maintenance in one searchable record.
   </aside>
  ) : null}
+ {term.quickAnswer ? (
+  <aside className="mt-6 rounded-2xl border border-primary/20 bg-primary/5 p-5 text-foreground leading-relaxed text-pretty shadow-[0_0_0_1px_rgba(0,0,0,0.04)]">
+   <strong className="font-semibold text-primary">Quick answer:</strong> {term.quickAnswer}
+  </aside>
+ ) : null}
  {(term.slug === "preventive-maintenance" || term.slug === "work-order" || term.slug === "ai-native-cmms") && (
   <p className="mt-6 text-foreground leading-relaxed text-pretty">
    If you are mapping acronyms first, read{" "}

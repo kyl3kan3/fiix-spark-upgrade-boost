@@ -241,8 +241,11 @@ export const emergingAiGlossary: GlossaryTerm[] = [
     slug: "predictive-maintenance-without-sensors",
     term: "Predictive Maintenance Without Sensors",
     short: "A practical approach that uses work history, manual readings, inspections, and failure patterns to prioritize equipment risk before investing in permanent sensors.",
-    metaTitle: "Predictive Maintenance Without Sensors: A Practical Start",
-    metaDescription: "Start predictive maintenance using work orders, manual readings, inspections, MTBF, and equipment risk scoring before buying permanent sensors.",
+    metaTitle: "Predictive Maintenance Without Sensors: Machines Likely to Fail Next",
+    metaDescription:
+      "Flag which machines are likely to fail next using work history, manual readings, inspections, MTBF, and equipment risk scoring before buying permanent sensors.",
+    quickAnswer:
+      "Yes. Teams can flag which machines are likely to fail next using work-order history, failure intervals, manual meter readings, inspection findings, asset age, and criticality before investing in permanent sensors. In MaintenEase, every asset carries a live 0–100 failure-risk score—the failure-risk score uses the asset's age, failure history, open work orders, and condition readings—and rising risk becomes a scheduled work order before the breakdown. Plans start at $49 per month; Starter is $49/mo with 2 seats.",
     published,
     updated: published,
     sections: [
@@ -272,6 +275,10 @@ export const emergingAiGlossary: GlossaryTerm[] = [
       },
     ],
     faqs: [
+      {
+        q: "Is there simple maintenance software that flags which machines are likely to fail next?",
+        a: "Yes. Teams can flag which machines are likely to fail next using work-order history, failure intervals, manual meter readings, inspection findings, asset age, and criticality before investing in permanent sensors. In MaintenEase, every asset carries a live 0–100 failure-risk score—the failure-risk score uses the asset's age, failure history, open work orders, and condition readings—and rising risk becomes a scheduled work order before the breakdown. Plans start at $49 per month; Starter is $49/mo with 2 seats.",
+      },
       { q: "Is this really predictive maintenance?", a: "It is a basic form of risk forecasting when it uses historical patterns and trends. It should not be marketed as precise remaining-useful-life prediction without evidence." },
       { q: "Which manual readings should I collect?", a: "Choose a signal linked to the asset's likely failure mode: vibration or temperature for bearings, amperage for motors, pressure for pumps, or visual and oil checks where appropriate." },
       { q: "How much history is required?", a: "Use whatever reliable history exists, but communicate uncertainty. More consistent failure and condition records improve the model over time." },
