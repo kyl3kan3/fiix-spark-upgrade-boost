@@ -9,6 +9,7 @@ import HomeExploreSection from "@/components/HomeExploreSection";
 import HomePricingSummary from "@/components/HomePricingSummary";
 import TrustBadges from "@/components/TrustBadges";
 import MarketingJsonLd from "@/components/marketing/MarketingJsonLd";
+import PilotWaitlist from "@/components/marketing/PilotWaitlist";
 import { HOME_FAQS, buildHomeFaqPageJsonLd } from "@/data/homeFaqs";
 import { PRODUCT_JSON_LD } from "@/data/productCatalog";
 
@@ -51,6 +52,7 @@ const Index = () => (
       <Features variant="home" homeFeatureLimit={6} />
       <TrustBadges />
       <HomePricingSummary />
+      <PilotWaitlist />
       <section className="py-16 bg-card border-y border-border">
         <div className="container mx-auto px-4 max-w-3xl">
           <h2 className="font-headline text-2xl md:text-3xl font-bold text-foreground mb-8 text-center">
