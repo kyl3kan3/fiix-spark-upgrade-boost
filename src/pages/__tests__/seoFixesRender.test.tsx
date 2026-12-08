@@ -64,7 +64,9 @@ describe("SEO fix rendering", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Is MaintenEase a MaintainX alternative with flat monthly pricing?" }),
+      screen.getByRole("heading", {
+        name: "Best MaintainX alternatives for small teams with flat monthly pricing",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Is there a MaintainX alternative with flat monthly pricing?" }),
