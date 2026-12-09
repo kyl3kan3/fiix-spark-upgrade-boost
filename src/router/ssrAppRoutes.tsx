@@ -94,6 +94,10 @@ export const SsrAppRoutes = () => (
         path="/blog/how-to-build-an-industrial-preventive-maintenance-plan-in-2026"
         element={<Navigate to="/learn/preventive-maintenance" replace />}
       />
+      <Route
+        path="/blog/preventative-maintenance-guide"
+        element={<Navigate to="/learn/preventive-maintenance" replace />}
+      />
       <Route path="/blog/:slug" element={<BlogPost />} />
       <Route path="/r/:slug" element={<PublicRequestPortal />} />
       <Route path="/.lovable/oauth/consent" element={<OAuthConsentPage />} />

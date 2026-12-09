@@ -98,6 +98,10 @@ const REDIRECTS: Record<string, SeoRedirect> = {
     location: "/learn/preventive-maintenance",
     status: 301,
   },
+  "/blog/preventative-maintenance-guide": {
+    location: "/learn/preventive-maintenance",
+    status: 301,
+  },
   "/learn/asset-management": {
     location: "/solutions/asset-management-software",
     status: 301,

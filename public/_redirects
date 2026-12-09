@@ -10,6 +10,7 @@
 /demo /auth?signup=true 302
 /sitemap.html /sitemap.xml 301
 /blog/how-to-build-an-industrial-preventive-maintenance-plan-in-2026 /learn/preventive-maintenance 301
+/blog/preventative-maintenance-guide /learn/preventive-maintenance 301
 /learn/asset-management /solutions/asset-management-software 301
 /feature/* /features 301
 
