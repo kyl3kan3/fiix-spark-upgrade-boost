@@ -26,7 +26,6 @@ describe("SEO route policy", () => {
   it.each([
     "/auth",
     "/forgot-password",
-    "/feature/work-orders",
     "/dashboard",
     "/assets/asset-123",
     "/admin/seo-index",
@@ -43,6 +42,7 @@ describe("SEO route policy", () => {
   );
 
   it.each([
+    "/feature/work-orders",
     "/does-not-exist",
     "/solutions/too/many-segments",
     "/solutions/plausible-but-unknown",

@@ -121,7 +121,6 @@ const REDIRECTS: Record<string, SeoRedirect> = {
 };
 
 const GENERATED_INDEXABLE_ROUTE_SET = new Set<string>(GENERATED_INDEXABLE_ROUTES);
-const FEATURE_DEMO_ROUTE = /^\/feature\/[^/]+$/;
 export const PUBLIC_REQUEST_PORTAL_ROUTE = /^\/r\/[^/]+$/;
 
 export function isPublicRequestPortalPath(pathname: string): boolean {
@@ -144,7 +143,7 @@ export function classifySeoPath(pathname: string): SeoPathKind {
   if (INDEXABLE_ROUTES.has(path) || GENERATED_INDEXABLE_ROUTE_SET.has(path)) return "indexable";
   // Public request portals use the marketing SPA shell but must not be indexed.
   if (isPublicRequestPortalPath(path)) return "noindex";
-  if (NOINDEX_ROUTES.has(path) || FEATURE_DEMO_ROUTE.test(path)) return "noindex";
+  if (NOINDEX_ROUTES.has(path)) return "noindex";
   if (NOINDEX_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
     return "noindex";
   }

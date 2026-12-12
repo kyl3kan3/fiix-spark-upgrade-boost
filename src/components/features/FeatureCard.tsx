@@ -20,8 +20,6 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
  onSelectFeature,
  compact = false,
 }) => {
- const demoPath = `/feature/${encodeURIComponent(item.title)}`;
-
  return (
  <Card 
  className={`border border-border hover:shadow-lg transition-ui duration-300 hover:border-primary/20 group ${ selectedFeature === item.title ? "ring-2 ring-primary" : "" } ${viewType === "list" ? "overflow-hidden" : ""}`}
@@ -44,7 +42,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
  className="mt-4 bg-primary hover:bg-primary/90 text-white"
  onClick={() => onSelectFeature(item.title, true)}
  >
- <Link to={demoPath}>Try demo</Link>
+ <Link to="/features">Try demo</Link>
  </Button>
  ) : (
  <Button 
