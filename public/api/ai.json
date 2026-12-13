@@ -2,7 +2,7 @@
   "name": "MaintenEase",
   "description": "Modern maintenance management software (CMMS) with account plans, included seats, and published capacity limits.",
   "site": "https://maintenease.com",
-  "generated_at": "2026-11-25T13:24:21.508Z",
+  "generated_at": "2026-12-13T17:52:54.594Z",
   "llms_txt": "https://maintenease.com/llms.txt",
   "llms_full_txt": "https://maintenease.com/llms-full.txt",
   "content_negotiation": {
@@ -313,6 +313,11 @@
       "path": "/tools/mtbf-calculator",
       "html_url": "https://maintenease.com/tools/mtbf-calculator",
       "markdown_url": "https://maintenease.com/tools/mtbf-calculator.md"
+    },
+    {
+      "path": "/tools/mro-reorder-point-calculator",
+      "html_url": "https://maintenease.com/tools/mro-reorder-point-calculator",
+      "markdown_url": "https://maintenease.com/tools/mro-reorder-point-calculator.md"
     },
     {
       "path": "/compare/maintenease-vs-upkeep",
@@ -730,7 +735,7 @@
     {
       "slug": "ai-work-order-automation",
       "term": "AI Work Order Automation",
-      "short": "Using AI to turn maintenance requests and operational context into structured work orders while keeping priorities, approvals, and execution under human control.",
+      "short": "Can AI create maintenance work orders automatically? Yes—when an authenticated CMMS tool validates incoming requests, maps the asset and location, and requires human confirmation before critical changes or dispatches.",
       "html_url": "https://maintenease.com/learn/ai-work-order-automation",
       "markdown_url": "https://maintenease.com/learn/ai-work-order-automation.md"
     },

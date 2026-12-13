@@ -72,6 +72,7 @@ export const GENERATED_INDEXABLE_ROUTES = [
   "/templates/work-order-template",
   "/terms",
   "/tools/maintenance-sop-generator",
+  "/tools/mro-reorder-point-calculator",
   "/tools/mtbf-calculator",
   "/tools/root-cause-fishbone-generator",
 ] as const;

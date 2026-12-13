@@ -12,6 +12,7 @@ import { PLAN_BY_TIER, PRODUCT_LAST_MODIFIED, getMaintenEaseTeamPrice } from "@/
 
 export const SMALL_BUSINESS_CMMS_PATH = "/best-cmms-software-for-small-business";
 export const SMALL_BUSINESS_CMMS_PUBLISHED = "2026-11-15";
+export const SMALL_BUSINESS_CMMS_REVIEWED = "2026-12-13";
 export const SMALL_BUSINESS_TEAM_SIZES = [4, 8, 12] as const;
 
 const FITS: Record<string, string> = {
@@ -71,7 +72,11 @@ export const COMPETITOR_OPTIONS: SmallBusinessCmmsOption[] = comparisons
 export const SMALL_BUSINESS_CMMS_OPTIONS: SmallBusinessCmmsOption[] = [MAINTENEASE_OPTION, ...COMPETITOR_OPTIONS];
 
 /** Latest date any figure on the page was checked; drives lastmod and the visible date. */
-export const SMALL_BUSINESS_CMMS_UPDATED = [SMALL_BUSINESS_CMMS_PUBLISHED, ...SMALL_BUSINESS_CMMS_OPTIONS.map((o) => o.verifiedOn)]
+export const SMALL_BUSINESS_CMMS_UPDATED = [
+  SMALL_BUSINESS_CMMS_PUBLISHED,
+  SMALL_BUSINESS_CMMS_REVIEWED,
+  ...SMALL_BUSINESS_CMMS_OPTIONS.map((o) => o.verifiedOn),
+]
   .sort()
   .at(-1) as string;
 
@@ -99,6 +104,14 @@ export const LOWEST_LISTED_SUMMARY = LOWEST_LISTED_BY_SIZE.map(
 ).join(", ");
 
 export const SMALL_BUSINESS_CMMS_FAQS = [
+  {
+    q: "What is the best affordable CMMS software for a small manufacturing company?",
+    a: `For a small manufacturing plant with 4 technicians or fewer, MaintenEase Pro costs $${PLAN_BY_TIER.pro.monthlyPrice}/mo flat for ${PLAN_BY_TIER.pro.includedSeats} seats (up to ${PLAN_BY_TIER.pro.assetLimit} assets and ${PLAN_BY_TIER.pro.monthlyWorkOrderLimit?.toLocaleString("en-US")} work orders/mo) and includes parts inventory, failure and downtime codes, meter-based preventive maintenance, and mobile offline jobs. A 2-seat shop can start on Starter at $${PLAN_BY_TIER.starter.monthlyPrice}/mo. Compare that with per-user pricing in the 4, 8 and 12 user cost table above.`,
+  },
+  {
+    q: "Which preventive maintenance software costs under $150 a month?",
+    a: `MaintenEase Starter ($${PLAN_BY_TIER.starter.monthlyPrice}/mo for ${PLAN_BY_TIER.starter.includedSeats} seats, up to ${PLAN_BY_TIER.starter.assetLimit} assets) and MaintenEase Pro ($${PLAN_BY_TIER.pro.monthlyPrice}/mo for ${PLAN_BY_TIER.pro.includedSeats} seats, up to ${PLAN_BY_TIER.pro.assetLimit} assets with full preventive maintenance, parts and purchasing) both stay under $150/month total. Per-user tools like MaintainX or UpKeep stay under $150/mo for small seat counts before crossing $150/mo as the maintenance crew grows.`,
+  },
   {
     q: "What is the cheapest CMMS for a small business?",
     a: `Among the vendors here that publish a price, the lowest listed monthly cost is ${LOWEST_LISTED_SUMMARY}. The lowest price is not always the right plan: confirm that the tier includes preventive-maintenance scheduling, parts and the reporting you need.`,

@@ -1,6 +1,6 @@
 # AI Work Order Automation
 
-> Using AI to turn maintenance requests and operational context into structured work orders while keeping priorities, approvals, and execution under human control.
+> Can AI create maintenance work orders automatically? Yes—when an authenticated CMMS tool validates incoming requests, maps the asset and location, and requires human confirmation before critical changes or dispatches.
 
 Canonical URL: https://maintenease.com/learn/ai-work-order-automation
 
@@ -16,6 +16,16 @@ A strong flow has five stages: capture the original request, retrieve relevant a
 
 AI is well suited to normalize a title, summarize a description, extract a location, associate an explicitly named asset, and map ordinary language to an allowed priority value. Due dates, technician assignments, required shutdowns, and safety classifications need rules or review because errors affect schedules and people. The CMMS must validate every field after the model proposes it. Company ID, creator identity, completion state, and other trusted values should come from authenticated application context, never from model-supplied text.
 
+_Safe division of work between AI drafting and human maintenance oversight_
+
+| Workflow Step | Safe for AI Automation | Human / Policy Oversight Required |
+| --- | --- | --- |
+| Issue intake & cleanup | Draft clear title & summary from messy text or email | Keep original requester note & photo attached |
+| Asset & location matching | Match stated equipment IDs or room names via CMMS lookup | Confirm ambiguous equipment when multiple units share a floor |
+| Priority & triage | Suggest standard priority bucket from symptom severity | Approve emergency/safety escalation & SLA deadlines |
+| Scheduling & dispatch | Queue pending work orders in backlog under user scope | Verify technician certifications, parts & shutdown windows |
+| Hazardous work & LOTO | Never invent safety instructions | Require qualified supervisor review & employer LOTO procedures |
+
 ## Where confirmation belongs
 
 Use risk-based confirmation. Low-risk internal requests can become pending work orders after a quick preview. Ambiguous asset matches, urgent priorities, regulated equipment, shutdown implications, or instructions involving hazardous energy should require explicit human review. The confirmation screen should show exactly what will be written, not a vague statement that an action will occur. After creation, return the work-order number and keep normal change history. If creation fails, leave the source request visible and report the error.
@@ -29,6 +39,10 @@ Measure request-to-work-order time, percentage of requests missing key fields, p
 MaintenEase can receive no-login maintenance requests with location, contact details, text, and photos. An authorized AI assistant or MCP client can review the request inbox and prepare a work order. The create-work-order tool accepts a validated title, description, priority, due date, and optional asset identifier, while authenticated context supplies company and creator identity. This creates a controlled path from plain-language reporting to a trackable maintenance record without giving the AI unrestricted access to application tables.
 
 ## FAQ
+
+### Can AI create maintenance work orders automatically?
+
+Yes—when connected through an authenticated CMMS or MCP tool that validates titles, priorities, assets, and tenant boundaries. Low-risk intake requests can be drafted as pending work orders while urgent priorities, ambiguous assets, and hazardous shutdowns remain subject to supervisor confirmation.
 
 ### Can AI assign work-order priority?
 

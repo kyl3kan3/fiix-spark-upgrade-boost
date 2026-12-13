@@ -16,6 +16,16 @@ MRO refers to the goods a business consumes to keep itself running. Spare bearin
 
 Typical MRO supplies include fasteners and hardware, bearings and seals, lubricants and greases, filters, belts and hoses, electrical components, cleaning chemicals, PPE, lighting, batteries, and small power tools. The exact list depends on your assets; tie each stocked item to compatible equipment in the CMMS so technicians pick the right part the first time.
 
+_Core MRO categories, example supplies, and storeroom control approach_
+
+| MRO Category | Example Supplies & Parts | Stocking & Reorder Strategy |
+| --- | --- | --- |
+| Critical spare parts | Gearbox seals, control boards, custom shafts, VFDs | Dedicated min/max buffer sized to vendor lead time |
+| Consumables & fasteners | Air filters, V-belts, O-rings, bolts, greases | Two-bin kanban or periodic bulk reorder points |
+| Tools & test gear | Torque wrenches, multimeters, thermal cameras | Crib checkout + calibration date tracking in CMMS |
+| Safety & PPE | Gloves, lockout padlocks, goggles, spill kits | Standardized SKU list stocked across all shop locations |
+| Janitorial & facility supplies | Lighting ballasts, HVAC filters, cleaning chemicals | Planned replenishment tied to recurring PM schedules |
+
 ## MRO in the supply chain
 
 In supply chain terms, MRO sits between production materials and finished goods: it does not flow into what you sell, but it keeps plants, fleets, and buildings productive. Procurement, receiving, and accounts payable still need PO numbers, lead times, and vendor performance data. Connecting MRO issues to work orders closes the loop — you see which assets consume the most cash and which suppliers miss delivery dates.
@@ -30,7 +40,7 @@ A CMMS may connect on-hand quantity, reorder points, supplier, cost, and asset c
 
 ## MRO best practices
 
-Standardize on as few part numbers as possible; consolidate suppliers to negotiate better terms; lock the storeroom and require check-out; do a quarterly cycle count rather than an annual full inventory; and review the slow-moving list every six months to write off true obsolescence.
+Standardize on as few part numbers as possible; consolidate suppliers to negotiate better terms; lock the storeroom and require check-out; do a quarterly cycle count rather than an annual full inventory; set min/max levels with our [free MRO reorder point & safety stock calculator](/tools/mro-reorder-point-calculator); and review the slow-moving list every six months to write off true obsolescence.
 
 ## FAQ
 

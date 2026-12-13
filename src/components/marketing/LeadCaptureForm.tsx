@@ -82,10 +82,11 @@ const LeadCaptureForm = ({
  });
  if (error) throw error;
  setSubmitted(true);
-     // Google Ads conversion
+     // Google Ads + GA4 key event conversions
      try {
        const w = window as unknown as { gtag?: (...args: unknown[]) => void };
        w.gtag?.("event", "conversion", { send_to: "AW-18051376894/FvR5CNm6sZIcEP7NyJ9D" });
+       w.gtag?.("event", "qualify_lead", { send_to: "G-VYP0S9GWJ6", lead_source: sourceSlug, method: "lead_form" });
      } catch {
        // never break UX on analytics failures
      }

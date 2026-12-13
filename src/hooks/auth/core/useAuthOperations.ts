@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { setStorageItem } from "@/utils/storageUtils";
+import { trackQualifyLead } from "@/lib/gtag";
 
 interface SignUpData {
  first_name?: string;
@@ -79,6 +80,8 @@ export function useAuthOperations() {
         if (userData?.company_name?.trim()) {
           setStorageItem("pending_company_name", userData.company_name.trim());
         }
+
+        trackQualifyLead({ source: "auth_signup", method: "free_trial" });
 
  toast.success("Account created successfully!");
  return { success: true };
