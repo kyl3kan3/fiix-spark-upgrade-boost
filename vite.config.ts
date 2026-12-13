@@ -8,7 +8,8 @@ import { VitePWA } from "vite-plugin-pwa";
 import { PWA_APP_SHELL_NAVIGATE_ALLOWLIST } from "./src/lib/pwaAppShellRoutes";
 
 // Dependency restores can skip postinstall; never emit MCP without its CORS wrapper.
-execFileSync(process.execPath, [path.resolve(__dirname, "scripts/ensure-mcp-js-patch.mjs")], {
+// The preview config loader may run inside oj, whose executable is not Node.
+execFileSync("node", [path.resolve(__dirname, "scripts/ensure-mcp-js-patch.mjs")], {
   cwd: __dirname,
   stdio: "inherit",
 });

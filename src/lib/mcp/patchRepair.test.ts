@@ -6,6 +6,25 @@ import { spawnSync } from "node:child_process";
 
 const bunPath = spawnSync("which", ["bun"], { encoding: "utf8" }).stdout.trim();
 
+it("loads the Vite config when the host executable is not a JavaScript runtime", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "mcp-config-host-"));
+  try {
+    const host = path.join(root, "oj");
+    writeFileSync(host, "#!/bin/sh\necho 'not a JavaScript runtime' >&2\nexit 73\n", { mode: 0o755 });
+    const result = spawnSync("node", ["--import", "tsx", "--input-type=module", "-e", `
+      Object.defineProperty(process, 'execPath', { value: ${JSON.stringify(host)} });
+      const { loadConfigFromFile } = await import('vite');
+      const config = await loadConfigFromFile({ command: 'serve', mode: 'development' }, './vite.config.ts');
+      if (!config?.config?.plugins?.length) throw new Error('Vite config missing');
+      console.log('config loaded with non-JavaScript host');
+    `], { cwd: process.cwd(), encoding: "utf8" });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("config loaded with non-JavaScript host");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 describe.skipIf(!bunPath)("MCP patch repair with Bun", () => {
 it("repairs an unpatched SDK when npm_execpath is the native Bun binary", () => {
   const root = mkdtempSync(path.join(tmpdir(), "mcp-patch-repair-"));

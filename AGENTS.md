@@ -3,4 +3,5 @@
 - Keep subscription recovery destinations compatible with role-based route restrictions in `ProtectedRoute`; routing a restricted user to another gated page creates redirect cycles.
 - Work-order AI summaries are explicitly requested from a caller-RLS-scoped edge function using streamed AI Gateway Responses; this avoids cross-company exposure and automatic per-view spending.
 - Verify the existing MCP SDK CORS patch before Vite emits the SDK-owned function; dependency restores may skip postinstall and otherwise restore wildcard CORS instead of the shared allowlist.
+- Launch the Vite configuration's MCP patch check with `node`, not `process.execPath`, because the preview host executable may be oj rather than a JavaScript runtime.
 - Track DataFast crawler requests in both hosting middleware entrypoints using the runtime's waitUntil without awaiting delivery; browser tracking cannot observe crawlers that skip JavaScript.
