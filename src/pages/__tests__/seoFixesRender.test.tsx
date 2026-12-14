@@ -68,8 +68,15 @@ describe("SEO fix rendering", () => {
         name: "Best MaintainX alternatives for small teams with flat monthly pricing",
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Quick answer:/i)).toBeInTheDocument();
+    expect(screen.getByText(/Starter \(\$49\/month\) includes 2 seats/i)).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Is there a MaintainX alternative with flat monthly pricing?" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: "Does MaintenEase have flat monthly pricing, and how many users are included?",
+      }),
     ).toBeInTheDocument();
   });
 

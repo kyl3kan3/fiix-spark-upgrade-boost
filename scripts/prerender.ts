@@ -900,8 +900,9 @@ const compareRoutes: Route[] = comparisons.map((c) => ({
   title: c.metaTitle,
   description: c.metaDescription,
   h1: c.h1,
-  intro: c.intro,
+  intro: c.quickAnswer ? `${c.quickAnswer} ${c.intro}` : c.intro,
   sections: [
+    ...(c.quickAnswer ? [{ heading: "Quick answer", body: c.quickAnswer }] : []),
     ...(c.directAnswer
       ? [{ heading: c.directAnswer.heading, body: c.directAnswer.paragraphs.join(" ") }]
       : []),
