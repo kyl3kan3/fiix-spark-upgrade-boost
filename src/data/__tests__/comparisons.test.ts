@@ -78,5 +78,14 @@ describe("comparisons data", () => {
     expect(schemaFaqs[0].q).toBe(
       "What are the best MaintainX alternatives for small teams with flat monthly pricing?",
     );
+    expect(schemaFaqs[1].q).toBe(
+      "Does MaintenEase have flat monthly pricing, and how many users are included?",
+    );
+  });
+
+  it("exposes a quick answer on the MaintainX comparison", () => {
+    const maintainx = getComparison("maintenease-vs-maintainx");
+    expect(maintainx?.quickAnswer).toMatch(/Starter \(\$49\/month\) includes 2 seats/);
+    expect(maintainx?.quickAnswer).toMatch(/\$20 per user per month on annual billing/);
   });
 });

@@ -99,6 +99,11 @@ const ComparePage = () => {
           <span className="text-foreground">{c.h1}</span>
         </nav>
         <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-normal mb-8 max-w-3xl text-foreground">{c.h1}</h1>
+        {c.quickAnswer ? (
+          <p className="mb-8 max-w-3xl text-base leading-relaxed text-muted-foreground text-pretty">
+            <strong className="font-semibold text-primary">Quick answer:</strong> {c.quickAnswer}
+          </p>
+        ) : null}
         <Button asChild size="lg" className="mb-12 bg-primary text-primary-foreground hover:bg-primary-variant font-semibold shadow-md">
           <Link to="/auth?signup=true">Start free trial <ArrowRight className="ml-1 h-4 w-4" /></Link>
         </Button>
