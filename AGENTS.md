@@ -5,3 +5,4 @@
 - Verify the existing MCP SDK CORS patch before Vite emits the SDK-owned function; dependency restores may skip postinstall and otherwise restore wildcard CORS instead of the shared allowlist.
 - Launch the Vite configuration's MCP patch check with `node`, not `process.execPath`, because the preview host executable may be oj rather than a JavaScript runtime.
 - Track DataFast crawler requests in both hosting middleware entrypoints using the runtime's waitUntil without awaiting delivery; browser tracking cannot observe crawlers that skip JavaScript.
+- Capture marketing page views on route entry, not interaction; keep deferred persistence and deduplication in marketingEvents so quiet visits count without adding network work to the initial load.
