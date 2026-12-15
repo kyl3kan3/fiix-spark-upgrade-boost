@@ -28,7 +28,7 @@ const Features = ({ variant = "page", homeFeatureLimit }: FeaturesProps) => {
  setSelectedFeature(title);
  
  if (demoEnabled) {
- navigate(`/feature/${encodeURIComponent(title)}`);
+ navigate("/features");
  } else {
  navigate(SIGNUP_PATH);
  }
