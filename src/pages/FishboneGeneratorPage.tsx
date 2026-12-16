@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Download, Lightbulb, RotateCcw } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -57,14 +57,6 @@ const FishboneGeneratorPage = () => {
   const [problem, setProblem] = useState(INITIAL_PROBLEM);
   const [causes, setCauses] = useState<Causes>(INITIAL_CAUSES);
   const svgMarkup = useMemo(() => renderFishboneSvg(problem, causes), [problem, causes]);
-
-  useEffect(() => {
-    void trackMarketingEvent({
-      eventType: "page_view",
-      pageSlug: PAGE.slug,
-      dedupeKey: `page_view:${PAGE.slug}:session`,
-    });
-  }, []);
 
   const exportSvg = () => {
     const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
