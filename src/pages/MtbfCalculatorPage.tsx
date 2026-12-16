@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { ArrowRight, Gauge, RotateCcw } from "lucide-react";
@@ -86,14 +86,6 @@ const MtbfCalculatorPage = () => {
   const [missionHours, setMissionHours] = useState<number>(DEFAULT_MTBF_INPUT.missionHours);
   const trackedUse = useRef(false);
   const resultHeadingId = useId();
-
-  useEffect(() => {
-    void trackMarketingEvent({
-      eventType: "page_view",
-      pageSlug: PAGE.slug,
-      dedupeKey: `page_view:${PAGE.slug}:session`,
-    });
-  }, []);
 
   const result = useMemo(
     () =>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { ArrowRight, Check, Download, FileText, LoaderCircle, ShieldAlert } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -74,14 +74,6 @@ const ExportIcon = ({ state }: { state: "idle" | "working" | "done" }) => (
 const SopGeneratorPage = () => {
   const [draft, setDraft] = useState(INITIAL_DRAFT);
   const [exportState, setExportState] = useState<"idle" | "working" | "done">("idle");
-
-  useEffect(() => {
-    void trackMarketingEvent({
-      eventType: "page_view",
-      pageSlug: PAGE.slug,
-      dedupeKey: `page_view:${PAGE.slug}:session`,
-    });
-  }, []);
 
   const numberedSteps = useMemo(() => lines(draft.steps), [draft.steps]);
   const update = (field: keyof SopDraft, value: string) => setDraft((current) => ({ ...current, [field]: value }));
