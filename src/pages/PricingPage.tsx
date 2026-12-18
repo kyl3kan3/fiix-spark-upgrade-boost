@@ -12,11 +12,13 @@ import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { PaymentTestModeBanner } from "@/components/billing/PaymentTestModeBanner";
 import MarketingLayout from "@/components/marketing/MarketingLayout";
 import MarketingPageHeader from "@/components/marketing/MarketingPageHeader";
+import { PRICING_FAQS } from "@/data/pricingFaqs";
 import { TRIAL_DAYS } from "@/constants/trial";
 import { trackTrialEvent } from "@/lib/analytics/trialEvents";
 import { getPaddleEnvironment } from "@/lib/paddle";
 import {
  PRODUCT_PLANS,
+ PRODUCT_TRIAL_SUMMARY,
  PRODUCT_JSON_LD,
  PLAN_SEAT_PRICING_NOTE,
  PLAN_CAPACITY_SUMMARY,
@@ -24,29 +26,6 @@ import {
  COMMON_PLAN_FACTS,
  getMaintenEaseTeamPrice,
 } from "@/data/productCatalog";
-
-const PRICING_FAQS = [
- {
-  q: "How much does MaintenEase CMMS cost per month?",
-  a: "MaintenEase offers three account plans: Starter at $49/month ($490/year) for up to 2 users, 50 assets, and 100 monthly work orders; Pro at $129/month ($1,290/year) for up to 4 users, 500 assets, and 2,000 monthly work orders; and Business at $299/month ($2,990/year) for unlimited assets, unlimited work orders, 4 included seats, plus $15/month per extra seat.",
- },
- {
-  q: "Does MaintenEase charge per user seat like MaintainX or UpKeep?",
-  a: "Only beyond included account seats on Business ($15/extra seat/mo). Starter includes 2 seats and Pro includes 4 seats at one flat monthly rate, and unlimited external requesters can submit maintenance requests through your public request portal without needing paid user seats.",
- },
- {
-  q: "What is included in the 7-day free trial?",
-  a: "Every new team starts with a 7-day free trial plus free onboarding and CSV data import assistance. A card is required at checkout and you can cancel before day 8 to avoid any charge.",
- },
- {
-  q: "Which plan includes predictive maintenance and parts inventory?",
-  a: "Pro ($129/mo) and Business ($299/mo) both include predictive maintenance risk scoring, lubricant catalog and inventory, parts inventory with low-stock alerts, meter-based preventive maintenance, purchasing/PO receiving, failure codes, and full offline mobile PWA access.",
- },
- {
-  q: "Do I save money with annual CMMS billing?",
-  a: "Yes. Paying annually sets Starter to $490/year, Pro to $1,290/year, and Business to $2,990/year—saving two months compared with 12 monthly payments.",
- },
-];
 
 const PRICING_FAQ_JSON_LD = {
  "@context": "https://schema.org",
@@ -58,7 +37,7 @@ const PRICING_FAQ_JSON_LD = {
  })),
 };
 
-const TEAM_SCENARIOS = [2, 4, 6, 8, 12].map((seats) => {
+const TEAM_SCENARIOS = [2, 4, 5, 6, 8, 12].map((seats) => {
  const rec = getMaintenEaseTeamPrice(seats);
  return {
   seats,
@@ -151,6 +130,7 @@ export default function PricingPage() {
        Annual
      </button>
    </div>
+   <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground">{PRODUCT_TRIAL_SUMMARY}</p>
  </section>
 
  <div className="container mx-auto max-w-6xl px-4 py-8 pb-16">
@@ -212,10 +192,10 @@ export default function PricingPage() {
  <section aria-labelledby="pricing-quick-answer" className="mt-14 space-y-10">
    <div className="rounded-xl border border-primary/20 bg-primary/5 p-6">
      <h2 id="pricing-quick-answer" className="font-headline text-xl font-bold text-foreground mb-2">
-       Quick answer: Transparent flat-rate CMMS pricing
+       What each plan covers
      </h2>
      <p className="text-sm text-foreground leading-relaxed mb-3">
-       {PLAN_CAPACITY_SUMMARY} {PLAN_SEAT_SUMMARY} Every tier includes a {COMMON_PLAN_FACTS[0].toLowerCase()}, unlimited facility locations, unlimited asset photos, and free onboarding import assistance.
+       {PLAN_CAPACITY_SUMMARY} {PLAN_SEAT_SUMMARY}
      </p>
      <ul className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted-foreground">
        {COMMON_PLAN_FACTS.map((fact) => (
@@ -313,7 +293,7 @@ export default function PricingPage() {
        Team cost comparison: Flat-rate plans vs. per-seat CMMS billing
      </h2>
      <p className="text-sm text-muted-foreground">
-       Compare MaintenEase&apos;s published account pricing against per-user CMMS pricing models as technicians, supervisors, and seasonal helpers join your team:
+       Count everyone who needs a login, including supervisors. People who only submit requests through the public portal need no seat. These monthly estimates use seat count alone. Asset limits, work order volume or features may require a higher plan.
      </p>
      <div className="overflow-x-auto rounded-lg border border-border bg-card">
        <table className="w-full text-left text-sm">

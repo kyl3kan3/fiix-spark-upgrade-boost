@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { getSolution } from "@/data/solutions";
+import { PRICING_FAQS } from "@/data/pricingFaqs";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
@@ -89,6 +91,27 @@ describe("product catalog", () => {
     expect(PRODUCT_PLANS.map((plan) => plan.name)).toEqual(["Starter", "Pro", "Business"]);
   });
 
+  it("distinguishes trial terms, four seats, five seats and requesters", () => {
+    expect(PRODUCT_TRIAL_SUMMARY).toContain("A card is required");
+    expect(PRODUCT_TRIAL_SUMMARY).toContain("no permanent free plan");
+    expect(PRICING_FAQS.find(({ q }) => q.includes("free version"))?.a).toContain(PRODUCT_TRIAL_SUMMARY);
+    const four = PRICING_FAQS.find(({ q }) => q.includes("four technicians"))?.a;
+    expect(four).toContain("$129/month total for 4 seats");
+    expect(four).toContain("500 assets and 2,000 work orders");
+    const five = PRICING_FAQS.find(({ q }) => q.includes("fifth seat"))?.a;
+    expect(five).toContain("Business at $314/month total");
+    expect(PRICING_FAQS.find(({ q }) => q.includes("submit maintenance requests"))?.a).toContain("public portal do not need a paid seat");
+  });
+
+  it("distinguishes portal requesters from the paying organization", () => {
+    const portal = getSolution("maintenance-request-portal");
+    expect(portal?.intro).toContain("$49/month");
+    expect(portal?.intro).toContain("requires a card from the account holder");
+    expect(portal?.faqs.some(({ a }) => a.includes(PRODUCT_TRIAL_SUMMARY))).toBe(true);
+    const markdown = readFileSync(resolve("public/solutions/maintenance-request-portal.md"), "utf8");
+    expect(markdown).toContain(PRODUCT_TRIAL_SUMMARY);
+  });
+
   it("keeps generated agent and llms pricing facts synchronized", () => {
     const agentCatalog = JSON.parse(readFileSync(resolve("public/api/ai.json"), "utf8"));
     expect(agentCatalog.pricing.plans).toEqual(PRODUCT_PLANS.map((plan) => ({
@@ -100,6 +123,7 @@ describe("product catalog", () => {
       asset_limit: plan.assetLimit,
       monthly_work_order_limit: plan.monthlyWorkOrderLimit,
     })));
+    expect(agentCatalog.pricing.trial_summary).toBe(PRODUCT_TRIAL_SUMMARY);
     expect(agentCatalog.pricing.trial_days).toBe(PRODUCT_TRIAL_DAYS);
     expect(agentCatalog.pricing.support_summary).toBe(PRODUCT_SUPPORT_SUMMARY);
     expect(agentCatalog.comparisons.find((entry: { competitor: string }) => entry.competitor === "eMaint")?.competitor_price_per_user_usd).toBeNull();

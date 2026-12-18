@@ -3,7 +3,7 @@ import { TRIAL_CANCEL_BY_DAY, TRIAL_DAYS } from "@/constants/trial";
 export const SITE_ORIGIN = "https://maintenease.com";
 export const PRICING_URL = `${SITE_ORIGIN}/pricing`;
 export const PRODUCT_NAME = "MaintenEase CMMS";
-export const PRODUCT_LAST_MODIFIED = "2026-08-21";
+export const PRODUCT_LAST_MODIFIED = "2026-12-18";
 export const PRICE_CURRENCY = "USD";
 export const EXTRA_BUSINESS_SEAT_MONTHLY = 15;
 export const PRODUCT_TRIAL_DAYS = TRIAL_DAYS;
@@ -12,7 +12,7 @@ export const PRODUCT_OPERATOR_NAME = "Decent4";
 export const PRODUCT_CONTACT_EMAIL = "support@maintenease.com";
 export const PRODUCT_SUPPORT_SUMMARY =
   "Starter includes email support, Pro includes priority email support, and Business includes email and chat support.";
-export const PRODUCT_TRIAL_SUMMARY = `${PRODUCT_TRIAL_DAYS}-day free trial; cancel before day ${PRODUCT_TRIAL_CANCEL_BY_DAY} if you do not want to continue on a paid plan.`;
+export const PRODUCT_TRIAL_SUMMARY = `Every MaintenEase plan starts with a ${PRODUCT_TRIAL_DAYS}-day free trial. A card is required. Cancel before day ${PRODUCT_TRIAL_CANCEL_BY_DAY} to avoid a charge. There is no permanent free plan.`;
 export const PRODUCT_BILLING_SUMMARY =
   "Published monthly and annual billing are available for Starter, Pro, and Business.";
 
@@ -200,10 +200,10 @@ export type MaintenEaseTeamPrice = {
 export function getMaintenEaseTeamPrice(rawTeamSize: number): MaintenEaseTeamPrice {
   const teamSize = Math.max(1, Math.round(rawTeamSize));
   if (teamSize <= PLAN_BY_TIER.starter.includedSeats) {
-    return { plan: PLAN_BY_TIER.starter, teamSize, extraSeats: 0, monthlyPrice: 49 };
+    return { plan: PLAN_BY_TIER.starter, teamSize, extraSeats: 0, monthlyPrice: PLAN_BY_TIER.starter.monthlyPrice };
   }
   if (teamSize <= PLAN_BY_TIER.pro.includedSeats) {
-    return { plan: PLAN_BY_TIER.pro, teamSize, extraSeats: 0, monthlyPrice: 129 };
+    return { plan: PLAN_BY_TIER.pro, teamSize, extraSeats: 0, monthlyPrice: PLAN_BY_TIER.pro.monthlyPrice };
   }
 
   const plan = PLAN_BY_TIER.business;

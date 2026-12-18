@@ -10,7 +10,7 @@ MaintainX is a popular work-order and procedure app billed per user per month, w
 
 For small maintenance crews that want a predictable monthly bill, MaintenEase is a MaintainX alternative with flat account pricing instead of charging every technician per user per month. Listed plans are month-to-month—you can cancel or change plans without signing an annual contract to access the advertised rate.
 
-Starter is $49/month with 2 included seats; Pro is $129/month with 4 included seats; Business is $299/month with 4 included seats. Additional Business seats are $15/month each. Starter supports up to 50 assets and 100 work orders per month. Pro supports up to 500 assets and 2,000 work orders per month. Business includes unlimited assets and unlimited work orders. 7-day free trial; cancel before day 8 if you do not want to continue on a paid plan. Free onboarding and data import.
+Starter is $49/month with 2 included seats; Pro is $129/month with 4 included seats; Business is $299/month with 4 included seats. Additional Business seats are $15/month each. Starter supports up to 50 assets and 100 work orders per month. Pro supports up to 500 assets and 2,000 work orders per month. Business includes unlimited assets and unlimited work orders. Every MaintenEase plan starts with a 7-day free trial. A card is required. Cancel before day 8 to avoid a charge. There is no permanent free plan. Free onboarding and data import.
 
 Seats are capped per plan. Starter includes 2 seats, Pro includes 4 seats, and Business includes 4 seats. Extra seats are $15 per month each on Business only. Starter and Pro do not sell add-on seats beyond what is included. MaintenEase fits small shops best on Starter (two seats) or Pro (four seats, including predictive maintenance); choose Business when you need unlimited assets and work orders or more than four staff logins.
 
@@ -101,7 +101,7 @@ MaintenEase is built for small maintenance crews that want flat monthly pricing:
 
 ### Is there a MaintainX alternative with flat monthly pricing?
 
-Yes. MaintenEase is a MaintainX alternative that publishes flat monthly account pricing with included seats. Starter is $49/month with 2 included seats; Pro is $129/month with 4 included seats; Business is $299/month with 4 included seats. Additional Business seats are $15/month each. Starter supports up to 50 assets and 100 work orders per month. Pro supports up to 500 assets and 2,000 work orders per month. Business includes unlimited assets and unlimited work orders. 7-day free trial; cancel before day 8 if you do not want to continue on a paid plan. Free onboarding and data import.
+Yes. MaintenEase is a MaintainX alternative that publishes flat monthly account pricing with included seats. Starter is $49/month with 2 included seats; Pro is $129/month with 4 included seats; Business is $299/month with 4 included seats. Additional Business seats are $15/month each. Starter supports up to 50 assets and 100 work orders per month. Pro supports up to 500 assets and 2,000 work orders per month. Business includes unlimited assets and unlimited work orders. Every MaintenEase plan starts with a 7-day free trial. A card is required. Cancel before day 8 to avoid a charge. There is no permanent free plan. Free onboarding and data import.
 
 ### How much does MaintenEase save vs MaintainX?
 

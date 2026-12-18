@@ -348,7 +348,7 @@ export const comparisons: Comparison[] = [
     // publication record exists in the squashed history, so publication is
     // recorded as the same date rather than fabricating an older one.
     datePublished: "2026-07-25",
-    dateModified: "2026-12-08",
+    dateModified: "2026-12-18",
     metaTitle: "MaintainX Alternative With Flat Monthly Pricing: MaintenEase vs MaintainX (2026)",
     metaDescription:
       "MaintainX alternative with flat monthly pricing for small teams: MaintenEase $49, $129, and $299/month account plans with included seats—month-to-month, no annual contract.",

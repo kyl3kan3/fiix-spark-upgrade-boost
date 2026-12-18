@@ -8,7 +8,7 @@
  * restate the best-fit guidance already published on each /compare page.
  */
 import { comparisons, type Comparison } from "@/data/comparisons";
-import { PLAN_BY_TIER, PRODUCT_LAST_MODIFIED, getMaintenEaseTeamPrice } from "@/data/productCatalog";
+import { PLAN_BY_TIER, PRODUCT_LAST_MODIFIED, PRODUCT_TRIAL_SUMMARY, getMaintenEaseTeamPrice } from "@/data/productCatalog";
 
 export const SMALL_BUSINESS_CMMS_PATH = "/best-cmms-software-for-small-business";
 export const SMALL_BUSINESS_CMMS_PUBLISHED = "2026-11-15";
@@ -54,9 +54,18 @@ const fromComparison = (comparison: Comparison): SmallBusinessCmmsOption | null 
   };
 };
 
+const fourSeats = getMaintenEaseTeamPrice(4);
+const fiveSeats = getMaintenEaseTeamPrice(5);
+
+export const SMALL_BUSINESS_COST_EXAMPLE = {
+  heading: "What would four technicians pay to manage 300 machines?",
+  body: `Suppose each machine counts as one asset and the team handles 600 work orders a month. MaintenEase ${fourSeats.plan.name} covers four logins for $${fourSeats.monthlyPrice}/month total, within its limits of ${fourSeats.plan.assetLimit} assets and ${fourSeats.plan.monthlyWorkOrderLimit?.toLocaleString("en-US")} work orders per month. A supervisor who only submits requests through the public portal needs no paid seat. If the supervisor needs a fifth login, the team moves to ${fiveSeats.plan.name} at $${fiveSeats.monthlyPrice}/month total ($${fiveSeats.plan.monthlyPrice}/month plus $${fiveSeats.plan.extraSeatMonthlyPrice}/month for one extra seat).`,
+  link: { href: "/pricing", label: "Check plan limits and monthly pricing" },
+};
+
 export const MAINTENEASE_OPTION: SmallBusinessCmmsOption = {
   name: "MaintenEase",
-  fits: "Crews that fit in four seats, or larger crews that keep adding people and want each extra seat to cost $15 instead of a full per-user fee.",
+  fits: "Teams of up to four who need parts inventory and meter-based maintenance on Pro.",
   pricingSummary: `MaintenEase publishes three account plans: Starter at $${PLAN_BY_TIER.starter.monthlyPrice} per month with ${PLAN_BY_TIER.starter.includedSeats} seats, Pro at $${PLAN_BY_TIER.pro.monthlyPrice} per month with ${PLAN_BY_TIER.pro.includedSeats} seats, and Business at $${PLAN_BY_TIER.business.monthlyPrice} per month with ${PLAN_BY_TIER.business.includedSeats} seats and additional seats at $${PLAN_BY_TIER.business.extraSeatMonthlyPrice} each. Starter and Pro have asset and monthly work-order limits.`,
   pricePerUser: null,
   sourceLabel: "MaintenEase pricing",
@@ -118,7 +127,7 @@ export const SMALL_BUSINESS_CMMS_FAQS = [
   },
   {
     q: "Is there a free CMMS?",
-    a: "Some vendors list a $0 tier with limits. Read the limit that matters for you, such as the number of preventive-maintenance schedules, before you build your asset list in it.",
+    a: `Some vendors offer a free tier with limits on features such as preventive maintenance schedules. ${PRODUCT_TRIAL_SUMMARY}`,
   },
   {
     q: "Who wrote this comparison?",

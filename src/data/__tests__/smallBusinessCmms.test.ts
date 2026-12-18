@@ -4,11 +4,21 @@ import { getMaintenEaseTeamPrice } from "@/data/productCatalog";
 import {
   COMPETITOR_OPTIONS,
   SMALL_BUSINESS_CMMS_OPTIONS,
+  SMALL_BUSINESS_COST_EXAMPLE,
   SMALL_BUSINESS_TEAM_SIZES,
   TEAM_COST_ROWS,
 } from "@/data/smallBusinessCmms";
 
 describe("small business CMMS roundup data", () => {
+  it("shows the full monthly price when a supervisor needs a fifth login", () => {
+    const { heading, body, link } = SMALL_BUSINESS_COST_EXAMPLE;
+    expect(heading).toContain("300 machines");
+    expect(body).toContain("$129/month total");
+    expect(body).toContain("500 assets and 2,000 work orders per month");
+    expect(body).toContain("Business at $314/month total");
+    expect(link.href).toBe("/pricing");
+  });
+
   it("lists MaintenEase plus every published comparison", () => {
     expect(COMPETITOR_OPTIONS.map((option) => option.name).sort()).toEqual(
       comparisons.map((comparison) => comparison.competitor).sort(),

@@ -2,7 +2,7 @@
   "name": "MaintenEase",
   "description": "Modern maintenance management software (CMMS) with account plans, included seats, and published capacity limits.",
   "site": "https://maintenease.com",
-  "generated_at": "2026-12-13T17:52:54.594Z",
+  "generated_at": "2026-12-18T13:24:18.594Z",
   "llms_txt": "https://maintenease.com/llms.txt",
   "llms_full_txt": "https://maintenease.com/llms-full.txt",
   "content_negotiation": {
@@ -409,13 +409,13 @@
   "pricing": {
     "model": "account_plans_with_included_seats",
     "currency": "USD",
-    "date_modified": "2026-08-21",
+    "date_modified": "2026-12-18",
     "trial_days": 7,
     "billing_intervals": [
       "month",
       "year"
     ],
-    "trial_summary": "7-day free trial; cancel before day 8 if you do not want to continue on a paid plan.",
+    "trial_summary": "Every MaintenEase plan starts with a 7-day free trial. A card is required. Cancel before day 8 to avoid a charge. There is no permanent free plan.",
     "support_summary": "Starter includes email support, Pro includes priority email support, and Business includes email and chat support.",
     "seat_summary": "Starter includes 2 seats, Pro includes 4 seats, and Business includes 4 seats. Extra seats are $15 per month each on Business only.",
     "capacity_summary": "Starter supports up to 50 assets and 100 work orders per month. Pro supports up to 500 assets and 2,000 work orders per month. Business includes unlimited assets and unlimited work orders.",
@@ -481,7 +481,7 @@
     {
       "slug": "maintenance-request-portal",
       "name": "Maintenance Request Portal",
-      "tagline": "Standard requests and an urgent lane — submissions enter a structured review inbox.",
+      "tagline": "Tenants and staff can report issues at no charge. Each paid plan includes the portal.",
       "html_url": "https://maintenease.com/solutions/maintenance-request-portal",
       "markdown_url": "https://maintenease.com/solutions/maintenance-request-portal.md"
     },

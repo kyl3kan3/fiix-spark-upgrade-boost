@@ -1,10 +1,10 @@
-# A free, branded portal for customers to report problems
+# A maintenance request portal tenants can use without a login
 
-> Standard requests and an urgent lane — submissions enter a structured review inbox.
+> Tenants and staff can report issues at no charge. Each paid plan includes the portal.
 
 Canonical URL: https://maintenease.com/solutions/maintenance-request-portal
 
-Every MaintenEase account includes a branded public request portal at maintenease.com/r/your-name. Share the link on a website, place it behind a printed code, or email it to tenants. Submitters choose a standard or urgent request, complete the protected form, and the request enters the team's review inbox — no app install or requester login required.
+Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $49/month. The 7-day free trial requires a card from the account holder.
 
 
 ## Benefits
@@ -20,7 +20,7 @@ Every MaintenEase account includes a branded public request portal at mainteneas
 - **Organization name and logo** — The organization's name and uploaded logo appear at the top, with a configurable public URL slug.
 - **Public — no login required** — Submitters can complete the form without an account or app install.
 - **Protected public intake** — Length-capped fields, server-side validation, tenant-scoped authorization, and Turnstile help protect the public form.
-- **Free on every plan** — Included with every MaintenEase plan — no extra cost per submission.
+- **No per-request fees** — Your subscription covers the portal. People who only submit requests do not need a paid seat.
 
 ## Who it's for
 
@@ -31,13 +31,13 @@ Every MaintenEase account includes a branded public request portal at mainteneas
 
 ## FAQ
 
-### Is the portal really free?
+### Who pays for the maintenance request portal?
 
-Yes. The public request portal is included on every MaintenEase plan, with no per-submission charges.
+The organization pays for a MaintenEase subscription. Requesters pay nothing. Every MaintenEase plan starts with a 7-day free trial. A card is required. Cancel before day 8 to avoid a charge. There is no permanent free plan.
 
 ### Can I customize the URL?
 
-Yes. Each company can use a unique slug such as /r/acme-facilities and manage it from settings.
+Yes. Choose a link such as maintenease.com/r/acme-facilities in settings. Share it by email, on your website or with a printed QR code.
 
 ### How do urgent alerts work?
 
