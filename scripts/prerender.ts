@@ -62,6 +62,7 @@ import { SIGNUP_PATH } from "../src/data/signupRoute";
 import {
   SMALL_BUSINESS_CMMS_FAQS,
   SMALL_BUSINESS_CMMS_OPTIONS,
+  SMALL_BUSINESS_COST_EXAMPLE,
   SMALL_BUSINESS_CMMS_PATH,
   SMALL_BUSINESS_TEAM_SIZES,
   TEAM_COST_ROWS,
@@ -504,6 +505,7 @@ const staticRoutes: Route[] = [
               .join(", ")}.`,
         ).join(" "),
       },
+      { heading: SMALL_BUSINESS_COST_EXAMPLE.heading, body: SMALL_BUSINESS_COST_EXAMPLE.body },
       ...SMALL_BUSINESS_CMMS_OPTIONS.map((option) => ({
         heading: option.name,
         body: `Fits: ${option.fits} ${option.pricingSummary} Source: ${option.sourceLabel}, checked ${option.verifiedOn}.`,
@@ -511,6 +513,7 @@ const staticRoutes: Route[] = [
       ...SMALL_BUSINESS_CMMS_FAQS.map((faq) => ({ heading: faq.q, body: faq.a })),
     ],
     links: [
+      SMALL_BUSINESS_COST_EXAMPLE.link,
       ...SMALL_BUSINESS_CMMS_OPTIONS.flatMap((option) =>
         option.compareHref ? [{ href: option.compareHref, label: `MaintenEase vs ${option.name}` }] : [],
       ),

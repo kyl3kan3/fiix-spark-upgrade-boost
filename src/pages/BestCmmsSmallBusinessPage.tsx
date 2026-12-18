@@ -8,6 +8,7 @@ import {
   LOWEST_LISTED_SUMMARY,
   SMALL_BUSINESS_CMMS_FAQS,
   SMALL_BUSINESS_CMMS_OPTIONS,
+  SMALL_BUSINESS_COST_EXAMPLE,
   SMALL_BUSINESS_CMMS_PATH,
   SMALL_BUSINESS_CMMS_PUBLISHED,
   SMALL_BUSINESS_CMMS_UPDATED,
@@ -147,6 +148,14 @@ const BestCmmsSmallBusinessPage = () => (
         The MaintenEase row is the lowest published plan whose seats cover the team. Asset or work-order volume
         can require a higher plan. Prices exclude tax and any vendor add-ons.
       </p>
+
+      <h2 className="font-headline text-2xl font-bold mt-10 mb-3 text-foreground">
+        {SMALL_BUSINESS_COST_EXAMPLE.heading}
+      </h2>
+      <p className="text-foreground leading-relaxed">{SMALL_BUSINESS_COST_EXAMPLE.body}</p>
+      <Link to={SMALL_BUSINESS_COST_EXAMPLE.link.href} className="inline-block mt-3 text-primary underline underline-offset-4">
+        {SMALL_BUSINESS_COST_EXAMPLE.link.label}
+      </Link>
 
       <h2 className="font-headline text-2xl font-bold mt-12 mb-4 text-foreground">The six options</h2>
       <div className="space-y-6">
