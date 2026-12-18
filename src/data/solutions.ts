@@ -1,3 +1,5 @@
+import { PLAN_BY_TIER, PRODUCT_TRIAL_DAYS, PRODUCT_TRIAL_SUMMARY } from "./productCatalog";
+
 export type Solution = {
  slug: string;
  updated: string;
@@ -167,14 +169,14 @@ export const solutions: Solution[] = [
  },
  {
  slug: "maintenance-request-portal",
- updated: "2026-08-23",
+ updated: "2026-12-18",
  name: "Maintenance Request Portal",
- h1: "A free, branded portal for customers to report problems",
- tagline: "Standard requests and an urgent lane — submissions enter a structured review inbox.",
- metaTitle: "Maintenance Request Portal — Free Public Form | MaintenEase",
- metaDescription: "Give tenants, staff, or the public a branded portal to report maintenance issues, attach photos, and flag an urgent request for review.",
+ h1: "A maintenance request portal tenants can use without a login",
+ tagline: "Tenants and staff can report issues at no charge. Each paid plan includes the portal.",
+ metaTitle: "Maintenance Request Portal for Tenants and Staff | MaintenEase",
+ metaDescription: "Tenants and staff can submit requests and photos without a login or fee. The portal is included with paid plans. A card is required for the trial.",
  intro:
- "Every MaintenEase account includes a branded public request portal at maintenease.com/r/your-name. Share the link on a website, place it behind a printed code, or email it to tenants. Submitters choose a standard or urgent request, complete the protected form, and the request enters the team's review inbox — no app install or requester login required.",
+ `Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $${PLAN_BY_TIER.starter.monthlyPrice}/month. The ${PRODUCT_TRIAL_DAYS}-day free trial requires a card from the account holder.`,
  benefits: [
  { title: "Separate urgent intake", body: "Urgent submissions are visually distinct and notification delivery can use the configured channels for administrators and managers. The portal is not an emergency-dispatch service." },
  { title: "Stop drowning in email and texts", body: "Every request lands in one structured inbox with location, photos, and contact info. No more screenshots in group chats." },
@@ -186,7 +188,7 @@ export const solutions: Solution[] = [
  { title: "Organization name and logo", body: "The organization's name and uploaded logo appear at the top, with a configurable public URL slug." },
  { title: "Public — no login required", body: "Submitters can complete the form without an account or app install." },
  { title: "Protected public intake", body: "Length-capped fields, server-side validation, tenant-scoped authorization, and Turnstile help protect the public form." },
- { title: "Free on every plan", body: "Included with every MaintenEase plan — no extra cost per submission." },
+ { title: "No per-request fees", body: "Your subscription covers the portal. People who only submit requests do not need a paid seat." },
  ],
  useCases: [
  "Property managers receiving tenant maintenance requests",
@@ -195,8 +197,8 @@ export const solutions: Solution[] = [
  "Schools and clinics where staff need a fast way to flag problems",
  ],
  faqs: [
- { q: "Is the portal really free?", a: "Yes. The public request portal is included on every MaintenEase plan, with no per-submission charges." },
- { q: "Can I customize the URL?", a: "Yes. Each company can use a unique slug such as /r/acme-facilities and manage it from settings." },
+ { q: "Who pays for the maintenance request portal?", a: `The organization pays for a MaintenEase subscription. Requesters pay nothing. ${PRODUCT_TRIAL_SUMMARY}` },
+ { q: "Can I customize the URL?", a: "Yes. Choose a link such as maintenease.com/r/acme-facilities in settings. Share it by email, on your website or with a printed QR code." },
  { q: "How do urgent alerts work?", a: "The urgent option creates a visibly urgent request and invokes the configured notification workflow for administrators and managers. Delivery depends on valid recipients, channel configuration, and provider availability; it is not a substitute for emergency services." },
  { q: "Do submitters need a MaintenEase account?", a: "No. The portal is fully public. Anyone with the link can submit a request." },
  ],

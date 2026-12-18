@@ -2,7 +2,7 @@
 
 > Modern maintenance management software (CMMS) for teams that maintain assets, buildings, and fleets. Account plans include seats and published capacity limits. Work orders, preventive maintenance, inspections, assets, and a public request portal live in one place.
 
-Starter is $49/month with 2 included seats; Pro is $129/month with 4 included seats; Business is $299/month with 4 included seats. Additional Business seats are $15/month. Starter supports up to 50 assets and 100 work orders per month. Pro supports up to 500 assets and 2,000 work orders per month. Business includes unlimited assets and unlimited work orders. 7-day free trial; cancel before day 8 if you do not want to continue on a paid plan. Starter includes email support, Pro includes priority email support, and Business includes email and chat support. Free data import and onboarding.
+Starter is $49/month with 2 included seats; Pro is $129/month with 4 included seats; Business is $299/month with 4 included seats. Additional Business seats are $15/month. Starter supports up to 50 assets and 100 work orders per month. Pro supports up to 500 assets and 2,000 work orders per month. Business includes unlimited assets and unlimited work orders. Every MaintenEase plan starts with a 7-day free trial. A card is required. Cancel before day 8 to avoid a charge. There is no permanent free plan. Starter includes email support, Pro includes priority email support, and Business includes email and chat support. Free data import and onboarding.
 
 Every canonical public page below has an explicit Markdown URL. Do not guess or construct a URL: use the complete directory in this file or https://maintenease.com/api/ai.json. Clients may also request a canonical HTML URL with `Accept: text/markdown`; negotiated responses send `Vary: Accept`, `Content-Location`, and canonical/alternate `Link` headers. See https://maintenease.com/llms-full.txt for the combined corpus.
 
@@ -21,7 +21,7 @@ Every canonical public page below has an explicit Markdown URL. Do not guess or 
 - [Preventive Maintenance Software](https://maintenease.com/solutions/preventive-maintenance-software.md): Turn recurring maintenance dates into visible, assigned work.
 - [Facility Maintenance Software](https://maintenease.com/solutions/facility-maintenance-software.md): One system for assets, work orders, PMs, and tenant requests across every building.
 - [Fleet Maintenance Software](https://maintenease.com/solutions/fleet-maintenance-software.md): Vehicle records, recurring service, inspections, parts, and repair history in one queue.
-- [Maintenance Request Portal](https://maintenease.com/solutions/maintenance-request-portal.md): Standard requests and an urgent lane — submissions enter a structured review inbox.
+- [Maintenance Request Portal](https://maintenease.com/solutions/maintenance-request-portal.md): Tenants and staff can report issues at no charge. Each paid plan includes the portal.
 - [Asset Tracking Software](https://maintenease.com/solutions/asset-tracking-software.md): Searchable equipment records, locations, printable labels, and maintenance history.
 - [Asset Management Software](https://maintenease.com/solutions/asset-management-software.md): Register, schedule, maintain, and report on every asset — in one place.
 

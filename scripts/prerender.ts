@@ -25,6 +25,7 @@ import {
   FACILITY_MANAGEMENT_PATHS,
 } from "../src/data/facilityManagement";
 import { MCP_PAGE } from "../src/data/mcpPage";
+import { PRICING_FAQS } from "../src/data/pricingFaqs";
 import { HOME_FAQS, buildHomeFaqPageJsonLd } from "../src/data/homeFaqs";
 import { jsonLdScriptTag } from "../src/lib/htmlSafeJson";
 import {
@@ -223,6 +224,7 @@ const staticRoutes: Route[] = [
         heading: "Included with every plan",
         body: COMMON_PLAN_FACTS.join(". ") + ".",
       },
+      ...PRICING_FAQS.map(({ q, a }) => ({ heading: q, body: a })),
     ],
     links: [{ href: "/cmms-cost-calculator", label: "Estimate your savings" }],
   },
