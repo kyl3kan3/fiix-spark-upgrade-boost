@@ -1,4 +1,3 @@
-
 import { supabase } from "@/integrations/supabase/client";
 import { CompanyInfo } from "@/components/profile/company/types";
 import { CompanyData } from "./types";
@@ -9,19 +8,13 @@ import { logger } from "@/lib/logger";
  * Updates an existing company
  */
 export const updateCompany = async (companyId: string, companyInfo: Partial<CompanyInfo>): Promise<CompanyData> => {
- logger.log("=== UPDATE COMPANY START ===");
- logger.log("Company ID:", companyId);
- logger.log("Company Info to update:", companyInfo);
- 
  try {
  // Convert CompanyInfo to CompanyData format
  const updateData = mapCompanyInfoToCompanyData(companyInfo);
- logger.log("Mapped update data:", updateData);
  
  // Check if company with the same name already exists (except for this company)
  if (updateData.name) {
  const newName = updateData.name;
- logger.log("Checking for name conflicts with:", newName);
  
  // Get the current company's name first
  const { data: currentCompany, error: currentCompanyError } = await supabase
@@ -31,27 +24,21 @@ export const updateCompany = async (companyId: string, companyInfo: Partial<Comp
  .single();
  
  if (currentCompanyError) {
- console.error("Error fetching current company:", currentCompanyError);
+ logger.error("Error fetching current company:", currentCompanyError);
  throw new Error(`Unable to verify company information: ${currentCompanyError.message}`);
  }
  
- logger.log("Current company name:", currentCompany?.name);
- 
  // Only check for conflicts if the name is actually changing
  if (currentCompany && currentCompany.name.toLowerCase() !== newName.toLowerCase()) {
- logger.log("Name is changing, checking for conflicts...");
- 
  const { data: existingCompanies, error: searchError } = await supabase
  .from("companies")
  .select("id, name")
  .neq("id", companyId);
  
  if (searchError) {
- console.error("Error checking existing companies:", searchError);
+ logger.error("Error checking existing companies:", searchError);
  throw new Error(`Failed to check for duplicate company names: ${searchError.message}`);
  }
- 
- logger.log("Existing companies:", existingCompanies);
  
  // Check for case-insensitive name conflicts
  const nameConflict = existingCompanies?.find(
@@ -59,13 +46,9 @@ export const updateCompany = async (companyId: string, companyInfo: Partial<Comp
  );
  
  if (nameConflict) {
- console.error("Name conflict found:", nameConflict);
+ logger.error("Name conflict found:", nameConflict);
  throw new Error("A company with this name already exists. Please choose a different name.");
  }
- 
- logger.log("No name conflicts found");
- } else {
- logger.log("Name is not changing, skipping conflict check");
  }
  }
  
@@ -81,8 +64,6 @@ export const updateCompany = async (companyId: string, companyInfo: Partial<Comp
  if (mutableUpdate[key] === undefined) delete mutableUpdate[key];
  });
  
- logger.log("Final update data:", finalUpdateData);
- 
  const { data, error } = await supabase
  .from("companies")
  .update(finalUpdateData)
@@ -91,8 +72,7 @@ export const updateCompany = async (companyId: string, companyInfo: Partial<Comp
  .single();
  
  if (error) {
- console.error("Error updating company in database:", error);
- console.error("Error details:", {
+ logger.error("Error updating company in database:", {
  message: error.message,
  details: error.details,
  hint: error.hint,
@@ -113,16 +93,11 @@ export const updateCompany = async (companyId: string, companyInfo: Partial<Comp
  throw new Error("Company update completed but no data was returned. Please refresh and try again.");
  }
  
- logger.log("Company updated successfully:", data);
- logger.log("=== UPDATE COMPANY SUCCESS ===");
  return data;
  } catch (error) {
- console.error("=== UPDATE COMPANY ERROR ===");
- console.error("Error in updateCompany:", error);
+ logger.error("Error in updateCompany:", error);
  
  if (error instanceof Error) {
- console.error("Error message:", error.message);
- console.error("Error stack:", error.stack);
  // Re-throw the error with its original message
  throw error;
  } else {
