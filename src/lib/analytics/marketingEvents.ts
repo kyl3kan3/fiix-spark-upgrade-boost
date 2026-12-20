@@ -1,4 +1,5 @@
 import { hasWindowLoadCompleted, scheduleIdleTask } from "@/lib/deferAuthBootstrap";
+import { trackMarketingGtagEvent } from "@/lib/gtag";
 import { classifySeoPath, normalizeSeoPath } from "@/lib/seoRouting";
 import type { MarketingPageEventInsert } from "@/services/analyticsEventsService";
 
@@ -274,6 +275,9 @@ export async function trackMarketingEvent({
  // Swallow — analytics must never break the page.
  }
  }
+
+ // Forward non-page_view marketing funnel and lead events to GA4.
+ trackMarketingGtagEvent({ eventType, pageSlug, metadata });
 
  const record = buildMarketingPageEventRecord({ eventType, pageSlug, metadata });
 

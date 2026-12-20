@@ -1585,6 +1585,17 @@ At minimum: a clear title, the asset it relates to, the location, the priority, 
 
 Most teams use four to six statuses: Requested → Approved → Assigned → In Progress → On Hold → Completed → Closed. Approval is optional but useful for cost control. 'On Hold' captures waiting for parts or vendor availability, which is critical for honest reporting on technician utilization.
 
+_Standard six-stage maintenance work order lifecycle_
+
+| Stage | Owner | Exit criteria |
+| --- | --- | --- |
+| Requested | Requester or operator | Problem, location, asset, and photo captured in intake queue |
+| Approved | Planner or supervisor | Scope validated, priority set, and duplicate check passed |
+| Assigned | Supervisor or dispatcher | Technician, trade, due date, and required parts attached |
+| In Progress | Assigned technician | Work underway; safety steps, labor time, and parts logged |
+| On Hold | Technician or buyer | Explicit hold reason recorded (awaiting parts, access, or shutdown) |
+| Completed / Closed | Technician and supervisor | Verification check passed and record saved to asset history |
+
 ## Reactive vs preventive work orders
 
 Reactive work orders are created when something breaks. Preventive work orders are generated automatically by the CMMS from a schedule. Inspection work orders capture rounds and checklists. Healthy teams track the ratio between these three — it is the simplest indicator of whether maintenance is in control of its workload.
@@ -2713,6 +2724,12 @@ The workflow should show the proposed asset before creation, retain the original
 
 Track intake time, missing fields, clarification calls, incorrect associations, duplicate orders, and the share of real maintenance activity captured in the CMMS.
 
+## CMMS software and comparisons
+
+- [work order software](https://maintenease.com/solutions/work-order-software)
+- [MaintenEase MCP server for AI assistants](https://maintenease.com/mcp)
+- [CMMS pricing from $49/month](https://maintenease.com/pricing)
+
 ## Related
 
 - https://maintenease.com/learn/agentic-maintenance-workflows
@@ -3101,6 +3118,10 @@ Yes. The template is a CSV file, so you can open it in Excel, import it into Goo
 ### How often should I update a maintenance log?
 
 Add an entry as soon as each job is completed, ideally the same day, while details such as labor hours and parts used are accurate. Review the full log at least monthly to spot recurring issues and upcoming service dates.
+
+### When should a team move from a maintenance log spreadsheet to a CMMS?
+
+Move to a CMMS when multiple technicians edit the sheet at once, recurring preventive schedules slip without automated reminders, or you need photos, work-order approvals, parts stock levels, and audit-ready asset history in one workspace.
 
 ## Direct downloads
 

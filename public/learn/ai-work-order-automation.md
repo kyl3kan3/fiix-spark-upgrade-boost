@@ -60,6 +60,12 @@ The workflow should show the proposed asset before creation, retain the original
 
 Track intake time, missing fields, clarification calls, incorrect associations, duplicate orders, and the share of real maintenance activity captured in the CMMS.
 
+## CMMS software and comparisons
+
+- [work order software](https://maintenease.com/solutions/work-order-software)
+- [MaintenEase MCP server for AI assistants](https://maintenease.com/mcp)
+- [CMMS pricing from $49/month](https://maintenease.com/pricing)
+
 ## Related
 
 - https://maintenease.com/learn/agentic-maintenance-workflows

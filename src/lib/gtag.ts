@@ -45,6 +45,84 @@ export function trackQualifyLead(opts: { source: string; method?: string }): voi
   }
 }
 
+function pickGtagParams(metadata?: Record<string, unknown>): Record<string, string | number | boolean> {
+  if (!metadata) return {};
+  const out: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(metadata)) {
+    if (typeof value === "string") {
+      out[key] = value.slice(0, 100);
+    } else if (typeof value === "number" || typeof value === "boolean") {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
+/**
+ * Forward public marketing funnel events to GA4 without duplicating SPA page_view
+ * (which GtagRouterTracker already reports via trackPageView).
+ */
+export function trackMarketingGtagEvent(opts: {
+  eventType: string;
+  pageSlug: string;
+  metadata?: Record<string, unknown>;
+}): void {
+  if (opts.eventType === "page_view") return;
+  const g = gtag();
+  if (!g) return;
+  try {
+    const safeParams = pickGtagParams(opts.metadata);
+    g("event", opts.eventType, {
+      send_to: GA4_MEASUREMENT_ID,
+      page_slug: opts.pageSlug,
+      ...safeParams,
+    });
+
+    if (opts.eventType === "lead_submit") {
+      g("event", "generate_lead", {
+        send_to: GA4_MEASUREMENT_ID,
+        lead_source: opts.pageSlug,
+        method: "template_lead_submit",
+      });
+      trackQualifyLead({ source: opts.pageSlug, method: "template_lead_submit" });
+    } else if (opts.eventType === "demo_cta_click") {
+      trackQualifyLead({ source: opts.pageSlug, method: "demo_cta_click" });
+    } else if (opts.eventType === "signup_start") {
+      g("event", "generate_lead", {
+        send_to: GA4_MEASUREMENT_ID,
+        lead_source: opts.pageSlug,
+        method: "signup_start",
+      });
+    }
+  } catch (e) {
+    logger.warn("gtag marketing event failed", e);
+  }
+}
+
+/** Forward trial lifecycle milestones to GA4. */
+export function trackTrialGtagEvent(
+  eventName: string,
+  opts: { pageSlug: string; props?: Record<string, unknown> },
+): void {
+  const g = gtag();
+  if (!g) return;
+  try {
+    g("event", eventName, {
+      send_to: GA4_MEASUREMENT_ID,
+      page_slug: opts.pageSlug,
+      ...pickGtagParams(opts.props),
+    });
+    if (eventName === "trial_signup_completed") {
+      g("event", "sign_up", {
+        send_to: GA4_MEASUREMENT_ID,
+        method: "trial_onboarding",
+      });
+    }
+  } catch (e) {
+    logger.warn("gtag trial event failed", e);
+  }
+}
+
 /**
  * Identify the user to Google Ads (for remarketing audiences + enhanced conv).
  * Pass null on sign-out to clear.

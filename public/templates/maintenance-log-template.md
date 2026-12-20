@@ -58,6 +58,10 @@ Yes. The template is a CSV file, so you can open it in Excel, import it into Goo
 
 Add an entry as soon as each job is completed, ideally the same day, while details such as labor hours and parts used are accurate. Review the full log at least monthly to spot recurring issues and upcoming service dates.
 
+### When should a team move from a maintenance log spreadsheet to a CMMS?
+
+Move to a CMMS when multiple technicians edit the sheet at once, recurring preventive schedules slip without automated reminders, or you need photos, work-order approvals, parts stock levels, and audit-ready asset history in one workspace.
+
 ## Direct downloads
 
 - [Spreadsheet (CSV)](https://maintenease.com/templates/downloads/maintenance-log-template.csv)

@@ -41,7 +41,7 @@ export const maintenanceTemplates: MaintenanceTemplate[] = [
     title: "Maintenance Log Template",
     metaTitle: "Free Equipment Maintenance Log Template (Excel & CSV) | MaintenEase",
     metaDescription:
-      "Download a free equipment maintenance log template for Excel, Google Sheets & CSV: track date, asset, technician, labor, parts cost, status, and next service due.",
+      "Download a free equipment maintenance log template for Excel, Google Sheets & CSV with 13 columns for asset IDs, labor, parts cost, status & next due date.",
     h1: "Free maintenance log template (CSV)",
     eyebrow: "Free CSV template",
     intro:
@@ -49,7 +49,7 @@ export const maintenanceTemplates: MaintenanceTemplate[] = [
     downloadPath: "/templates/downloads/maintenance-log-template.csv",
     downloadFilename: "maintenance-log-template.csv",
     published: "2026-08-13",
-    updated: "2026-11-08",
+    updated: "2026-12-20",
     contentLayout: "expanded",
     fieldsSectionTitle: "What's in the template",
     fieldsSectionFooter:
@@ -172,6 +172,10 @@ export const maintenanceTemplates: MaintenanceTemplate[] = [
       {
         q: "How often should I update a maintenance log?",
         a: "Add an entry as soon as each job is completed, ideally the same day, while details such as labor hours and parts used are accurate. Review the full log at least monthly to spot recurring issues and upcoming service dates.",
+      },
+      {
+        q: "When should a team move from a maintenance log spreadsheet to a CMMS?",
+        a: "Move to a CMMS when multiple technicians edit the sheet at once, recurring preventive schedules slip without automated reminders, or you need photos, work-order approvals, parts stock levels, and audit-ready asset history in one workspace.",
       },
     ],
     relatedLearn: { label: "What is a work order?", href: "/learn/work-order" },

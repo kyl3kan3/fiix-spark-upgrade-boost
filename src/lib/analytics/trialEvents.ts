@@ -1,5 +1,6 @@
 import { insertMarketingPageEvent } from "@/services/analyticsEventsService";
 import { TRIAL_DAYS } from "@/constants/trial";
+import { trackTrialGtagEvent } from "@/lib/gtag";
 
 /**
  * Lightweight, fire-and-forget analytics for trial activation & conversion.
@@ -64,6 +65,9 @@ export async function trackTrialEvent(event: TrialEvent, opts: TrackOptions = {}
       // Swallow — analytics must never break the page.
     }
   }
+
+  // 1b) GA4 trial lifecycle event forwarding.
+  trackTrialGtagEvent(event, { pageSlug, props });
 
   // 2) Internal marketing_page_events table — same storage as marketing
   //    funnel events so dashboards can compare cohorts side by side.
