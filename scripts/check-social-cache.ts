@@ -30,7 +30,6 @@ const PATHS = [
   "/solutions/work-order-software",
   "/learn",
   "/learn/cmms",
-  "/auth",
 ];
 
 const CRAWLERS: { name: string; ua: string }[] = [
