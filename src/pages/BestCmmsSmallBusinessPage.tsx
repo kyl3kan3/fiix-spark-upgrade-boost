@@ -17,9 +17,9 @@ import {
 } from "@/data/smallBusinessCmms";
 
 const url = `${SITE_ORIGIN}${SMALL_BUSINESS_CMMS_PATH}`;
-const title = "Best CMMS Software for Small Business 2026: Real Prices";
+const title = "Best Affordable CMMS Software for Small Business (2026 Prices)";
 const description =
-  "Six CMMS options for small maintenance teams compared on published pricing, seat rules and fit, with monthly cost for 4, 8 and 12 users.";
+  "Compare 6 affordable CMMS options for small maintenance teams by published monthly price (from $49/mo flat), seat rules, and 4-, 8-, and 12-user team cost.";
 
 const formatDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });

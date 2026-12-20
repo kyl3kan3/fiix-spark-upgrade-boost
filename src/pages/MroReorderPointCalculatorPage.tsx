@@ -55,14 +55,11 @@ const MroReorderPointCalculatorPage = () => {
   const jsonLd = [
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
+      "@type": "WebPage",
       name: "MaintenEase MRO Reorder Point & Safety Stock Calculator",
       url: CANONICAL_URL,
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Any",
-      isAccessibleForFree: true,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       description: PAGE.metaDescription,
+      isAccessibleForFree: true,
     },
     {
       "@context": "https://schema.org",

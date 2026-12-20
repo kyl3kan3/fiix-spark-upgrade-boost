@@ -12,7 +12,7 @@ import { PLAN_BY_TIER, PRODUCT_LAST_MODIFIED, PRODUCT_TRIAL_SUMMARY, getMaintenE
 
 export const SMALL_BUSINESS_CMMS_PATH = "/best-cmms-software-for-small-business";
 export const SMALL_BUSINESS_CMMS_PUBLISHED = "2026-11-15";
-export const SMALL_BUSINESS_CMMS_REVIEWED = "2026-12-13";
+export const SMALL_BUSINESS_CMMS_REVIEWED = "2026-12-20";
 export const SMALL_BUSINESS_TEAM_SIZES = [4, 8, 12] as const;
 
 const FITS: Record<string, string> = {

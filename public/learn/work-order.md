@@ -16,6 +16,17 @@ At minimum: a clear title, the asset it relates to, the location, the priority, 
 
 Most teams use four to six statuses: Requested → Approved → Assigned → In Progress → On Hold → Completed → Closed. Approval is optional but useful for cost control. 'On Hold' captures waiting for parts or vendor availability, which is critical for honest reporting on technician utilization.
 
+_Standard six-stage maintenance work order lifecycle_
+
+| Stage | Owner | Exit criteria |
+| --- | --- | --- |
+| Requested | Requester or operator | Problem, location, asset, and photo captured in intake queue |
+| Approved | Planner or supervisor | Scope validated, priority set, and duplicate check passed |
+| Assigned | Supervisor or dispatcher | Technician, trade, due date, and required parts attached |
+| In Progress | Assigned technician | Work underway; safety steps, labor time, and parts logged |
+| On Hold | Technician or buyer | Explicit hold reason recorded (awaiting parts, access, or shutdown) |
+| Completed / Closed | Technician and supervisor | Verification check passed and record saved to asset history |
+
 ## Reactive vs preventive work orders
 
 Reactive work orders are created when something breaks. Preventive work orders are generated automatically by the CMMS from a schedule. Inspection work orders capture rounds and checklists. Healthy teams track the ratio between these three — it is the simplest indicator of whether maintenance is in control of its workload.

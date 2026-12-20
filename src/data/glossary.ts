@@ -483,9 +483,9 @@ export const glossary: GlossaryTerm[] = [
  slug: "work-order",
  term: "Work Order",
  short: "A formal request that describes a maintenance task — what needs doing, on which asset, by whom, when — and tracks it from creation to completion.",
- metaTitle: "What is a Work Order? Anatomy, Lifecycle, and Examples",
- metaDescription: "A work order is the formal record of a maintenance task. Learn what fields it contains, how it flows through statuses, and best practices.",
- updated: "2026-08-23",
+ metaTitle: "What Is a Maintenance Work Order? Fields, Lifecycle & Template",
+ metaDescription: "Learn what a maintenance work order includes, the 6-stage lifecycle from request to closeout, reactive vs. preventive types, and grab a free template.",
+ updated: "2026-12-20",
  sections: [
  {
  heading: "Definition",
@@ -498,6 +498,18 @@ export const glossary: GlossaryTerm[] = [
  {
  heading: "The work order lifecycle",
  body: "Most teams use four to six statuses: Requested → Approved → Assigned → In Progress → On Hold → Completed → Closed. Approval is optional but useful for cost control. 'On Hold' captures waiting for parts or vendor availability, which is critical for honest reporting on technician utilization.",
+ table: {
+ caption: "Standard six-stage maintenance work order lifecycle",
+ headers: ["Stage", "Owner", "Exit criteria"],
+ rows: [
+ ["Requested", "Requester or operator", "Problem, location, asset, and photo captured in intake queue"],
+ ["Approved", "Planner or supervisor", "Scope validated, priority set, and duplicate check passed"],
+ ["Assigned", "Supervisor or dispatcher", "Technician, trade, due date, and required parts attached"],
+ ["In Progress", "Assigned technician", "Work underway; safety steps, labor time, and parts logged"],
+ ["On Hold", "Technician or buyer", "Explicit hold reason recorded (awaiting parts, access, or shutdown)"],
+ ["Completed / Closed", "Technician and supervisor", "Verification check passed and record saved to asset history"],
+ ],
+ },
  },
  {
  heading: "Reactive vs preventive work orders",
@@ -1119,10 +1131,10 @@ export const glossary: GlossaryTerm[] = [
  slug: "infrared-thermography-inspection",
  term: "Infrared Thermography Camera Guide for Maintenance Inspections",
  short: "Infrared thermography cameras reveal surface-temperature patterns that can help trained maintenance teams find abnormal electrical, mechanical, insulation, and process conditions without contact.",
- metaTitle: "Infrared Thermography Camera Guide for Maintenance",
- metaDescription: "Choose an infrared camera for maintenance routes. Learn key specifications, inspection controls, severity triage, documentation, and work-order follow-up.",
+ metaTitle: "Infrared Thermography Inspection & Camera Guide (2026)",
+ metaDescription: "Plan repeatable infrared thermography maintenance inspections: camera specs, emissivity controls, delta-T severity triage, electrical safety, and work orders.",
  published: "2026-08-17",
- updated: "2026-08-17",
+ updated: "2026-12-20",
  sections: [
  {
  heading: "What an infrared thermography camera does",

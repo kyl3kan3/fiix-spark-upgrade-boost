@@ -166,4 +166,54 @@ describe("trackMarketingEvent deferred persistence", () => {
       }
     }
   });
+
+  it("forwards marketing funnel and lead events to GA4 without duplicating page_view", async () => {
+    const gtagSpy = vi.fn();
+    (window as unknown as { gtag?: typeof gtagSpy }).gtag = gtagSpy;
+    try {
+      await trackMarketingEvent({ eventType: "page_view", pageSlug: "home" });
+      expect(gtagSpy).not.toHaveBeenCalled();
+
+      await trackMarketingEvent({
+        eventType: "trial_cta_click",
+        pageSlug: "pricing",
+        metadata: { cta_location: "hero" },
+      });
+      expect(gtagSpy).toHaveBeenCalledWith(
+        "event",
+        "trial_cta_click",
+        expect.objectContaining({
+          send_to: "G-VYP0S9GWJ6",
+          page_slug: "pricing",
+          cta_location: "hero",
+        }),
+      );
+
+      await trackMarketingEvent({
+        eventType: "lead_submit",
+        pageSlug: "maintenance-log-template",
+        metadata: { format: "CSV" },
+      });
+      expect(gtagSpy).toHaveBeenCalledWith(
+        "event",
+        "generate_lead",
+        expect.objectContaining({
+          send_to: "G-VYP0S9GWJ6",
+          lead_source: "maintenance-log-template",
+          method: "template_lead_submit",
+        }),
+      );
+      expect(gtagSpy).toHaveBeenCalledWith(
+        "event",
+        "qualify_lead",
+        expect.objectContaining({
+          send_to: "G-VYP0S9GWJ6",
+          lead_source: "maintenance-log-template",
+          method: "template_lead_submit",
+        }),
+      );
+    } finally {
+      delete (window as unknown as { gtag?: typeof gtagSpy }).gtag;
+    }
+  });
 });

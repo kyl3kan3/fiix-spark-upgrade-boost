@@ -145,10 +145,10 @@ export const emergingAiGlossary: GlossaryTerm[] = [
     slug: "ai-work-order-automation",
     term: "AI Work Order Automation",
     short: "Can AI create maintenance work orders automatically? Yes—when an authenticated CMMS tool validates incoming requests, maps the asset and location, and requires human confirmation before critical changes or dispatches.",
-    metaTitle: "AI Work Order Automation: Can AI Create Work Orders? (2026)",
-    metaDescription: "Can AI create maintenance work orders automatically? See what AI automates safely at intake, required human approvals, controls, and measurable ROI metrics.",
+    metaTitle: "AI Work Order Automation: Intake, Approvals & ROI (2026)",
+    metaDescription: "Automate maintenance work order intake safely with AI: what fields AI drafts, required human approvals, MCP tool guardrails, and ROI metrics to track.",
     published,
-    updated: "2026-12-06",
+    updated: "2026-12-20",
     sections: [
       {
         heading: "What is AI work order automation?",
@@ -194,6 +194,11 @@ export const emergingAiGlossary: GlossaryTerm[] = [
       { q: "How do I measure work-order automation ROI?", a: "Track intake time, missing fields, clarification calls, incorrect associations, duplicate orders, and the share of real maintenance activity captured in the CMMS." },
     ],
     related: ["agentic-maintenance-workflows", "maintenance-request-qr-codes", "ai-maintenance-assistant", "work-order"],
+    internalLinks: [
+      { label: "work order software", href: "/solutions/work-order-software" },
+      { label: "MaintenEase MCP server for AI assistants", href: "/mcp" },
+      { label: "CMMS pricing from $49/month", href: "/pricing" },
+    ],
   },
   {
     slug: "equipment-risk-scoring",
