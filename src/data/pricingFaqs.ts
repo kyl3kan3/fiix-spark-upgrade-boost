@@ -1,4 +1,10 @@
-import { PLAN_BY_TIER, PRODUCT_TRIAL_SUMMARY, getMaintenEaseTeamPrice } from "./productCatalog";
+import {
+  PLAN_BY_TIER,
+  PLAN_CAPACITY_SUMMARY,
+  PLAN_SEAT_SUMMARY,
+  PRODUCT_TRIAL_SUMMARY,
+  getMaintenEaseTeamPrice,
+} from "./productCatalog";
 
 const { starter, pro, business } = PLAN_BY_TIER;
 const usd = (amount: number) => `$${amount.toLocaleString("en-US")}`;
@@ -9,6 +15,14 @@ export const PRICING_FAQS = [
   {
     q: "How much does MaintenEase CMMS cost per month?",
     a: `Starter costs ${usd(starter.monthlyPrice)}/month for ${starter.includedSeats} seats. Pro costs ${usd(pro.monthlyPrice)}/month for ${pro.includedSeats} seats. Business costs ${usd(business.monthlyPrice)}/month for ${business.includedSeats} seats with unlimited assets and work orders. Only Business lets you add seats, at $${business.extraSeatMonthlyPrice}/month each.`,
+  },
+  {
+    q: "How is MaintenEase pricing different from per-seat CMMS tools like MaintainX or UpKeep?",
+    a: `MaintainX and UpKeep publish per-user or per-seat monthly pricing on their official pricing pages, so the recurring bill usually scales with each paid login. MaintenEase sells flat account plans with included seats instead: Starter ${usd(starter.monthlyPrice)}/month (${starter.includedSeats} seats), Pro ${usd(pro.monthlyPrice)}/month (${pro.includedSeats} seats), and Business ${usd(business.monthlyPrice)}/month (${business.includedSeats} seats, then $${business.extraSeatMonthlyPrice}/month per extra seat on Business only). ${PLAN_SEAT_SUMMARY} ${PLAN_CAPACITY_SUMMARY} Use the team cost table on this page or the CMMS cost calculator to compare totals for your crew size.`,
+  },
+  {
+    q: "How does MaintenEase compare to quote-based CMMS pricing like Limble?",
+    a: `Limble describes Standard, Premium+, and Enterprise on its public pricing page but sends buyers to a calculator or quote for dollar amounts rather than publishing fixed monthly prices. MaintenEase lists monthly account prices, included seats, and capacity limits on this page. ${PLAN_CAPACITY_SUMMARY} Request Limble's written quote for your team size, then compare it with the published MaintenEase totals above.`,
   },
   {
     q: "Is there a free version of MaintenEase or a free trial?",

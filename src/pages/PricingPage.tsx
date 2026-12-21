@@ -12,6 +12,7 @@ import { usePaddleCheckout } from "@/hooks/usePaddleCheckout";
 import { PaymentTestModeBanner } from "@/components/billing/PaymentTestModeBanner";
 import MarketingLayout from "@/components/marketing/MarketingLayout";
 import MarketingPageHeader from "@/components/marketing/MarketingPageHeader";
+import PricingFlatTierBreakdown from "@/components/marketing/PricingFlatTierBreakdown";
 import { PRICING_FAQS } from "@/data/pricingFaqs";
 import { TRIAL_DAYS } from "@/constants/trial";
 import { trackTrialEvent } from "@/lib/analytics/trialEvents";
@@ -83,17 +84,17 @@ export default function PricingPage() {
  return (
  <MarketingLayout>
  <Helmet>
- <title>Pricing — Plans for Maintenance Teams | MaintenEase</title>
- <meta name="description" content="Simple per-team pricing for MaintenEase. Compare Starter, Pro, and Business plans for asset tracking, work orders, and inspections. 7-day free trial." />
+ <title>CMMS Pricing — Account Plans from $49/mo | MaintenEase</title>
+ <meta name="description" content="MaintenEase pricing: Starter $49/month, Pro $129/month, and Business $299/month, with included seats, published limits, and a 7-day trial." />
  <link rel="canonical" href="https://maintenease.com/pricing" />
- <meta property="og:title" content="MaintenEase Pricing — Plans for Maintenance Teams" />
- <meta property="og:description" content="Compare Starter, Pro, and Business plans. 7-day free trial." />
+ <meta property="og:title" content="CMMS Pricing — Account Plans from $49/mo | MaintenEase" />
+ <meta property="og:description" content="Starter $49/mo (2 seats), Pro $129/mo (4 seats), Business $299/mo (4 seats + $15/extra seat). Published limits and 7-day trial." />
  <meta property="og:url" content="https://maintenease.com/pricing" />
  <meta property="og:type" content="website" />
  <meta property="og:image" content="https://maintenease.com/og-image.png?v=5" />
  <meta name="twitter:card" content="summary_large_image" />
- <meta name="twitter:title" content="MaintenEase Pricing — Plans for Maintenance Teams" />
- <meta name="twitter:description" content="Compare Starter, Pro, and Business plans. 7-day free trial." />
+ <meta name="twitter:title" content="CMMS Pricing — Account Plans from $49/mo | MaintenEase" />
+ <meta name="twitter:description" content="Starter $49/mo (2 seats), Pro $129/mo (4 seats), Business $299/mo (4 seats + $15/extra seat). Published limits and 7-day trial." />
  <meta name="twitter:image" content="https://maintenease.com/og-image.png?v=5" />
  <script type="application/ld+json">{JSON.stringify(PRODUCT_JSON_LD)}</script>
  <script type="application/ld+json">{JSON.stringify(PRICING_FAQ_JSON_LD)}</script>
@@ -101,7 +102,9 @@ export default function PricingPage() {
  <MarketingJsonLd />
  <PaymentTestModeBanner />
 
- <MarketingPageHeader title="Pricing" />
+ <MarketingPageHeader title="CMMS pricing without per-seat surprises" />
+
+ <PricingFlatTierBreakdown />
 
  <section className="px-4 pb-8 text-center">
    <div className="inline-flex items-center bg-muted rounded-full p-1 border border-border shadow-sm">
@@ -324,10 +327,13 @@ export default function PricingPage() {
      </div>
    </div>
 
-   <div className="space-y-4 max-w-3xl">
+   <div className="space-y-4 max-w-3xl" id="pricing-faq">
      <h2 className="font-headline text-2xl font-bold text-foreground">
-       Pricing frequently asked questions
+       Flat account pricing vs per-seat CMMS — FAQ
      </h2>
+     <p className="text-sm text-muted-foreground">
+       Answers use MaintenEase&apos;s published plan limits and describe competitor billing models only where our comparison pages document them.
+     </p>
      <div className="divide-y divide-border border-y border-border">
        {PRICING_FAQS.map((item) => (
          <details key={item.q} className="group py-4" open={item.q === PRICING_FAQS[0].q}>
