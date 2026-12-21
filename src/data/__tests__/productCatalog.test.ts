@@ -101,6 +101,13 @@ describe("product catalog", () => {
     const five = PRICING_FAQS.find(({ q }) => q.includes("fifth seat"))?.a;
     expect(five).toContain("Business at $314/month total");
     expect(PRICING_FAQS.find(({ q }) => q.includes("submit maintenance requests"))?.a).toContain("public portal do not need a paid seat");
+    const perSeat = PRICING_FAQS.find(({ q }) => q.includes("MaintainX"));
+    expect(perSeat?.a).toContain("per-user or per-seat");
+    expect(perSeat?.a).toContain("$49/month (2 seats)");
+    expect(perSeat?.a).not.toMatch(/rated|review|★/i);
+    const limble = PRICING_FAQS.find(({ q }) => q.includes("Limble"));
+    expect(limble?.a).toContain("calculator or quote");
+    expect(limble?.a).not.toMatch(/\$\d+.*Limble/i);
   });
 
   it("distinguishes portal requesters from the paying organization", () => {
