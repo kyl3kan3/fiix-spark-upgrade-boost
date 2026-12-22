@@ -1,5 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { confirmedEmail } from "../_shared/contact.ts";
+import { claimDailySlot } from "../_shared/dailyLimit.ts";
 import { sendTemplateEmailWithLog } from "../_shared/transactional-email-templates/send-with-log.ts";
 
 
@@ -68,14 +70,21 @@ Deno.serve(async (req) => {
 
     // Load profile server-side so we never trust client-supplied identity.
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+    // Each account starts one trial, so a few calls a day covers retries.
+    if (!(await claimDailySlot(admin, "trial-signup", user.id, 3))) {
+      return new Response(JSON.stringify({ error: "Already sent" }), {
+        status: 429,
+        headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
+      });
+    }
     const { data: profile } = await admin
       .from("profiles")
-      .select("first_name,last_name,phone_number,email")
+      .select("first_name,last_name,phone_number")
       .eq("id", user.id)
       .maybeSingle();
 
     const fullName = `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim();
-    const userEmail = profile?.email ?? user.email ?? "";
+    const userEmail = confirmedEmail(user) ?? "";
     const trialEndsAt = new Date(Date.now() + TRIAL_DAYS * 86_400_000).toISOString();
     const html = `
       <p>A new company just started a MaintenEase trial.</p>

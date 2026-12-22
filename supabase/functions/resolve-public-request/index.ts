@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { claimDailySlot } from "../_shared/dailyLimit.ts";
 import { z } from "https://esm.sh/zod@3.23.8";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -149,6 +150,13 @@ serve(async (req) => {
 
     if (!request.contact_email) {
       return new Response(JSON.stringify({ ok: true, emailSent: false, reason: "missing_contact_email" }), {
+        status: 200,
+        headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
+      });
+    }
+
+    if (!(await claimDailySlot(admin, "email-request-resolved", actorId, 100))) {
+      return new Response(JSON.stringify({ ok: true, emailSent: false, reason: "daily_limit" }), {
         status: 200,
         headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
       });

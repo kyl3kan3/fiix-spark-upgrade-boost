@@ -5,8 +5,6 @@ import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ArrowLeft, Loader2, Mail, Bell, Send } from "lucide-react";
 import { toast } from "sonner";
 import { getCurrentUser } from "@/services/supabaseHelpers";
@@ -26,7 +24,6 @@ const NotificationPreferencesPage: React.FC = () => {
   const [defaultEmail, setDefaultEmail] = useState<string>("");
   const [inApp, setInApp] = useState(true);
   const [emailEnabled, setEmailEnabled] = useState(true);
-  const [emailAddress, setEmailAddress] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -44,7 +41,6 @@ const NotificationPreferencesPage: React.FC = () => {
 
       if (pref) {
         setEmailEnabled(pref.email_enabled);
-        setEmailAddress(pref.email_address || "");
         setInApp(pref.push_enabled || true); // reuse push_enabled as in-app proxy
       }
       setLoading(false);
@@ -53,16 +49,11 @@ const NotificationPreferencesPage: React.FC = () => {
 
   const save = async () => {
     if (!userId) return;
-    if (emailAddress && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailAddress)) {
-      toast.error("Please enter a valid email address");
-      return;
-    }
     setSaving(true);
     const payload = {
       user_id: userId,
       email_enabled: emailEnabled,
       push_enabled: inApp,
-      email_address: emailAddress || null,
       updated_at: new Date().toISOString(),
     };
     try {
@@ -77,16 +68,9 @@ const NotificationPreferencesPage: React.FC = () => {
   };
 
   const sendTestEmail = async () => {
-    if (!userId) return;
-    const to = (emailAddress || defaultEmail || "").trim();
-    if (!to) {
-      toast.error("No email address available");
-      return;
-    }
     setSendingTest(true);
     try {
-      await sendTestEmailRequest(to, userId);
-      toast.success(`Test email sent to ${to}`);
+      toast.success(`Test email sent to ${await sendTestEmailRequest()}`);
     } catch (e) {
       toast.error("Failed to send test email: " + ((e as Error)?.message || "Unknown error"));
     } finally {
@@ -131,32 +115,10 @@ const NotificationPreferencesPage: React.FC = () => {
                     <Mail className="h-4 w-4 mt-0.5 text-muted-foreground" />
                     <div>
                       <p className="font-medium">Email notifications</p>
-                      <p className="text-sm text-muted-foreground">Send a copy to your inbox</p>
+                      <p className="text-sm text-muted-foreground">Send a copy to your account email{defaultEmail && ` (${defaultEmail})`}</p>
                     </div>
                   </div>
                   <Switch checked={emailEnabled} onCheckedChange={setEmailEnabled} />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Email address</CardTitle>
-                <CardDescription>
-                  Leave blank to use your account email ({defaultEmail || "—"}).
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Override email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder={defaultEmail}
-                    value={emailAddress}
-                    onChange={(e) => setEmailAddress(e.target.value)}
-                    disabled={!emailEnabled}
-                  />
                 </div>
               </CardContent>
             </Card>

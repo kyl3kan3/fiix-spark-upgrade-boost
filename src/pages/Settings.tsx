@@ -12,7 +12,7 @@ import PageContainer from "@/components/shell/PageContainer";
 import BackToDashboard from "@/components/dashboard/BackToDashboard";
 import ProfileInformation from "@/components/profile/ProfileInformation";
 import WeatherAlertsCard from "@/components/dashboard/tabs/settings/WeatherAlertsCard";
-import { supabase } from "@/integrations/supabase/client";
+import { sendTestEmail, sendTestSms } from "@/services/notifications";
 import { toast } from "sonner";
 
 const Settings = () => {
@@ -27,74 +27,23 @@ const Settings = () => {
     setTheme(newTheme);
   };
 
-  const sendTestEmail = async () => {
+  const handleTestEmail = async () => {
     setSendingTest(true);
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user?.email) {
-        toast.error("No email on your account");
-        return;
-      }
-      const { error } = await supabase.functions.invoke("send-email", {
-        body: {
-          to: user.email,
-          subject: "MaintenEase test email",
-          notificationType: "test",
-          userId: user.id,
-          body: `<div style="font-family:system-ui,sans-serif;padding:24px">
-            <h2>Resend is working ✅</h2>
-            <p>This is a test email from MaintenEase confirming end-to-end delivery.</p>
-          </div>`,
-        },
-      });
-      if (error) throw error;
-      toast.success(`Test email sent to ${user.email}`);
-    } catch (e: any) {
-      toast.error("Failed to send test email: " + (e?.message || "Unknown error"));
+      toast.success(`Test email sent to ${await sendTestEmail()}`);
+    } catch (e) {
+      toast.error("Failed to send test email: " + ((e as Error)?.message || "Unknown error"));
     } finally {
       setSendingTest(false);
     }
   };
 
-  const sendTestSms = async () => {
+  const handleTestSms = async () => {
     setSendingTestSms(true);
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        toast.error("Not signed in");
-        return;
-      }
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("phone_number")
-        .eq("id", user.id)
-        .maybeSingle();
-      const { data: prefs } = await supabase
-        .from("notification_preferences")
-        .select("phone_number")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      const phone = (profile as any)?.phone_number || (prefs as any)?.phone_number;
-      if (!phone) {
-        toast.error("Add a phone number to your profile first");
-        return;
-      }
-      const { error } = await supabase.functions.invoke("send-sms", {
-        body: {
-          to: phone,
-          body: "MaintenEase test SMS ✅ Texting is working.",
-          userId: user.id,
-          notificationType: "test",
-        },
-      });
-      if (error) throw error;
-      toast.success(`Test SMS sent to ${phone}`);
-    } catch (e: any) {
-      toast.error("Failed to send test SMS: " + (e?.message || "Unknown error"));
+      toast.success(`Test SMS sent to ${await sendTestSms()}`);
+    } catch (e) {
+      toast.error("Failed to send test SMS: " + ((e as Error)?.message || "Unknown error"));
     } finally {
       setSendingTestSms(false);
     }
@@ -204,7 +153,7 @@ const Settings = () => {
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={sendTestEmail}
+                    onClick={handleTestEmail}
                     disabled={sendingTest || !emailNotifications}
                     className="border-border text-primary hover:bg-primary/5"
                   >
@@ -217,7 +166,7 @@ const Settings = () => {
                   </Button>
                   <Button
                     variant="outline"
-                    onClick={sendTestSms}
+                    onClick={handleTestSms}
                     disabled={sendingTestSms}
                     className="border-border text-primary hover:bg-primary/5"
                   >
