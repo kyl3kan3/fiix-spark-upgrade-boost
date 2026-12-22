@@ -14,6 +14,7 @@
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { JSDOM } from "jsdom";
 import { buildHomepagePrerenderShell } from "../src/lib/homepagePrerenderHero";
 import { solutions } from "../src/data/solutions";
 import { glossary } from "../src/data/glossary";
@@ -28,6 +29,7 @@ import { MCP_PAGE } from "../src/data/mcpPage";
 import { PRICING_FAQS } from "../src/data/pricingFaqs";
 import { HOME_FAQS, buildHomeFaqPageJsonLd } from "../src/data/homeFaqs";
 import { jsonLdScriptTag } from "../src/lib/htmlSafeJson";
+import { createBlogHtmlSanitizer } from "../src/lib/sanitizeBlogHtml";
 import {
   SUPPORT_FAQS,
   SUPPORT_PAGE,
@@ -1116,7 +1118,10 @@ async function fetchBlogPosts(): Promise<BlogRow[]> {
       console.warn(`[prerender] blog fetch failed: ${res.status}`);
       return [];
     }
-    return (await res.json()) as BlogRow[];
+    const rows = (await res.json()) as BlogRow[];
+    // The server render has no DOM of its own, so posts are cleaned here, once, before any page is built.
+    const sanitize = createBlogHtmlSanitizer(new JSDOM("").window);
+    return rows.map((row) => ({ ...row, content_html: row.content_html && sanitize(row.content_html) }));
   } catch (err) {
     console.warn(`[prerender] blog fetch error: ${(err as Error).message}`);
     return [];
