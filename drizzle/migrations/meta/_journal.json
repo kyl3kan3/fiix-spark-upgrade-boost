@@ -15,6 +15,13 @@
       "when": 1797966219156,
       "tag": "0001_invitations_match_sign_in_email",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797975409362,
+      "tag": "0002_daily_alert_summary",
+      "breakpoints": true
     }
   ]
 }

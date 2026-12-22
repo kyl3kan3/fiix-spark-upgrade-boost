@@ -3938,6 +3938,14 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      call_internal_function: {
+        Args: { _body?: Json; _name: string }
+        Returns: number
+      }
+      claim_internal_call: {
+        Args: { _function_name: string; _ticket: string }
+        Returns: boolean
+      }
       company_within_limit: { Args: { _resource: string }; Returns: boolean }
       company_within_limit_for: {
         Args: { _company: string; _resource: string }
