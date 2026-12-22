@@ -1,12 +1,12 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { computeAssetRisk, MODEL_VERSION } from "./scoring.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { isInternalCall } from "../_shared/internalCall.ts";
 import type { Database, Json } from "../../../src/integrations/supabase/types.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-const NOTIFY_SHARED_SECRET = Deno.env.get("NOTIFY_SHARED_SECRET");
 
 type Counts = { critical: number; high: number; medium: number; low: number };
 
@@ -125,9 +125,8 @@ Deno.serve(async (req) => {
   try {
     // --- Authentication ---
     // Accept either:
-    //   1. A valid shared-secret header (used by scheduled jobs / self-heal)
+    //   1. An internal call (scheduled jobs / self-heal)
     //   2. A valid user JWT belonging to an administrator/super_admin
-    const providedSecret = req.headers.get("x-notify-secret");
     const authHeader = req.headers.get("Authorization") ?? "";
     const bearer = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
 
@@ -136,7 +135,7 @@ Deno.serve(async (req) => {
     let verifiedUserCompanyId: string | null = null;
     let verifiedIsSuperAdmin = false;
 
-    if (NOTIFY_SHARED_SECRET && providedSecret && providedSecret === NOTIFY_SHARED_SECRET) {
+    if (await isInternalCall(req, createClient(SUPABASE_URL, SERVICE_ROLE))) {
       authMode = "secret";
     } else if (bearer && bearer !== SUPABASE_ANON_KEY) {
       // Verify the JWT

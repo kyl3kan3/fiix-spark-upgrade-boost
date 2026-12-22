@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { normalizeAssetProposals } from "@/lib/assetExtraction";
 import type { AssetImportRow } from "@/lib/csvImport";
+import { functionError } from "@/services/functionError";
 
 interface RawResponse {
   assets?: unknown[];
@@ -16,7 +17,7 @@ export const extractAssetsFromDocument = async (doc: {
   const { data, error } = await supabase.functions.invoke<RawResponse>("extract-assets", {
     body: { storage_path: doc.storage_path, mime_type: doc.mime_type ?? "", document_id: doc.id },
   });
-  if (error) throw error;
+  if (error) throw await functionError(error);
   if (data?.error) throw new Error(data.error);
   return normalizeAssetProposals((data?.assets ?? []) as Parameters<typeof normalizeAssetProposals>[0]);
 };

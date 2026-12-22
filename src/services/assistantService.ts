@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { functionError } from "@/services/functionError";
 import { requireUser } from "@/services/supabaseHelpers";
 import { createWorkOrder } from "@/services/workOrderService";
 import { createMaintenanceCost } from "@/services/costTrackingService";
@@ -28,7 +29,7 @@ export const sendAssistantMessage = async (messages: ChatMessage[]): Promise<Ass
   const { data, error } = await supabase.functions.invoke<RawResponse>("maintenance-assistant", {
     body: { messages: messages.map((m) => ({ role: m.role, content: m.content })) },
   });
-  if (error) throw error;
+  if (error) throw await functionError(error);
   if (data?.error) throw new Error(data.error);
 
   const proposals = (data?.proposals ?? [])

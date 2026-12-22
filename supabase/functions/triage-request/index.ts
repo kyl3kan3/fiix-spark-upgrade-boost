@@ -2,6 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { createOpenAICompatible } from "npm:@ai-sdk/openai-compatible@3.0.7";
 import { generateText, Output, type LanguageModel } from "npm:ai";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { claimAiRequest } from "../_shared/aiLimit.ts";
+import { isInternalCall } from "../_shared/internalCall.ts";
 import { z } from "npm:zod";
 
 const PROJECT_URL = Deno.env.get("SUPABASE_URL")!;
@@ -27,15 +29,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    // Require shared secret — only internal callers (pg_cron, self-heal) may invoke.
-    const SHARED_SECRET = Deno.env.get("NOTIFY_SHARED_SECRET");
-    if (!SHARED_SECRET) {
-      return new Response(JSON.stringify({ error: "Server misconfigured" }), {
-        status: 500,
-        headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
-      });
-    }
-    if (req.headers.get("x-notify-secret") !== SHARED_SECRET) {
+    const sb = admin();
+    // Only internal callers (the public_requests trigger and self-heal) may invoke.
+    if (!(await isInternalCall(req, sb))) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
@@ -51,7 +47,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    const sb = admin();
     const { data: request, error: reqErr } = await sb
       .from("public_requests")
       .select("id, company_id, title, description, location_text, type")
@@ -86,6 +81,20 @@ Deno.serve(async (req) => {
       }, { onConflict: "request_id" });
       return new Response(JSON.stringify({ error: "ai key missing" }), {
         status: 500,
+        headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
+      });
+    }
+
+    const allowance = await claimAiRequest(sb, request.company_id, "ai-triage");
+    if (!allowance.allowed) {
+      await sb.from("public_request_triage").upsert({
+        request_id: requestId,
+        company_id: request.company_id,
+        status: "failed",
+        error_message: allowance.message,
+      }, { onConflict: "request_id" });
+      return new Response(JSON.stringify({ error: allowance.message }), {
+        status: 429,
         headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
       });
     }

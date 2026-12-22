@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { claimAiRequest, companyOf } from "../_shared/aiLimit.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import type { Database } from "../../../src/integrations/supabase/types.ts";
 
@@ -284,6 +285,16 @@ serve(async (req) => {
     if (messages.length === 0) {
       return new Response(JSON.stringify({ error: "No message provided." }), {
         status: 400,
+        headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
+      });
+    }
+
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const userId = userData.user.id;
+    const allowance = await claimAiRequest(admin, (await companyOf(admin, userId)) ?? userId);
+    if (!allowance.allowed) {
+      return new Response(JSON.stringify({ error: allowance.message }), {
+        status: 429,
         headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
       });
     }

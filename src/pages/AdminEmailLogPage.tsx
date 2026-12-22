@@ -92,7 +92,7 @@ const AdminEmailLogPage: React.FC = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="font-display text-2xl md:text-[28px] font-bold leading-tight text-foreground">Email Delivery Log</h1>
-            <p className="mt-1 text-sm text-muted-foreground max-w-2xl">Resend events for emails sent from your workspace.</p>
+            <p className="mt-1 text-sm text-muted-foreground max-w-2xl">Emails sent from your workspace, with delivery events where available.</p>
           </div>
           <Button variant="outline" size="sm" onClick={load}>
             <RefreshCw className="h-4 w-4 mr-1" /> Refresh
@@ -115,8 +115,8 @@ const AdminEmailLogPage: React.FC = () => {
                       <div>
                         <CardTitle className="text-base">{n.title}</CardTitle>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          Sent {format(new Date(n.created_at), "MMM d, yyyy p")} ·{" "}
-                          <span className="font-mono">{n.provider_message_id}</span>
+                          Sent {format(new Date(n.created_at), "MMM d, yyyy p")}
+                          {n.provider_message_id && <> · <span className="font-mono">{n.provider_message_id}</span></>}
                         </p>
                       </div>
                       {n.event_type && <Badge variant="outline" className="text-xs">{n.event_type}</Badge>}
@@ -124,7 +124,7 @@ const AdminEmailLogPage: React.FC = () => {
                   </CardHeader>
                   <CardContent>
                     {evts.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">No webhook events received yet.</p>
+                      n.provider_message_id && <p className="text-xs text-muted-foreground">No webhook events received yet.</p>
                     ) : (
                       <ul className="space-y-1.5">
                         {evts.map(e => (

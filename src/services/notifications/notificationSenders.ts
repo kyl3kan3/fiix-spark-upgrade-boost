@@ -1,6 +1,6 @@
 
-import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { functionError } from "@/services/functionError";
 
 // Function to send an in-app notification
 export const sendInAppNotification = async (
@@ -27,13 +27,7 @@ const sendTest = async (functionName: "send-email" | "send-sms"): Promise<string
   const { data, error } = await supabase.functions.invoke<{ to?: string }>(functionName, {
     body: { notificationType: "test" },
   });
-  if (error) {
-    // The function explains a refusal (such as a daily limit) in the response body.
-    const reason = error instanceof FunctionsHttpError
-      ? await error.context.json().catch(() => null)
-      : null;
-    throw new Error(reason?.error || error.message);
-  }
+  if (error) throw await functionError(error);
   return data?.to ?? "your account";
 };
 

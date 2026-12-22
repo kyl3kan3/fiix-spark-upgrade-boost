@@ -18,25 +18,33 @@ project_id = "wwgljhpuulhljumrhscg"
 [functions.preview-transactional-email]
 verify_jwt = false
 
-# verify_jwt=false: Cron/internal; header x-notify-secret = NOTIFY_SHARED_SECRET.
+# verify_jwt=false: Cron/internal; called by the database, checked with is_internal_call().
 [functions.send-orynth-hello]
 verify_jwt = false
 
-# verify_jwt=false: Cron/internal; header x-notify-secret = NOTIFY_SHARED_SECRET.
+# verify_jwt=false: Cron/internal; called by the database, checked with is_internal_call().
 [functions.triage-request]
 verify_jwt = false
 
-# verify_jwt=false: x-notify-secret, or user JWT + company scope, or service-role Bearer.
+# verify_jwt=false: called by the database, checked with is_internal_call(). People can only share a report.
+[functions.notify-event]
+verify_jwt = false
+
+# verify_jwt=false: Cron/internal; called by the database, checked with is_internal_call().
+[functions.weather-poll]
+verify_jwt = false
+
+# verify_jwt=false: called by the database or service role, checked with is_internal_call().
 [functions.self-heal]
 verify_jwt = false
 
   # verify_jwt=false: Public; Cloudflare Turnstile token verification (pre-login).
   [functions.verify-turnstile]
     verify_jwt = false
-  # verify_jwt=false: Cron/internal; header x-notify-secret = NOTIFY_SHARED_SECRET.
+  # verify_jwt=false: Cron/internal; called by the database, checked with is_internal_call().
   [functions.send-signup-reminders]
     verify_jwt = false
-  # verify_jwt=false: x-notify-secret or admin/super_admin JWT role check.
+  # verify_jwt=false: internal call or admin/super_admin JWT role check.
   [functions.recompute-risk-scores]
     verify_jwt = false
   [functions.maintenance-assistant]

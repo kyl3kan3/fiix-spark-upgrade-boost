@@ -1,13 +1,13 @@
 
 import { supabase } from '@/integrations/supabase/client';
+import { functionError } from '@/services/functionError';
 
 export async function callGptVision(base64Image: string): Promise<any[]> {
- try {
  const { data, error } = await supabase.functions.invoke('gpt-vision', {
  body: { base64Image },
  });
 
- if (error) throw error;
+ if (error) throw await functionError(error);
 
  const result = data.result;
  // Try to extract valid JSON with structured vendor data
@@ -50,15 +50,6 @@ export async function callGptVision(base64Image: string): Promise<any[]> {
  vendor_type: 'service',
  status: 'active',
  raw_text: result
- }];
- }
- } catch (error) {
- console.error('GPT Vision error:', error);
- return [{
- name: 'Error processing with GPT Vision',
- vendor_type: 'service',
- status: 'active',
- raw_text: 'Error processing with GPT Vision'
  }];
  }
 }

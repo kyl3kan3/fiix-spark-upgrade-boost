@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { z } from "npm:zod@4";
+import { claimAiRequest, companyOf } from "../_shared/aiLimit.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import { createResponsesCall } from "../_shared/work-order-ai/responses.ts";
 
@@ -17,8 +18,9 @@ Deno.serve(async (req) => {
   try {
     const url = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
-    if (!url || !anonKey || !apiKey) return json({ error: "AI summary is not configured." }, 503);
+    if (!url || !anonKey || !serviceKey || !apiKey) return json({ error: "AI summary is not configured." }, 503);
     const db = createClient(url, anonKey, {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
@@ -33,6 +35,10 @@ Deno.serve(async (req) => {
       .eq("id", input.data.workOrderId).maybeSingle();
     if (error) return json({ error: "Unable to read this work order." }, 500);
     if (!workOrder) return json({ error: "Work order not found or access denied." }, 404);
+    // Only the daily count uses the service role.
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const allowance = await claimAiRequest(admin, (await companyOf(admin, auth.user.id)) ?? auth.user.id);
+    if (!allowance.allowed) return json({ error: allowance.message }, 429);
     const call = createResponsesCall(req, {
       baseURL: "https://ai.gateway.lovable.dev/v1", apiKey, model: "openai/gpt-6-astra",
     }, [{ role: "user", content: JSON.stringify(workOrder) }],
