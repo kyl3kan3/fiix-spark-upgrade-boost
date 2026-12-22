@@ -1,39 +1,38 @@
--- One alert email a day per person, and a private way for this database to call our own functions.
+-- One alert email a day per person, and a way for this database to call our own functions.
 --
--- Alerts were silent because the secret sent with internal calls was never stored in this database.
--- It is generated here, so no person, repository or log ever holds it.
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM vault.secrets WHERE name = 'notify_shared_secret') THEN
-    PERFORM vault.create_secret(
-      encode(extensions.gen_random_bytes(32), 'hex'),
-      'notify_shared_secret',
-      'Sent with calls from this database to internal edge functions'
-    );
-  END IF;
-END
-$$;
+-- Each call carries a ticket that works once, for one function, for ten minutes. There is no shared
+-- key to store, leak or change. The private schema is not exposed by the API.
+CREATE SCHEMA IF NOT EXISTS private;
 
--- Edge functions ask whether a caller is internal instead of keeping their own copy of the secret.
-CREATE OR REPLACE FUNCTION public.is_internal_call(_secret text)
+CREATE TABLE IF NOT EXISTS private.internal_call_tickets (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  function_name text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+REVOKE ALL ON private.internal_call_tickets FROM PUBLIC, anon, authenticated, service_role;
+
+-- Edge functions redeem the ticket to check that a call came from this database.
+CREATE OR REPLACE FUNCTION public.claim_internal_call(_ticket uuid, _function_name text)
 RETURNS boolean
 LANGUAGE sql
-STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  SELECT EXISTS (
-    SELECT 1
-    FROM vault.decrypted_secrets
-    WHERE name = 'notify_shared_secret' AND decrypted_secret = _secret
-  );
+  WITH claimed AS (
+    DELETE FROM private.internal_call_tickets
+    WHERE id = _ticket
+      AND function_name = _function_name
+      AND created_at > now() - interval '10 minutes'
+    RETURNING id
+  )
+  SELECT EXISTS (SELECT 1 FROM claimed);
 $$;
 
-REVOKE ALL ON FUNCTION public.is_internal_call(text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.is_internal_call(text) TO service_role;
+REVOKE ALL ON FUNCTION public.claim_internal_call(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.claim_internal_call(uuid, text) TO service_role;
 
--- Scheduled jobs and triggers reach internal functions through this. It fails loudly, so a job that
--- cannot run shows up as failed in cron.job_run_details instead of being skipped for months.
+-- Scheduled jobs and triggers reach internal functions through this. The answers are in net._http_response.
 CREATE OR REPLACE FUNCTION public.call_internal_function(_name text, _body jsonb DEFAULT '{}'::jsonb)
 RETURNS bigint
 LANGUAGE plpgsql
@@ -41,23 +40,15 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  _secret text;
+  _ticket uuid;
 BEGIN
-  IF _name !~ '^[a-z][a-z-]*$' THEN
-    RAISE EXCEPTION 'Invalid function name: %', _name;
-  END IF;
-
-  SELECT decrypted_secret INTO _secret
-  FROM vault.decrypted_secrets
-  WHERE name = 'notify_shared_secret';
-
-  IF _secret IS NULL THEN
-    RAISE EXCEPTION 'notify_shared_secret is missing from the Vault';
-  END IF;
+  INSERT INTO private.internal_call_tickets (function_name)
+  VALUES (_name)
+  RETURNING id INTO _ticket;
 
   RETURN net.http_post(
     url := 'https://wwgljhpuulhljumrhscg.supabase.co/functions/v1/' || _name,
-    headers := jsonb_build_object('Content-Type', 'application/json', 'x-notify-secret', _secret),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-internal-ticket', _ticket),
     body := _body,
     timeout_milliseconds := 60000
   );
@@ -123,9 +114,12 @@ SELECT cron.schedule(
   $$SELECT public.call_internal_function('recompute-risk-scores', '{"triggered_by":"scheduled"}'::jsonb)$$
 );
 
--- Daily limits only need today's rows.
+-- Daily limits only need today's rows, and tickets expire after ten minutes.
 SELECT cron.schedule(
-  'clean-daily-limits',
+  'clean-alert-records',
   '40 3 * * *',
-  $$DELETE FROM public.notification_dispatch_log WHERE event_type LIKE 'limit:%' AND sent_at < now() - interval '3 days'$$
+  $$
+    DELETE FROM public.notification_dispatch_log WHERE event_type LIKE 'limit:%' AND sent_at < now() - interval '3 days';
+    DELETE FROM private.internal_call_tickets WHERE created_at < now() - interval '1 day';
+  $$
 );

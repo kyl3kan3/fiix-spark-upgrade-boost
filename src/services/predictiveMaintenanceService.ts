@@ -228,7 +228,7 @@ export const recomputeRiskScores = async (): Promise<AssetRiskScore[]> => {
         failure_probability: result.failureProbability,
         predicted_failure_date: result.predictedFailureDate,
         remaining_useful_life_days: result.remainingUsefulLifeDays,
-        contributing_factors: result.contributingFactors as unknown as Json,
+        contributing_factors: result.contributingFactors as unknown as NonNullable<Json>,
         recommended_action: result.recommendedAction,
         model_version: result.modelVersion,
         computed_at: now.toISOString(),

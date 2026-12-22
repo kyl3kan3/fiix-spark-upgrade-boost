@@ -438,7 +438,7 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace("Bearer ", "");
 
-    if (await isInternalCall(req, sb)) {
+    if (await isInternalCall(req, sb, "self-heal")) {
       // Trusted internal caller (pg_cron / self). Allow full sweep.
     } else if (token) {
       const userClient = createClient(PROJECT_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {

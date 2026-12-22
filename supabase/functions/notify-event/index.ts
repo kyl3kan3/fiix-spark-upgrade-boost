@@ -373,7 +373,7 @@ serve(async (req) => {
     const { event_type, payload } = (await req.json().catch(() => null)) ?? {};
 
     // Everything except sharing a report comes from the database: triggers and scheduled jobs.
-    if (!(await isInternalCall(req, admin))) {
+    if (!(await isInternalCall(req, admin, "notify-event"))) {
       const sender = event_type === "report_shared" ? await signedInMember(req) : null;
       if (!sender) return json({ error: "Unauthorized" }, 401);
       if (!(await claimDailySlot(admin, "report-share", sender.id, REPORT_SHARES_PER_DAY))) {

@@ -45,7 +45,7 @@ export const saveOnboardingProfile = async (answers: OnboardingAnswers): Promise
         goals: answers.goals,
         industry: answers.industry ?? null,
         team_size: answers.teamSize ?? null,
-        plan: plan as unknown as Json,
+        plan: plan as unknown as NonNullable<Json>,
         completed_at: new Date().toISOString(),
       },
       { onConflict: "company_id" },
