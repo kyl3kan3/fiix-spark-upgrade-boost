@@ -1,9 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { isInternalCall } from "../_shared/internalCall.ts";
 import { sendTemplateEmailWithLog } from '../_shared/transactional-email-templates/send-with-log.ts'
 
 
-// Scheduled (hourly) job — invoked by pg_cron with the anon key.
+// Hourly job, run through public.call_internal_function().
 // No user input is accepted; verify_jwt is disabled in config.toml.
 // All work is done with the service role.
 
@@ -45,19 +46,17 @@ Deno.serve(async (req) => {
     return new Response('ok', { headers: corsHeaders })
   }
 
-  const sharedSecret = Deno.env.get('NOTIFY_SHARED_SECRET')
-  if (!sharedSecret || req.headers.get('x-notify-secret') !== sharedSecret) {
-    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-      status: 401,
-      headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' },
-    })
-  }
-
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false },
   })
+  if (!(await isInternalCall(req, admin))) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' },
+    })
+  }
 
   const now = Date.now()
   const HOUR = 60 * 60 * 1000

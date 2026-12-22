@@ -8,11 +8,12 @@ import {
  UserEmailLogEntry,
 } from "./types";
 
-// Function to get user notifications
+// Function to get user notifications. Emailed copies are separate rows that only belong in the email log.
 export const getUserNotifications = async (): Promise<Notification[]> => {
  const { data, error } = await supabase
  .from('notifications')
  .select('*')
+ .eq('type', 'in_app')
  .order('created_at', { ascending: false });
  
  if (error) throw error;

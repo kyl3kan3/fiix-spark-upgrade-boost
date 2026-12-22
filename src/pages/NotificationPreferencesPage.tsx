@@ -100,22 +100,22 @@ const NotificationPreferencesPage: React.FC = () => {
                 <CardDescription>Pick which channels deliver your notifications.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between p-3 border rounded-md">
-                  <div className="flex items-start gap-3">
-                    <Bell className="h-4 w-4 mt-0.5 text-muted-foreground" />
-                    <div>
+                <div className="flex items-center justify-between gap-3 p-3 border rounded-md">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Bell className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0 break-words">
                       <p className="font-medium">In-app notifications</p>
                       <p className="text-sm text-muted-foreground">Show notifications in the bell menu</p>
                     </div>
                   </div>
                   <Switch checked={inApp} onCheckedChange={setInApp} />
                 </div>
-                <div className="flex items-center justify-between p-3 border rounded-md">
-                  <div className="flex items-start gap-3">
-                    <Mail className="h-4 w-4 mt-0.5 text-muted-foreground" />
-                    <div>
+                <div className="flex items-center justify-between gap-3 p-3 border rounded-md">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <Mail className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0 break-words">
                       <p className="font-medium">Email notifications</p>
-                      <p className="text-sm text-muted-foreground">Send a copy to your account email{defaultEmail && ` (${defaultEmail})`}</p>
+                      <p className="text-sm text-muted-foreground">One summary each morning when something needs you. Urgent requests and temperature alerts arrive right away.{defaultEmail && ` Sent to ${defaultEmail}.`}</p>
                     </div>
                   </div>
                   <Switch checked={emailEnabled} onCheckedChange={setEmailEnabled} />
@@ -123,7 +123,7 @@ const NotificationPreferencesPage: React.FC = () => {
               </CardContent>
             </Card>
 
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" onClick={() => navigate("/notifications/email-log")}>
                 View email log
               </Button>

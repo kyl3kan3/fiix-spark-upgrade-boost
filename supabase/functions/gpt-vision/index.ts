@@ -1,5 +1,6 @@
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { claimAiRequest, companyOf } from "../_shared/aiLimit.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.7'
 
@@ -71,6 +72,13 @@ serve(async (req) => {
         JSON.stringify({ error: 'OpenAI API key not configured' }),
         { status: 500, headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' } }
       );
+    }
+
+    const allowance = await claimAiRequest(admin, (await companyOf(admin, userId)) ?? userId);
+    if (!allowance.allowed) {
+      return new Response(JSON.stringify({ error: allowance.message }), {
+        status: 429, headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' }
+      });
     }
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {

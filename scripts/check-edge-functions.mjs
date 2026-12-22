@@ -123,6 +123,10 @@ const corsTests = [
   path.join("supabase", "functions", "_shared", "cors.test.ts"),
   path.join("supabase", "functions", "_shared", "contact.test.ts"),
   path.join("supabase", "functions", "_shared", "dailyLimit.test.ts"),
+  path.join("supabase", "functions", "_shared", "internalCall.test.ts"),
+  path.join("supabase", "functions", "_shared", "aiLimit.test.ts"),
+  path.join("supabase", "functions", "notify-event", "summary.test.ts"),
+  path.join("supabase", "functions", "notify-event", "dailySummaries.test.ts"),
   path.join("supabase", "functions", "mcp", "cors.test.ts"),
   path.join(
     "supabase",
@@ -133,7 +137,7 @@ const corsTests = [
 ];
 const denoConfig = path.join("supabase", "functions", "deno.json");
 const testCommand = useInstalledDeno ? "deno" : process.execPath;
-const testArgs = ["test", "--config", denoConfig, ...corsTests];
+const testArgs = ["test", "--allow-env=SUPABASE_SERVICE_ROLE_KEY", "--config", denoConfig, ...corsTests];
 const testSpawnArgs = useInstalledDeno
   ? testArgs
   : [npmCli, "exec", "--yes", "--", "deno", ...testArgs];

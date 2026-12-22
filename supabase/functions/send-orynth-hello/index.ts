@@ -1,12 +1,16 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { isInternalCall } from "../_shared/internalCall.ts";
 import { sendTemplateEmailWithLog } from '../_shared/transactional-email-templates/send-with-log.ts'
 
 Deno.serve(async (req) => {
   const corsHeaders = corsHeadersForRequest(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders })
 
-  const SHARED_SECRET = Deno.env.get('NOTIFY_SHARED_SECRET')
-  if (!SHARED_SECRET || req.headers.get('x-notify-secret') !== SHARED_SECRET) {
+  const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false },
+  })
+  if (!(await isInternalCall(req, admin))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' },

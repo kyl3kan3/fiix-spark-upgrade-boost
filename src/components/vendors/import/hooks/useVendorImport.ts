@@ -63,7 +63,7 @@ export const useVendorImport = () => {
  }
  }
  } catch (e) {
- const errorMsg = 'Parsing failed: ' + String(e);
+ const errorMsg = 'Parsing failed: ' + (e instanceof Error ? e.message : String(e));
  console.error('❌ PARSING ERROR:', errorMsg);
  setError(errorMsg);
  }

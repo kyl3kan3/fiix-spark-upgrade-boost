@@ -1,4 +1,5 @@
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { isInternalCall } from "../_shared/internalCall.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Healer = "risk_scoring" | "work_orders" | "data_integrity" | "ai_triage";
@@ -59,7 +60,6 @@ async function healRiskScoring(companyId: string): Promise<RunResult> {
           "Content-Type": "application/json",
           Authorization: `Bearer ${SERVICE_ROLE}`,
           apikey: SERVICE_ROLE,
-          "x-notify-secret": Deno.env.get("NOTIFY_SHARED_SECRET") ?? "",
         },
         body: JSON.stringify({ company_id: companyId, triggered_by: "self_heal" }),
       });
@@ -287,7 +287,6 @@ async function healAiTriage(companyId: string): Promise<RunResult> {
           "Content-Type": "application/json",
           Authorization: `Bearer ${SERVICE_ROLE}`,
           apikey: SERVICE_ROLE,
-          "x-notify-secret": Deno.env.get("NOTIFY_SHARED_SECRET") ?? "",
         },
         body: JSON.stringify({ request_id: reqId, internal: true }),
       });
@@ -438,15 +437,10 @@ Deno.serve(async (req) => {
     let scopedCompany: string | undefined = body.company_id;
     const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace("Bearer ", "");
-    const SHARED_SECRET = Deno.env.get("NOTIFY_SHARED_SECRET");
-    const hasValidSecret =
-      !!SHARED_SECRET && req.headers.get("x-notify-secret") === SHARED_SECRET;
-    const isServiceRole = !!token && token === SERVICE_ROLE;
-    const hasUserToken = !!token && !isServiceRole;
 
-    if (hasValidSecret) {
+    if (await isInternalCall(req, sb)) {
       // Trusted internal caller (pg_cron / self). Allow full sweep.
-    } else if (hasUserToken) {
+    } else if (token) {
       const userClient = createClient(PROJECT_URL, Deno.env.get("SUPABASE_ANON_KEY")!, {
         global: { headers: { Authorization: `Bearer ${token}` } },
         auth: { persistSession: false },
@@ -461,7 +455,7 @@ Deno.serve(async (req) => {
         .eq("user_id", user.id).eq("company_id", profile.company_id)
         .in("role", ["administrator", "super_admin"]).limit(1).maybeSingle();
       if (!adminRole) return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" } });
-    } else if (!isServiceRole) {
+    } else {
       return new Response(JSON.stringify({ error: "unauthorized" }), {
         status: 401,
         headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },

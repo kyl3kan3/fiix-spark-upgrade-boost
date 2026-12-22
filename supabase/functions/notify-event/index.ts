@@ -1,17 +1,21 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import { confirmedEmail, confirmedPhone } from "../_shared/contact.ts";
+import { claimDailySlot } from "../_shared/dailyLimit.ts";
+import { isInternalCall } from "../_shared/internalCall.ts";
+import { isSuppressed } from "../_shared/suppression.ts";
+import { sendTemplateEmailWithLog } from "../_shared/transactional-email-templates/send-with-log.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { sendDailySummaries } from "./dailySummaries.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
-const NOTIFY_SHARED_SECRET = Deno.env.get("NOTIFY_SHARED_SECRET");
 const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 const TWILIO_API_KEY = Deno.env.get("TWILIO_API_KEY");
 const TWILIO_FROM_NUMBER = Deno.env.get("TWILIO_FROM_NUMBER");
-const FROM = Deno.env.get("EMAIL_FROM") ?? "MaintenEase <noreply@maintenease.com>";
-const RESEND_GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+/** Anyone can send a public request marked urgent, so each person gets a bounded number of emails and texts about them. */
+const URGENT_REQUESTS_PER_DAY = 5;
+const REPORT_SHARES_PER_DAY = 20;
 
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false },
@@ -81,15 +85,18 @@ async function recordSent(eventType: string, refId: string, userId: string) {
     .insert({ event_type: eventType, reference_id: refId, recipient_id: userId });
 }
 
+/** Every alert appears in the app straight away. Email waits for the daily summary unless `urgentHtml` is set. */
 async function deliver(opts: {
   userId: string;
   title: string;
+  /** Plain text, shown in the app. */
   body: string;
   referenceId?: string;
   eventType: string;
   dedupeKey?: string;
   smsBody?: string;
-  inAppBody?: string;
+  /** Escaped HTML for alerts that cannot wait until morning. */
+  urgentHtml?: string;
 }) {
   if (opts.dedupeKey) {
     if (await alreadySent(opts.eventType, opts.dedupeKey, opts.userId)) return;
@@ -98,56 +105,30 @@ async function deliver(opts: {
   const recipient = await getRecipient(opts.userId);
   if (!recipient) return;
 
-  // In-app
-  await admin.from("notifications").insert({
+  const copy = {
     user_id: opts.userId,
     title: opts.title,
-    body: opts.inAppBody ?? opts.body,
-    type: "in_app",
+    body: opts.body,
     reference_id: opts.referenceId,
     event_type: opts.eventType,
     company_id: recipient.company_id ?? null,
-  });
+  };
+  const { error: inAppError } = await admin.from("notifications").insert({ ...copy, type: "in_app" });
+  if (inAppError) console.error("Could not save the in-app alert:", inAppError);
 
-  // Email
-  if (recipient.email_enabled && recipient.email) {
+  const withinLimit = async (channel: "email" | "sms") =>
+    opts.eventType !== "urgent_public_request" ||
+    await claimDailySlot(admin, `urgent-request-${channel}`, opts.userId, URGENT_REQUESTS_PER_DAY);
+
+  if (opts.urgentHtml && recipient.email_enabled && recipient.email) {
     try {
-      if (!LOVABLE_API_KEY || !RESEND_API_KEY) {
-        throw new Error("Email gateway configuration is missing");
+      if (!(await isSuppressed(admin, recipient.email)) && await withinLimit("email")) {
+        const { sent } = await sendTemplateEmailWithLog("generic", recipient.email, {
+          templateData: { subject: opts.title, preheader: opts.body, html: opts.urgentHtml },
+          idempotencyKey: `${opts.eventType}-${opts.dedupeKey ?? crypto.randomUUID()}-${opts.userId}`,
+        });
+        if (sent) await admin.from("notifications").insert({ ...copy, type: "email" });
       }
-
-      const gatewayRes = await fetch(`${RESEND_GATEWAY_URL}/emails`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${LOVABLE_API_KEY}`,
-          "X-Connection-Api-Key": RESEND_API_KEY,
-        },
-        body: JSON.stringify({
-          from: FROM,
-          to: [recipient.email],
-          subject: opts.title,
-          html: opts.body,
-        }),
-      });
-
-      const sendRes = await gatewayRes.json().catch(() => ({}));
-      if (!gatewayRes.ok) {
-        throw new Error((sendRes as any)?.message || (sendRes as any)?.error || `Gateway HTTP ${gatewayRes.status}`);
-      }
-
-      const providerMessageId =
-        (sendRes as any)?.data?.id || (sendRes as any)?.id || null;
-      await admin.from("notifications").insert({
-        user_id: opts.userId,
-        title: opts.title,
-        body: opts.inAppBody ?? opts.body,
-        type: "email",
-        reference_id: opts.referenceId,
-        event_type: opts.eventType,
-        company_id: recipient.company_id ?? null,
-        provider_message_id: providerMessageId,
-      });
     } catch (e) {
       console.error("Email send failed:", e);
     }
@@ -156,30 +137,32 @@ async function deliver(opts: {
   // SMS via Twilio gateway
   if (recipient.sms_enabled && recipient.phone && opts.smsBody && LOVABLE_API_KEY && TWILIO_API_KEY && TWILIO_FROM_NUMBER) {
     try {
-      const res = await fetch("https://connector-gateway.lovable.dev/twilio/Messages.json", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${LOVABLE_API_KEY}`,
-          "X-Connection-Api-Key": TWILIO_API_KEY,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          To: recipient.phone,
-          From: TWILIO_FROM_NUMBER,
-          Body: opts.smsBody,
-        }),
-      });
-      if (!res.ok) console.error("Twilio SMS failed:", res.status, await res.text());
-      else {
-        await admin.from("notifications").insert({
-          user_id: opts.userId,
-          title: opts.title,
-          body: opts.smsBody,
-          type: "sms",
-          reference_id: opts.referenceId,
-          event_type: opts.eventType,
-          company_id: recipient.company_id ?? null,
+      if (await withinLimit("sms")) {
+        const res = await fetch("https://connector-gateway.lovable.dev/twilio/Messages.json", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${LOVABLE_API_KEY}`,
+            "X-Connection-Api-Key": TWILIO_API_KEY,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            To: recipient.phone,
+            From: TWILIO_FROM_NUMBER,
+            Body: opts.smsBody,
+          }),
         });
+        if (!res.ok) console.error("Twilio SMS failed:", res.status, await res.text());
+        else {
+          await admin.from("notifications").insert({
+            user_id: opts.userId,
+            title: opts.title,
+            body: opts.smsBody,
+            type: "sms",
+            reference_id: opts.referenceId,
+            event_type: opts.eventType,
+            company_id: recipient.company_id ?? null,
+          });
+        }
       }
     } catch (e) {
       console.error("Twilio SMS error:", e);
@@ -195,7 +178,7 @@ async function handleWoAssigned(p: any) {
   await deliver({
     userId: assignee_id,
     title: `Work order assigned: ${title}`,
-    body: `You have been assigned the work order "${esc(title)}".`,
+    body: `You have been assigned the work order "${title}".`,
     referenceId: work_order_id,
     eventType: "wo_assigned",
   });
@@ -209,7 +192,7 @@ async function handleWoStatusChanged(p: any) {
     await deliver({
       userId: creator_id,
       title: `Work order completed: ${title}`,
-      body: `The work order "${esc(title)}" has been marked as completed.`,
+      body: `The work order "${title}" has been marked as completed.`,
       referenceId: work_order_id,
       eventType: "wo_status_changed",
     });
@@ -225,70 +208,56 @@ async function handleWoStatusChanged(p: any) {
     await deliver({
       userId: assignee_id,
       title: `Work order updated: ${title}`,
-      body: `Status changed to "${esc(new_status)}" for "${esc(title)}".`,
+      body: `Status changed to "${new_status}" for "${title}".`,
       referenceId: work_order_id,
       eventType: "wo_status_changed",
     });
   }
 }
 
-async function handleScanDue() {
-  const now = new Date();
-  const soon = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
-
-  const { data: wos } = await admin
-    .from("work_orders")
-    .select("id, title, due_date, assigned_to, created_by, status")
-    .not("due_date", "is", null)
-    .neq("status", "completed")
-    .neq("status", "cancelled")
-    .lt("due_date", soon);
-
-  if (!wos) return;
-
-  for (const wo of wos) {
-    const due = new Date(wo.due_date as string);
-    const isOverdue = due.getTime() < now.getTime();
-    const eventType = isOverdue ? "wo_overdue" : "wo_due_soon";
-    const targets = [wo.assigned_to, wo.created_by].filter(
-      (v, i, arr) => v && arr.indexOf(v) === i,
-    ) as string[];
-
-    for (const userId of targets) {
-      // Dedupe per day per WO per event
-      const dedupeKey = `${wo.id}:${eventType}:${now.toISOString().slice(0, 10)}`;
-      await deliver({
-        userId,
-        title: isOverdue
-          ? `Overdue: ${wo.title}`
-          : `Due soon: ${wo.title}`,
-        body: isOverdue
-          ? `The work order "${esc(wo.title)}" is overdue (due ${esc(due.toLocaleString())}).`
-          : `The work order "${esc(wo.title)}" is due ${esc(due.toLocaleString())}.`,
-        referenceId: wo.id,
-        eventType,
-        dedupeKey,
-      });
-    }
-  }
+/** The signed-in person behind a request, with the company they belong to. */
+async function signedInMember(req: Request) {
+  const token = req.headers.get("Authorization")?.replace(/^Bearer /, "");
+  if (!token) return null;
+  const { data: auth } = await admin.auth.getUser(token);
+  if (!auth?.user) return null;
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("id, first_name, last_name, company_id")
+    .eq("id", auth.user.id)
+    .maybeSingle();
+  return profile?.company_id ? profile : null;
 }
 
-async function handleReportShared(p: any) {
-  const { report_name, report_id, recipients, sender_name, summary, actor_id } = p;
-  if (!Array.isArray(recipients)) return;
+/** People can share a report with their own teammates. The sender's name comes from their profile. */
+async function handleReportShared(
+  p: any,
+  sender: { id: string; first_name: string | null; last_name: string | null; company_id: string },
+): Promise<boolean> {
+  const reportName = String(p?.report_name ?? "").trim().slice(0, 200);
+  const recipients = Array.isArray(p?.recipients) ? p.recipients.map(String).slice(0, 100) : [];
+  if (!reportName || recipients.length === 0) return false;
 
-  for (const userId of recipients as string[]) {
-    if (userId === actor_id) continue;
+  const { data: teammates, error } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("company_id", sender.company_id)
+    .neq("id", sender.id)
+    .in("id", recipients);
+  if (error) throw error;
+
+  const senderName = [sender.first_name, sender.last_name].filter(Boolean).join(" ") || "A teammate";
+  const summary = String(p.summary ?? "").trim().slice(0, 2000);
+  for (const { id } of teammates ?? []) {
     await deliver({
-      userId,
-      title: `Report shared: ${report_name}`,
-      body: `${esc(sender_name || "A teammate")} shared the report "${esc(report_name)}" with you.${
-        summary ? `<br/><br/>${esc(summary)}` : ""
-      }`,
-      referenceId: report_id || report_name,
+      userId: id,
+      title: `Report shared: ${reportName}`,
+      body: `${senderName} shared the report "${reportName}" with you.${summary ? ` ${summary}` : ""}`,
+      referenceId: p.report_id ? String(p.report_id).slice(0, 100) : reportName,
       eventType: "report_shared",
     });
   }
+  return true;
 }
 
 function fmtTemp(tempC: number, unit: string): string {
@@ -308,13 +277,13 @@ async function handleWeatherAlert(p: any) {
   let body = "";
   if (kind === "high") {
     title = `High temperature at ${location_name}`;
-    body = `Temperature at ${esc(location_name)} is ${tempStr}, above the configured max (${max_c != null ? fmtTemp(Number(max_c), unit) : "n/a"}).`;
+    body = `Temperature at ${location_name} is ${tempStr}, above the configured max (${max_c != null ? fmtTemp(Number(max_c), unit) : "n/a"}).`;
   } else if (kind === "low") {
     title = `Low temperature at ${location_name}`;
-    body = `Temperature at ${esc(location_name)} is ${tempStr}, below the configured min (${min_c != null ? fmtTemp(Number(min_c), unit) : "n/a"}).`;
+    body = `Temperature at ${location_name} is ${tempStr}, below the configured min (${min_c != null ? fmtTemp(Number(min_c), unit) : "n/a"}).`;
   } else if (kind === "recovered") {
     title = `Temperature back to normal at ${location_name}`;
-    body = `Temperature at ${esc(location_name)} is ${tempStr}, back within configured range.`;
+    body = `Temperature at ${location_name} is ${tempStr}, back within configured range.`;
   } else {
     return;
   }
@@ -336,6 +305,7 @@ async function handleWeatherAlert(p: any) {
       referenceId: location_id,
       eventType: "weather_alert",
       dedupeKey: `${location_id}:${kind}:${new Date().toISOString().slice(0, 13)}`,
+      urgentHtml: `<p>${esc(body)}</p>`,
       smsBody: `${title}: ${tempStr}`,
     });
   }
@@ -383,8 +353,8 @@ async function handleNewPublicRequest(p: any, urgent: boolean) {
     await deliver({
       userId,
       title: subject,
-      body: bodyHtml,
-      inAppBody,
+      body: inAppBody,
+      urgentHtml: urgent ? bodyHtml : undefined,
       referenceId: request_id,
       eventType: urgent ? "urgent_public_request" : "new_public_request",
       dedupeKey: request_id,
@@ -396,23 +366,23 @@ async function handleNewPublicRequest(p: any, urgent: boolean) {
 serve(async (req) => {
   const corsHeaders = corsHeadersForRequest(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   try {
-    // Require shared secret — only the database (cron + triggers) may call this.
-    if (!NOTIFY_SHARED_SECRET) {
-      console.error("NOTIFY_SHARED_SECRET not configured");
-      return new Response(JSON.stringify({ error: "Server misconfigured" }), {
-        status: 500, headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
-      });
-    }
-    const provided = req.headers.get("x-notify-secret");
-    if (!provided || provided !== NOTIFY_SHARED_SECRET) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401, headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
-      });
-    }
+    const { event_type, payload } = (await req.json().catch(() => null)) ?? {};
 
-    const { event_type, payload } = await req.json();
+    // Everything except sharing a report comes from the database: triggers and scheduled jobs.
+    if (!(await isInternalCall(req, admin))) {
+      const sender = event_type === "report_shared" ? await signedInMember(req) : null;
+      if (!sender) return json({ error: "Unauthorized" }, 401);
+      if (!(await claimDailySlot(admin, "report-share", sender.id, REPORT_SHARES_PER_DAY))) {
+        return json({ error: "You have reached today's limit for sharing reports. Please try again tomorrow." }, 429);
+      }
+      return (await handleReportShared(payload, sender))
+        ? json({ ok: true })
+        : json({ error: "Choose a report and at least one teammate." }, 400);
+    }
 
     switch (event_type) {
       case "wo_assigned":
@@ -421,12 +391,17 @@ serve(async (req) => {
       case "wo_status_changed":
         await handleWoStatusChanged(payload);
         break;
-      case "wo_scan_due":
-        await handleScanDue();
-        break;
-      case "report_shared":
-        await handleReportShared(payload);
-        break;
+      case "daily_summary":
+        return json({
+          ok: true,
+          ...(await sendDailySummaries(
+            admin,
+            (email, data, idempotencyKey) =>
+              sendTemplateEmailWithLog("daily-summary", email, { templateData: data, idempotencyKey }),
+            new Date(),
+            payload?.only_user_id,
+          )),
+        });
       case "weather_alert":
         await handleWeatherAlert(payload);
         break;
@@ -437,20 +412,12 @@ serve(async (req) => {
         await handleNewPublicRequest(payload, false);
         break;
       default:
-        return new Response(
-          JSON.stringify({ error: `Unknown event_type: ${event_type}` }),
-          { status: 400, headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" } },
-        );
+        return json({ error: `Unknown event_type: ${event_type}` }, 400);
     }
 
-    return new Response(JSON.stringify({ ok: true }), {
-      headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
-    });
+    return json({ ok: true });
   } catch (err) {
     console.error("notify-event error:", err);
-    return new Response(JSON.stringify({ error: String(err) }), {
-      status: 500,
-      headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
-    });
+    return json({ error: "Could not process this alert" }, 500);
   }
 });

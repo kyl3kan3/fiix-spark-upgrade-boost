@@ -1,4 +1,5 @@
 import type { ComponentType } from 'npm:react@18.3.1'
+import { template as dailySummary } from './daily-summary.tsx'
 import { template as generic } from './generic.tsx'
 import { template as invitation } from './invitation.tsx'
 import { template as signupVerifyReminder } from './signup-verify-reminder.tsx'
@@ -14,6 +15,7 @@ export interface TemplateEntry<P = any> {
 }
 
 export const TEMPLATES: Record<string, TemplateEntry<any>> = {
+  'daily-summary': dailySummary,
   generic,
   invitation,
   'signup-verify-reminder': signupVerifyReminder,

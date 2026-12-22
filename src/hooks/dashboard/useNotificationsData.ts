@@ -65,6 +65,7 @@ export function useNotificationsData(
  (payload) => {
  // Add new notification to the list
  const newNotification = payload.new as Notification;
+ if (newNotification.type !== 'in_app') return;
  const nextNotifications = [newNotification, ...notificationsRef.current];
  notificationsRef.current = nextNotifications;
  setNotifications(nextNotifications);
