@@ -13,7 +13,6 @@ const ReportsPage = () => {
  <Helmet>
  <title>Reports | MaintenEase</title>
  <meta name="description" content="Maintenance reports and analytics: work order completion, asset health, inspection trends, and team performance summaries for your facility." />
- <link rel="canonical" href="https://maintenease.com/reports" />
  </Helmet>
  <PageHeader
  title="Analytics & Reports"
