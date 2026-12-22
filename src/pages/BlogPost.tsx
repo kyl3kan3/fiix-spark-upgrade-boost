@@ -13,6 +13,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft } from "lucide-react";
 import { blogBodyHasFaqHeading, getSupplementalBlogFaqs } from "@/lib/blogContent";
+import { stringifyJsonLdForHtml } from "@/lib/htmlSafeJson";
+import { sanitizeBlogHtml } from "@/lib/sanitizeBlogHtml";
 import { useBlogSsrPayload } from "@/ssr/blogSsr";
 
 interface FaqItem {
@@ -175,6 +177,10 @@ const BlogPost = () => {
     () => blogBodyHasFaqHeading(post?.content_html),
     [post?.content_html],
   );
+  const safeContentHtml = useMemo(
+    () => sanitizeBlogHtml(post?.content_html),
+    [post?.content_html],
+  );
 
   if (loading) {
     const loadingUrl = `${SITE}/blog/${slug}`;
@@ -285,8 +291,8 @@ const BlogPost = () => {
         <meta name="twitter:title" content={post.title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content="https://maintenease.com/og-image.png?v=5" />
-        <script type="application/ld+json">{JSON.stringify(articleLd)}</script>
-        {faqLd && <script type="application/ld+json">{JSON.stringify(faqLd)}</script>}
+        <script type="application/ld+json">{stringifyJsonLdForHtml(articleLd)}</script>
+        {faqLd && <script type="application/ld+json">{stringifyJsonLdForHtml(faqLd)}</script>}
       </Helmet>
 
       <article className="container mx-auto px-4 py-10 md:py-14 max-w-[720px]">
@@ -321,7 +327,7 @@ const BlogPost = () => {
         <div
           id="blog-content"
           className="blog-prose"
-          dangerouslySetInnerHTML={{ __html: post.content_html ?? "" }}
+          dangerouslySetInnerHTML={{ __html: safeContentHtml }}
         />
 
         {post.infographic_url && !hideInfographic && (
