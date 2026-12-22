@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   })
-  if (!(await isInternalCall(req, admin))) {
+  if (!(await isInternalCall(req, admin, "send-orynth-hello"))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' },

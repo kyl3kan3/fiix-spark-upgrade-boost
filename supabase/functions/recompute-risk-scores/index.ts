@@ -81,7 +81,7 @@ async function scoreCompany(
       failure_probability: result.failureProbability,
       predicted_failure_date: result.predictedFailureDate,
       remaining_useful_life_days: result.remainingUsefulLifeDays,
-      contributing_factors: result.contributingFactors as unknown as Json,
+      contributing_factors: result.contributingFactors as unknown as NonNullable<Json>,
       recommended_action: result.recommendedAction,
       model_version: result.modelVersion,
       computed_at: now.toISOString(),
@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
     let verifiedUserCompanyId: string | null = null;
     let verifiedIsSuperAdmin = false;
 
-    if (await isInternalCall(req, createClient(SUPABASE_URL, SERVICE_ROLE))) {
+    if (await isInternalCall(req, createClient(SUPABASE_URL, SERVICE_ROLE), "recompute-risk-scores")) {
       authMode = "secret";
     } else if (bearer && bearer !== SUPABASE_ANON_KEY) {
       // Verify the JWT

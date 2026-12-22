@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   try {
     const sb = admin();
     // Only internal callers (the public_requests trigger and self-heal) may invoke.
-    if (!(await isInternalCall(req, sb))) {
+    if (!(await isInternalCall(req, sb, "triage-request"))) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },

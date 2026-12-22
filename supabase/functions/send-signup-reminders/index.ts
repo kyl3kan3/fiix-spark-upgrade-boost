@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false },
   })
-  if (!(await isInternalCall(req, admin))) {
+  if (!(await isInternalCall(req, admin, "send-signup-reminders"))) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401,
       headers: { ...corsHeadersForRequest(req), 'Content-Type': 'application/json' },

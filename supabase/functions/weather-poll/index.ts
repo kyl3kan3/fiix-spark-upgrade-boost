@@ -41,7 +41,7 @@ serve(async (req) => {
 
   try {
     // Only the database (pg_cron) may call this.
-    if (!(await isInternalCall(req, admin))) {
+    if (!(await isInternalCall(req, admin, "weather-poll"))) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeadersForRequest(req), "Content-Type": "application/json" },
       });
