@@ -19,11 +19,18 @@ export function confirmedPhone(user: AuthContact | null | undefined): string | n
   return digits ? `+${digits}` : null;
 }
 
+// Area codes that share +1 with the US and Canada but belong to other countries.
+const OTHER_COUNTRY_AREA_CODES = new Set([
+  "242", "246", "264", "268", "284", "345", "441", "473", "649", "658", "664", "721", "758", "767",
+  "784", "809", "829", "849", "868", "869", "876",
+]);
+
 /** Turns "(618) 555-0100" or "+1 618 555 0100" into "+16185550100". Other countries return null. */
-export function northAmericanPhone(input: string | null | undefined): string | null {
+export function usOrCanadianPhone(input: string | null | undefined): string | null {
   const value = (input ?? "").trim();
   const digits = value.replace(/\D/g, "");
   if (value.startsWith("+") && !digits.startsWith("1")) return null;
   const national = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
-  return /^[2-9]\d{2}[2-9]\d{6}$/.test(national) ? `+1${national}` : null;
+  if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(national)) return null;
+  return OTHER_COUNTRY_AREA_CODES.has(national.slice(0, 3)) ? null : `+1${national}`;
 }

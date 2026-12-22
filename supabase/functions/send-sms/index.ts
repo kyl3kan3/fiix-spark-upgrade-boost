@@ -1,7 +1,7 @@
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
-import { northAmericanPhone } from "../_shared/contact.ts";
+import { usOrCanadianPhone } from "../_shared/contact.ts";
 import { ALL_USERS, claimDailySlot } from "../_shared/dailyLimit.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 
@@ -53,7 +53,7 @@ const handler = async (req: Request): Promise<Response> => {
       .from("profiles").select("phone_number").eq("id", authUserId).maybeSingle();
     const { data: prefs } = await adminClient
       .from("notification_preferences").select("phone_number").eq("user_id", authUserId).maybeSingle();
-    const to = northAmericanPhone((profile as any)?.phone_number || (prefs as any)?.phone_number);
+    const to = usOrCanadianPhone((profile as any)?.phone_number || (prefs as any)?.phone_number);
     if (!to) {
       return reply(400, { success: false, error: "Add a US or Canadian phone number to your profile first" });
     }
