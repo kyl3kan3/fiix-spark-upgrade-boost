@@ -98,6 +98,11 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
+-- The jobs below replace earlier ones that did the same work.
+SELECT cron.unschedule(jobid)
+FROM cron.job
+WHERE jobname IN ('wo-due-soon-scan', 'weather-poll-every-15min', 'recompute-risk-scores-6h');
+
 -- Runs every hour. The function writes to each company at 7 in the morning in its own time zone.
 SELECT cron.schedule(
   'daily-alert-summary',
@@ -112,7 +117,6 @@ SELECT cron.schedule(
   $$SELECT public.call_internal_function('weather-poll')$$
 );
 
--- Replaces the job of the same name, which was being refused.
 SELECT cron.schedule(
   'predictive-maintenance-recompute',
   '0 */6 * * *',

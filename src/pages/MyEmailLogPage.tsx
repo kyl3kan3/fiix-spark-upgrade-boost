@@ -127,7 +127,7 @@ const MyEmailLogPage: React.FC = () => {
                   <CardContent>
                     {n.body && <p className="text-sm text-muted-foreground mb-2">{n.body}</p>}
                     {evts.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">No delivery events received yet.</p>
+                      n.provider_message_id && <p className="text-xs text-muted-foreground">No delivery events received yet.</p>
                     ) : (
                       <ul className="space-y-1.5">
                         {evts.map(e => (

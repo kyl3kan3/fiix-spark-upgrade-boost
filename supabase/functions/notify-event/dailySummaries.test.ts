@@ -38,18 +38,18 @@ function fakeAdmin(person: { emailOff?: boolean; unsubscribed?: boolean; unconfi
         insert(rows: any) {
           if (table === "notifications") saved.push(...rows);
           else if (log.length) return Promise.resolve({ error: { code: "23505" } });
-          else log.push({ ...rows, sent_at: MORNING.toISOString() });
+          else log.push(rows);
           return Promise.resolve({ error: null });
         },
         delete: () => ({ match: () => Promise.resolve(log.splice(0)) }),
       };
     },
   };
-  return { admin, saved: () => saved.map(({ type }) => type) };
+  return { admin, log, saved: () => saved.map(({ type }) => type) };
 }
 
 Deno.test("sends one email a day, and saves it in the app", async () => {
-  const { admin, saved } = fakeAdmin();
+  const { admin, log, saved } = fakeAdmin();
   const sent: string[] = [];
   const send = (email: string, data: { subject: string }) => {
     sent.push(`${email}: ${data.subject}`);
@@ -61,6 +61,8 @@ Deno.test("sends one email a day, and saves it in the app", async () => {
 
   assertEquals(sent, ["ann@example.com: Your work orders: 1 overdue"]);
   assertEquals(saved(), ["in_app", "email"]);
+  // The next summary starts where this one stopped reading, not when it was sent.
+  assertEquals(log[0].sent_at, MORNING.toISOString());
 });
 
 Deno.test("tries again on the next run when sending fails", async () => {

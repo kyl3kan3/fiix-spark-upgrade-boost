@@ -130,13 +130,13 @@ export const getUserEmailLog = async (userId: string): Promise<UserEmailLogEntry
  return (data as UserEmailLogEntry[]) || [];
 };
 
-// Function to get the latest email notifications across the workspace (admin email log)
+// Function to get the latest email notifications across the workspace (admin email log).
+// Only emails sent through Resend have a provider_message_id, and with it delivery events.
 export const getAdminEmailLog = async (): Promise<AdminEmailLogEntry[]> => {
  const { data, error } = await supabase
  .from('notifications')
  .select('id, title, created_at, user_id, provider_message_id, event_type, reference_id')
  .eq('type', 'email')
- .not('provider_message_id', 'is', null)
  .order('created_at', { ascending: false })
  .limit(100);
 
