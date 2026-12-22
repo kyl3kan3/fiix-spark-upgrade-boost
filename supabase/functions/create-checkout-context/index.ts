@@ -63,6 +63,20 @@ Deno.serve(async (request) => {
     if (roleError) throw roleError;
     if (!role) return json(request, { error: "Administrator access required" }, 403);
 
+    // Sandbox checkouts are for testing, so only super admins may start one. The webhook ignores
+    // checkouts without an authorization.
+    if (parsed.data.environment === "sandbox") {
+      const { data: superAdmin, error: superAdminError } = await admin
+        .from("user_roles")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .eq("role", "super_admin")
+        .limit(1)
+        .maybeSingle();
+      if (superAdminError) throw superAdminError;
+      if (!superAdmin) return json(request, { error: "Test checkout is not available" }, 403);
+    }
+
     const expiresAt = new Date(Date.now() + 2 * 60 * 60_000).toISOString();
     const { data: authorization, error: authorizationError } = await admin
       .from("billing_checkout_authorizations")
