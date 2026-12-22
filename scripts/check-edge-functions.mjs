@@ -121,6 +121,8 @@ checkEntrypoints("deno.generated.json", generatedEntrypoints);
 
 const corsTests = [
   path.join("supabase", "functions", "_shared", "cors.test.ts"),
+  path.join("supabase", "functions", "_shared", "contact.test.ts"),
+  path.join("supabase", "functions", "_shared", "dailyLimit.test.ts"),
   path.join("supabase", "functions", "mcp", "cors.test.ts"),
   path.join(
     "supabase",

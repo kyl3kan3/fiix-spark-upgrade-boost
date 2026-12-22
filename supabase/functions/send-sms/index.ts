@@ -1,15 +1,16 @@
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { usOrCanadianPhone } from "../_shared/contact.ts";
+import { ALL_USERS, claimDailySlot } from "../_shared/dailyLimit.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 
-interface SmsNotificationRequest {
-  to: string;
-  body: string;
-  userId: string;
-  notificationType: string;
-  referenceId?: string;
-}
+// Sends the "Send test SMS" message from Settings to the phone number on the caller's profile.
+// That number is not confirmed, so the text is fixed, the request body is ignored and sends are
+// limited per day.
+const TEST_MESSAGE = "MaintenEase test SMS ✅ Texting is working.";
+const DAILY_LIMIT_PER_USER = 3;
+const DAILY_LIMIT_OVERALL = 100;
 
 const handler = async (req: Request): Promise<Response> => {
   const corsHeaders = corsHeadersForRequest(req);
@@ -17,14 +18,16 @@ const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+  const reply = (status: number, body: Record<string, unknown>) =>
+    new Response(JSON.stringify(body), {
+      status, headers: { "Content-Type": "application/json", ...corsHeaders },
+    });
 
   try {
     // Require authenticated user
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(JSON.stringify({ success: false, error: "Unauthorized" }), {
-        status: 401, headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+      return reply(401, { success: false, error: "Unauthorized" });
     }
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -33,30 +36,13 @@ const handler = async (req: Request): Promise<Response> => {
     const token = authHeader.replace("Bearer ", "");
     const { data: userData, error: userErr } = await supabase.auth.getUser(token);
     if (userErr || !userData?.user) {
-      return new Response(JSON.stringify({ success: false, error: "Unauthorized" }), {
-        status: 401, headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+      return reply(401, { success: false, error: "Unauthorized" });
     }
     const authUserId = userData.user.id;
 
-    const { to, body, userId, notificationType, referenceId } = await req.json() as SmsNotificationRequest;
-
-    if (!to || !body || !userId) {
-      throw new Error("Missing required fields");
-    }
-    if (userId !== authUserId) {
-      return new Response(JSON.stringify({ success: false, error: "Forbidden" }), {
-        status: 403, headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
-    }
-
-    // Restrict `to` to the authenticated user's own phone number to prevent
-    // arbitrary outbound SMS abuse.
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!serviceKey) {
-      return new Response(JSON.stringify({ success: false, error: "Server misconfigured" }), {
-        status: 500, headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+      return reply(500, { success: false, error: "Server misconfigured" });
     }
     const adminClient = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -67,15 +53,9 @@ const handler = async (req: Request): Promise<Response> => {
       .from("profiles").select("phone_number").eq("id", authUserId).maybeSingle();
     const { data: prefs } = await adminClient
       .from("notification_preferences").select("phone_number").eq("user_id", authUserId).maybeSingle();
-    const norm = (s: string | null | undefined) => (s || "").replace(/[^\d+]/g, "");
-    const allowed = new Set(
-      [(profile as any)?.phone_number, (prefs as any)?.phone_number].filter(Boolean).map(norm),
-    );
-    if (!allowed.has(norm(to))) {
-      return new Response(JSON.stringify({
-        success: false,
-        error: "Recipient must match the authenticated user's own phone number",
-      }), { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } });
+    const to = usOrCanadianPhone((profile as any)?.phone_number || (prefs as any)?.phone_number);
+    if (!to) {
+      return reply(400, { success: false, error: "Add a US or Canadian phone number to your profile first" });
     }
 
     // Send via Lovable Twilio connector gateway
@@ -86,6 +66,13 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Missing Twilio gateway configuration");
     }
 
+    if (
+      !(await claimDailySlot(adminClient, "sms-test", authUserId, DAILY_LIMIT_PER_USER)) ||
+      !(await claimDailySlot(adminClient, "sms-test-overall", ALL_USERS, DAILY_LIMIT_OVERALL))
+    ) {
+      return reply(429, { success: false, error: "Test texts are used up for today. Try again tomorrow." });
+    }
+
     const gwRes = await fetch("https://connector-gateway.lovable.dev/twilio/Messages.json", {
       method: "POST",
       headers: {
@@ -93,7 +80,7 @@ const handler = async (req: Request): Promise<Response> => {
         "X-Connection-Api-Key": TWILIO_API_KEY,
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: new URLSearchParams({ To: to, From: TWILIO_FROM_NUMBER, Body: body }),
+      body: new URLSearchParams({ To: to, From: TWILIO_FROM_NUMBER, Body: TEST_MESSAGE }),
     });
     const data = await gwRes.json();
     if (!gwRes.ok) {
@@ -102,19 +89,10 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("SMS sent successfully:", data.sid);
 
-    return new Response(
-      JSON.stringify({ success: true, messageId: data.sid }),
-      { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
-    );
+    return reply(200, { success: true, messageId: data.sid, to });
   } catch (error) {
     console.error("Error sending SMS:", error);
-    return new Response(
-      JSON.stringify({ success: false, error: "An unexpected error occurred." }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return reply(500, { success: false, error: "An unexpected error occurred." });
   }
 };
 

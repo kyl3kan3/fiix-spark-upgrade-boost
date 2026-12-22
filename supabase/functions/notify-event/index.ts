@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { confirmedEmail, confirmedPhone } from "../_shared/contact.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -38,23 +39,27 @@ type Recipient = {
 async function getRecipient(userId: string): Promise<Recipient | null> {
   const { data: profile } = await admin
     .from("profiles")
-    .select("id, email, company_id, phone_number")
+    .select("id, company_id")
     .eq("id", userId)
     .maybeSingle();
   if (!profile) return null;
 
   const { data: prefs } = await admin
     .from("notification_preferences")
-    .select("email_enabled, sms_enabled, email_address, phone_number")
+    .select("email_enabled, sms_enabled")
     .eq("user_id", userId)
     .maybeSingle();
 
+  // Only message contacts the person has confirmed.
+  const { data: auth, error: authError } = await admin.auth.admin.getUserById(userId);
+  if (authError) console.error("Could not load contacts for", userId, authError);
+
   return {
     user_id: userId,
-    email: prefs?.email_address || profile.email || null,
+    email: confirmedEmail(auth?.user),
     email_enabled: prefs ? !!prefs.email_enabled : true,
     sms_enabled: prefs ? !!prefs.sms_enabled : false,
-    phone: prefs?.phone_number || (profile as any).phone_number || null,
+    phone: confirmedPhone(auth?.user),
     company_id: (profile as any).company_id || null,
   };
 }
@@ -86,12 +91,12 @@ async function deliver(opts: {
   smsBody?: string;
   inAppBody?: string;
 }) {
-  const recipient = await getRecipient(opts.userId);
-  if (!recipient) return;
-
   if (opts.dedupeKey) {
     if (await alreadySent(opts.eventType, opts.dedupeKey, opts.userId)) return;
   }
+
+  const recipient = await getRecipient(opts.userId);
+  if (!recipient) return;
 
   // In-app
   await admin.from("notifications").insert({

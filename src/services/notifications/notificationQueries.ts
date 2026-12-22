@@ -58,7 +58,6 @@ export interface NotificationPreferenceUpsertInput {
  user_id: string;
  email_enabled: boolean;
  push_enabled: boolean;
- email_address: string | null;
  updated_at: string;
 }
 
