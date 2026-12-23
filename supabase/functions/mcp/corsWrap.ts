@@ -5,7 +5,7 @@ const BASE_ALLOW_HEADERS =
 
 /** MCP streamable HTTP + OAuth discovery headers (see @lovable.dev/mcp-js). */
 const MCP_CORS_EXTRAS: Record<string, string> = {
-  "Access-Control-Allow-Headers": `${BASE_ALLOW_HEADERS}, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID`,
+  "Access-Control-Allow-Headers": `${BASE_ALLOW_HEADERS}, Mcp-Method, Mcp-Name, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID`,
   "Access-Control-Expose-Headers":
     "WWW-Authenticate, Mcp-Session-Id, Mcp-Protocol-Version",
 };

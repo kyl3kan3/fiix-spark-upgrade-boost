@@ -3,11 +3,11 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
 
 // src/lib/mcp/tools/list-work-orders.ts
-import { createClient } from "npm:@supabase/supabase-js@^2.106.0";
-import { defineTool } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { createClient } from "npm:@supabase/supabase-js@2.106.2";
+import { defineTool } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z } from "npm:zod@^4";
 function client(ctx) {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
@@ -40,8 +40,8 @@ var list_work_orders_default = defineTool({
 });
 
 // src/lib/mcp/tools/create-work-order.ts
-import { createClient as createClient2 } from "npm:@supabase/supabase-js@^2.106.0";
-import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { createClient as createClient2 } from "npm:@supabase/supabase-js@2.106.2";
+import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z2 } from "npm:zod@^4";
 function client2(ctx) {
   return createClient2(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
@@ -89,8 +89,8 @@ var create_work_order_default = defineTool2({
 });
 
 // src/lib/mcp/tools/list-assets.ts
-import { createClient as createClient3 } from "npm:@supabase/supabase-js@^2.106.0";
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { createClient as createClient3 } from "npm:@supabase/supabase-js@2.106.2";
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z3 } from "npm:zod@^4";
 function client3(ctx) {
   return createClient3(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
@@ -123,8 +123,8 @@ var list_assets_default = defineTool3({
 });
 
 // src/lib/mcp/tools/list-locations.ts
-import { createClient as createClient4 } from "npm:@supabase/supabase-js@^2.106.0";
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { createClient as createClient4 } from "npm:@supabase/supabase-js@2.106.2";
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z4 } from "npm:zod@^4";
 function client4(ctx) {
   return createClient4(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
@@ -154,8 +154,8 @@ var list_locations_default = defineTool4({
 });
 
 // src/lib/mcp/tools/list-requests.ts
-import { createClient as createClient5 } from "npm:@supabase/supabase-js@^2.106.0";
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@0.20.1";
+import { createClient as createClient5 } from "npm:@supabase/supabase-js@2.106.2";
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z5 } from "npm:zod@^4";
 function client5(ctx) {
   return createClient5(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
@@ -195,11 +195,14 @@ var mcp_default = defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
   }),
+  // supabase/functions/mcp/corsWrap.ts applies the shared origin allowlist to every
+  // response, including Lovable previews that an exact list here cannot describe.
+  allowedOrigins: "any",
   tools: [list_work_orders_default, create_work_order_default, list_assets_default, list_locations_default, list_requests_default]
 });
 
 // lovable-mcp-supabase-entry.ts
-import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@0.20.1/stacks/supabase";
+import { createSupabaseHandler } from "npm:@lovable.dev/mcp-js@3.7.1/stacks/supabase";
 
 // supabase/functions/_shared/cors.ts
 var LOVABLE_PROJECT_ID = "8e4b0baf-d26e-4fdc-947e-b3bad90e188b";
@@ -281,7 +284,7 @@ function corsHeadersForRequest(req, extraHeaders) {
 // supabase/functions/mcp/corsWrap.ts
 var BASE_ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type, x-notify-secret, x-ingest-token, svix-id, svix-timestamp, svix-signature, paddle-signature";
 var MCP_CORS_EXTRAS = {
-  "Access-Control-Allow-Headers": `${BASE_ALLOW_HEADERS}, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID`,
+  "Access-Control-Allow-Headers": `${BASE_ALLOW_HEADERS}, Mcp-Method, Mcp-Name, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID`,
   "Access-Control-Expose-Headers": "WWW-Authenticate, Mcp-Session-Id, Mcp-Protocol-Version"
 };
 function mergeVary(existing, addition) {

@@ -37,7 +37,7 @@ describe("route loading content", () => {
     const Page = deferred.component;
     render(
       <StrictMode>
-        <MemoryRouter initialEntries={[guidePath]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <MemoryRouter initialEntries={[guidePath]}>
           <RouteSuspense initialContent={initialContent}><Page /></RouteSuspense>
         </MemoryRouter>
       </StrictMode>,
@@ -63,7 +63,7 @@ describe("route loading content", () => {
       return <><button onClick={() => navigate("/dashboard")}>Dashboard</button><button onClick={() => navigate(guidePath)}>Guide</button></>;
     }
     render(
-      <MemoryRouter initialEntries={[guidePath]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter initialEntries={[guidePath]}>
         <Navigation />
         <RouteSuspense initialContent={initialContent}>
           <Routes>

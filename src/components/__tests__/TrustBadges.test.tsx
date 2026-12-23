@@ -6,7 +6,7 @@ import TrustBadges from "@/components/TrustBadges";
 describe("TrustBadges", () => {
   it("keeps alternative comparison guides on the homepage section", () => {
     render(
-      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <MemoryRouter>
         <TrustBadges />
       </MemoryRouter>,
     );

@@ -22,7 +22,7 @@ try {
   const mcpViteEmit = await readFile(mcpViteEmitPath, "utf8");
   if (!mcpViteEmit.includes("wrapMcpHandler")) {
     throw new Error(
-      "@lovable.dev/mcp-js vite emit is missing wrapMcpHandler (patches/@lovable.dev+mcp-js+0.20.1.patch may have failed or the package was upgraded without refreshing the patch). Run: npm ci",
+      "@lovable.dev/mcp-js vite emit is missing wrapMcpHandler (patches/@lovable.dev+mcp-js+3.7.1.patch may have failed or the package was upgraded without refreshing the patch). Run: npm ci",
     );
   }
 } catch (error) {

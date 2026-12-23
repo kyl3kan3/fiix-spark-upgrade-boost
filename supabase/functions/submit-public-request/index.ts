@@ -1,7 +1,7 @@
 // Public form endpoint: auth is the one-time authorizationId from authorize-public-request (verify_jwt=false).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
-import { z } from "npm:zod@3.23.8";
+import { z } from "npm:zod@4.6.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -18,7 +18,7 @@ const photoPathSchema = z
   });
 
 const BodySchema = z.object({
-  authorizationId: z.string().uuid(),
+  authorizationId: z.guid(),
   type: z.enum(["standard", "urgent"]),
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().max(5000).optional().default(""),

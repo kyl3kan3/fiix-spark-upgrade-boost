@@ -5,7 +5,7 @@ import { claimDailySlot } from "../_shared/dailyLimit.ts";
 import { isInternalCall } from "../_shared/internalCall.ts";
 import { isSuppressed } from "../_shared/suppression.ts";
 import { sendTemplateEmailWithLog } from "../_shared/transactional-email-templates/send-with-log.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { sendDailySummaries } from "./dailySummaries.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;

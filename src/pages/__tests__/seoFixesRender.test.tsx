@@ -24,7 +24,6 @@ vi.mock("@/lib/analytics/marketingEvents", () => ({
 const renderRoute = (path: string, routePattern: string, element: React.ReactNode) => render(
   <HelmetProvider>
     <MemoryRouter
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       initialEntries={[path]}
     >
       <Routes>

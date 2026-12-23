@@ -18,5 +18,8 @@ export default defineMcp({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",
   }),
+  // supabase/functions/mcp/corsWrap.ts applies the shared origin allowlist to every
+  // response, including Lovable previews that an exact list here cannot describe.
+  allowedOrigins: "any",
   tools: [listWorkOrders, createWorkOrder, listAssets, listLocations, listRequests],
 });

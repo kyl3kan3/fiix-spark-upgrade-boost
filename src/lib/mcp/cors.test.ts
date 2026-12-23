@@ -46,7 +46,7 @@ describe("MCP shared origin allowlist", () => {
       method: "OPTIONS", headers: { Origin: "https://maintenease.com" },
     }));
     const allowed = response.headers.get("Access-Control-Allow-Headers")?.toLowerCase();
-    for (const header of ["authorization", "content-type", "mcp-session-id", "mcp-protocol-version", "last-event-id"]) {
+    for (const header of ["authorization", "content-type", "mcp-method", "mcp-name", "mcp-session-id", "mcp-protocol-version", "last-event-id"]) {
       expect(allowed).toContain(header);
     }
   });
@@ -56,5 +56,11 @@ describe("MCP shared origin allowlist", () => {
       const emitter = readFileSync(`node_modules/@lovable.dev/mcp-js/dist/stacks/supabase/vite.${extension}`, "utf8");
       expect(emitter).toContain("Deno.serve(wrapMcpHandler(createSupabaseHandler(");
     }
+  });
+
+  it("only leaves origins open in the SDK while the generated function is wrapped", () => {
+    const generated = readFileSync("supabase/functions/mcp/index.ts", "utf8");
+    expect(generated).toContain('allowedOrigins: "any"');
+    expect(generated).toContain("Deno.serve(wrapMcpHandler(createSupabaseHandler(");
   });
 });

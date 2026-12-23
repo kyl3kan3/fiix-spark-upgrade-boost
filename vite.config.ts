@@ -58,6 +58,7 @@ export default defineConfig(({ mode }) => {
             if (
               moduleId.includes("/node_modules/react/") ||
               moduleId.includes("/node_modules/react-dom/") ||
+              moduleId.includes("/node_modules/react-router/") ||
               moduleId.includes("/node_modules/react-router-dom/") ||
               moduleId.includes("/node_modules/@tanstack/react-query/")
             ) {
