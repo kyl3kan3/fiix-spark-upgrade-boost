@@ -1,10 +1,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { createOpenAICompatible } from "npm:@ai-sdk/openai-compatible@3.0.7";
-import { generateText, Output, type LanguageModel } from "npm:ai";
+import { generateText, Output, type LanguageModel } from "npm:ai@7";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import { claimAiRequest } from "../_shared/aiLimit.ts";
 import { isInternalCall } from "../_shared/internalCall.ts";
-import { z } from "npm:zod";
+import { z } from "npm:zod@4";
 
 const PROJECT_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

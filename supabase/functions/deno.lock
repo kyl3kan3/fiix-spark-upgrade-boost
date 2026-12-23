@@ -12,10 +12,9 @@
     "npm:@supabase/supabase-js@2": "2.106.2",
     "npm:@supabase/supabase-js@2.106.2": "2.106.2",
     "npm:@types/react@18.3.1": "18.3.1",
-    "npm:ai@*": "6.0.348_zod@4.6.7",
     "npm:ai@6": "6.0.348_zod@4.6.7",
+    "npm:ai@7": "7.1.7_zod@4.6.7",
     "npm:react@18.3.1": "18.3.1",
-    "npm:zod@*": "4.6.7",
     "npm:zod@4": "4.6.7",
     "npm:zod@4.6.7": "4.6.7"
   },
@@ -36,6 +35,15 @@
       "dependencies": [
         "@ai-sdk/provider@3.0.19",
         "@ai-sdk/provider-utils@4.0.69_zod@4.6.7",
+        "@vercel/oidc",
+        "zod"
+      ]
+    },
+    "@ai-sdk/gateway@4.0.169_zod@4.6.7": {
+      "integrity": "sha512-kmhZXPQdMI4cAFL7S8BCJ2O2jlVmbbhzLqg4gGbdhfGXc3mT32fx/VjMZSZxqvjcXi5t+rag57mpkSKP5os7ew==",
+      "dependencies": [
+        "@ai-sdk/provider@4.0.41",
+        "@ai-sdk/provider-utils@5.0.93_zod@4.6.7",
         "@vercel/oidc",
         "zod"
       ]
@@ -76,6 +84,16 @@
         "zod"
       ]
     },
+    "@ai-sdk/provider-utils@5.0.93_zod@4.6.7": {
+      "integrity": "sha512-wPd8qMulxy9ygjbJjycHeHtg+OdhaAmWICojEt/PpHwmU8wBvSdMuULcYmh7TRyfed9YoHLrRYmWgbBGJydSWQ==",
+      "dependencies": [
+        "@ai-sdk/provider@4.0.41",
+        "@standard-schema/spec",
+        "@workflow/serde",
+        "eventsource-parser",
+        "zod"
+      ]
+    },
     "@ai-sdk/provider@3.0.19": {
       "integrity": "sha512-5lWq7zSfRaU5ylDESn3sDQjgGl2AI1vjZKO/6JY3aFW70ct4zcP1kN+ZUYOuTXr28fVsYbyu2YFhddLdIgQFZQ==",
       "dependencies": [
@@ -84,6 +102,12 @@
     },
     "@ai-sdk/provider@4.0.3": {
       "integrity": "sha512-e0CpNWJUY7OxAFAnCZkw+ri9QOHWwTs1tXP42782KFGCU07qt8NiXCrCVowyCB5dP2r5/Uls+g2oPd8kOJn9dw==",
+      "dependencies": [
+        "json-schema"
+      ]
+    },
+    "@ai-sdk/provider@4.0.41": {
+      "integrity": "sha512-C2Wb6SWavyql/QIN08f0DQy6h+1RPTIg9ux0t4WTb6t8DI12M30Lwg1lEGJ/WpLUu2Kclnt1jbex8B39tP0BZQ==",
       "dependencies": [
         "json-schema"
       ]
@@ -607,10 +631,19 @@
     "ai@6.0.348_zod@4.6.7": {
       "integrity": "sha512-V1o6keG2fd65vz4pyx+Vgdsj/IiUM2c78Yk+sRrd1avOQaIb37ZTZpJvLvA49ibPYBWEp8jbWpUJdMOmDW9dFA==",
       "dependencies": [
-        "@ai-sdk/gateway",
+        "@ai-sdk/gateway@3.0.253_zod@4.6.7",
         "@ai-sdk/provider@3.0.19",
         "@ai-sdk/provider-utils@4.0.69_zod@4.6.7",
         "@opentelemetry/api",
+        "zod"
+      ]
+    },
+    "ai@7.1.7_zod@4.6.7": {
+      "integrity": "sha512-AuPe3UiQjhfeKQitAx4CMWchQoDftfdj6maXD6GQYLS66JYgJMDhPJ5JCak0JFL+6Yid2jdbn+0Xv2X7Rc7dtQ==",
+      "dependencies": [
+        "@ai-sdk/gateway@4.0.169_zod@4.6.7",
+        "@ai-sdk/provider@4.0.41",
+        "@ai-sdk/provider-utils@5.0.93_zod@4.6.7",
         "zod"
       ]
     },
