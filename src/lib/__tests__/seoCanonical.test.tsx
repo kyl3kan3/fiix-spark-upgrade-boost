@@ -87,7 +87,6 @@ describe("CanonicalUrl", () => {
       const view = render(
         <HelmetProvider>
           <MemoryRouter
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
             initialEntries={[pathname]}
           >
             <CanonicalUrl />
@@ -113,7 +112,6 @@ describe("CanonicalUrl", () => {
     render(
       <HelmetProvider>
         <MemoryRouter
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
           initialEntries={["/dashboard"]}
         >
           <CanonicalUrl />
@@ -133,7 +131,6 @@ describe("CanonicalUrl", () => {
     render(
       <HelmetProvider>
         <MemoryRouter
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
           initialEntries={["/r/acme-facilities"]}
         >
           <CanonicalUrl />
@@ -155,7 +152,6 @@ describe("CanonicalUrl", () => {
     render(
       <HelmetProvider>
         <MemoryRouter
-          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
           initialEntries={["/templates"]}
         >
           <CanonicalUrl />

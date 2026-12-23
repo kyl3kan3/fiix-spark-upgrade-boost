@@ -109,7 +109,6 @@ function renderRoute(route: RouteCase) {
  <HelmetProvider>
  <QueryClientProvider client={queryClient}>
  <MemoryRouter
- future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
  initialEntries={[route.path]}
  >
  <Routes>

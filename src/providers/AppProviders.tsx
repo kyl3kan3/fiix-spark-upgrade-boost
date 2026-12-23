@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useState, type ComponentType, type ReactNode
 import { DeferredToasters } from "@/components/DeferredToasters";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter } from "react-router-dom";
-import { StaticRouter } from "react-router-dom/server";
+import { BrowserRouter, StaticRouter } from "react-router-dom";
 import { HelmetProvider, type FilledContext } from "react-helmet-async";
 import { MarketingAuthProvider } from "@/providers/MarketingAuthProvider";
 import { marketingAuthLoadingStub } from "@/providers/authContextShared";
@@ -95,7 +94,7 @@ export const AppProviders: React.FC<AppProvidersProps> = ({ children, ssr, marke
     return (
       <HelmetProvider context={ssr.helmetContext}>
         <QueryClientProvider client={queryClient}>
-          <StaticRouter location={ssr.location} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <StaticRouter location={ssr.location}>
             <ProviderTree blogPayload={initialBlogSsrPayload} scopeBlogByPath={false}>
               {children}
             </ProviderTree>
@@ -108,7 +107,7 @@ export const AppProviders: React.FC<AppProvidersProps> = ({ children, ssr, marke
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <BrowserRouter>
           <ProviderTree blogPayload={initialBlogSsrPayload} scopeBlogByPath>
             {children}
           </ProviderTree>

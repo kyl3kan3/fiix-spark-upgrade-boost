@@ -107,7 +107,7 @@ if (status !== 0) {
 
 if (!isFullyPatched()) {
   failInstall(
-    `${packageName}: patches/@lovable.dev+mcp-js+0.20.1.patch did not apply ` +
+    `${packageName}: patches/@lovable.dev+mcp-js+3.7.1.patch did not apply ` +
       `(wrapMcpHandler missing from vite emit). Package may have been upgraded without refreshing the patch.`,
   );
 }

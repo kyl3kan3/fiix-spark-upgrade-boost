@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { z } from "npm:zod@3.23.8";
+import { z } from "npm:zod@4.6.7";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import {
   TurnstileConfigurationError,
@@ -10,7 +10,7 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const BUCKET = "public-request-photos";
 
 const BodySchema = z.object({
-  companyId: z.string().uuid(),
+  companyId: z.guid(),
   turnstileToken: z.string().min(1).max(4096),
   files: z.array(z.object({
     name: z.string().trim().min(1).max(255),

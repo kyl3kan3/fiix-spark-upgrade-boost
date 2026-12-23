@@ -3,7 +3,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import { usOrCanadianPhone } from "../_shared/contact.ts";
 import { ALL_USERS, claimDailySlot } from "../_shared/dailyLimit.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Sends the "Send test SMS" message from Settings to the phone number on the caller's profile.
 // That number is not confirmed, so the text is fixed, the request body is ignored and sends are

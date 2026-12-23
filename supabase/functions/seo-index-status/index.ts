@@ -1,5 +1,5 @@
 import { corsHeadersForRequest } from "../_shared/cors.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SITE_URL = 'https://maintenease.com/';
 const GATEWAY = 'https://connector-gateway.lovable.dev/google_search_console/v1/urlInspection/index:inspect';

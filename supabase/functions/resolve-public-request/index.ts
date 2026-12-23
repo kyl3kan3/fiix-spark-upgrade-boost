@@ -1,8 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.7";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import { claimDailySlot } from "../_shared/dailyLimit.ts";
-import { z } from "https://esm.sh/zod@3.23.8";
+import { z } from "npm:zod@4.6.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -14,7 +14,7 @@ const FROM = Deno.env.get("EMAIL_FROM") ?? "MaintenEase <noreply@maintenease.com
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
 const BodySchema = z.object({
-  requestId: z.string().uuid(),
+  requestId: z.guid(),
 });
 
 function esc(s: unknown): string {

@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
-import { z } from "npm:zod@3.23.8";
+import { z } from "npm:zod@4.6.7";
 
 const BodySchema = z.object({
   environment: z.enum(["sandbox", "live"]),
