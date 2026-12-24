@@ -41,7 +41,7 @@ const NotificationPreferencesPage: React.FC = () => {
 
       if (pref) {
         setEmailEnabled(pref.email_enabled);
-        setInApp(pref.push_enabled || true); // reuse push_enabled as in-app proxy
+        setInApp(pref.push_enabled); // reuse push_enabled as in-app proxy
       }
       setLoading(false);
     })();
