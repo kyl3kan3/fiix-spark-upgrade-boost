@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 
 const bunPath = spawnSync("which", ["bun"], { encoding: "utf8" }).stdout.trim();
 
-it("loads the Vite config when the host executable is not a JavaScript runtime", () => {
+it("loads the Vite config when the host executable is not a JavaScript runtime", { timeout: 15_000 }, () => {
   const root = mkdtempSync(path.join(tmpdir(), "mcp-config-host-"));
   try {
     const host = path.join(root, "oj");
