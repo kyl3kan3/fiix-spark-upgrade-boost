@@ -25,3 +25,25 @@ export async function submitTemplateLead({
 
   if (error) throw error;
 }
+
+export async function submitPilotLead({
+  name,
+  email,
+  company,
+  sourceUrl,
+}: {
+  name: string;
+  email: string;
+  company: string;
+  sourceUrl: string;
+}): Promise<void> {
+  const { error } = await supabase.from("marketing_leads").insert({
+    name,
+    email,
+    company: company || null,
+    source_slug: "homepage-pilot-waitlist",
+    source_url: sourceUrl,
+  });
+
+  if (error) throw error;
+}
