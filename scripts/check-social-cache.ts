@@ -17,10 +17,15 @@
  *   BASE_URL=https://maintenease.lovable.app tsx scripts/check-social-cache.ts
  */
 
+import { pathToFileURL } from "node:url";
+
 const BASE_URL = process.env.BASE_URL ?? "https://maintenease.com";
 const EXPECTED_IMAGE = "https://maintenease.com/og-image.png?v=5";
 const FB_TOKEN = process.env.FB_APP_ACCESS_TOKEN;
 const SITEMAP_URL = `${BASE_URL}/sitemap.xml`;
+
+// This operational route should stay out of indexing, not have marketing metadata.
+const NON_INDEXABLE_PATH = "/auth";
 
 const PATHS = [
   "/",
@@ -30,7 +35,7 @@ const PATHS = [
   "/solutions/work-order-software",
   "/learn",
   "/learn/cmms",
-  "/auth",
+  NON_INDEXABLE_PATH,
 ];
 
 const CRAWLERS: { name: string; ua: string }[] = [
@@ -121,7 +126,7 @@ async function refreshFacebookCache(url: string): Promise<void> {
   }
 }
 
-async function checkOne(path: string, crawler: { name: string; ua: string }): Promise<Result> {
+export async function checkOne(path: string, crawler: { name: string; ua: string }): Promise<Result> {
   const url = `${BASE_URL}${path}`;
   const messages: string[] = [];
   let ok = true;
@@ -134,6 +139,18 @@ async function checkOne(path: string, crawler: { name: string; ua: string }): Pr
       return { url, crawler: crawler.name, ok: false, messages: [`HTTP ${res.status}`] };
     }
     const html = await res.text();
+    if (path === NON_INDEXABLE_PATH) {
+      const robots = extract(html, "name", "robots")?.toLowerCase().split(/[,\s]+/) ?? [];
+      if (!robots.includes("noindex")) {
+        messages.push("Non-indexable route is missing robots noindex");
+      }
+      const sitemap = await loadSitemapEntries();
+      if (sitemap.has(normalizeUrl(url))) {
+        messages.push("Non-indexable route is listed in sitemap.xml");
+      }
+      return { url, crawler: crawler.name, ok: messages.length === 0, messages };
+    }
+
     const og = extract(html, "property", "og:image");
     const ogTitle = extract(html, "property", "og:title");
     const ogDesc = extract(html, "property", "og:description");
@@ -215,13 +232,13 @@ async function main() {
       console.log(`  ok   ${tag} ${r.url}`);
     } else {
       failed += 1;
-      failedUrls.add(r.url);
+      if (r.url !== `${BASE_URL}${NON_INDEXABLE_PATH}`) failedUrls.add(r.url);
       console.log(`  FAIL ${tag} ${r.url}`);
       for (const m of r.messages) console.log(`         - ${m}`);
     }
   }
 
-  if (failed > 0 && FB_TOKEN) {
+  if (failedUrls.size > 0 && FB_TOKEN) {
     console.log(`\nInvalidating Facebook cache for ${failedUrls.size} URL(s)…`);
     await Promise.all([...failedUrls].map(refreshFacebookCache));
   }
@@ -240,4 +257,6 @@ async function main() {
   console.log(`\nAll ${results.length} crawler checks pass.`);
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  void main();
+}
