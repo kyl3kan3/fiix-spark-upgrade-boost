@@ -4,7 +4,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
-const bunPath = spawnSync("which", ["bun"], { encoding: "utf8" }).stdout.trim();
+const bunProbe = spawnSync("bun", ["--print", "process.execPath"], {
+  encoding: "utf8",
+  timeout: 5_000,
+  windowsHide: true,
+});
+const bunPath = bunProbe.status === 0 ? bunProbe.stdout?.trim() ?? "" : "";
 
 it("loads the Vite config when the host executable is not a JavaScript runtime", () => {
   const root = mkdtempSync(path.join(tmpdir(), "mcp-config-host-"));
