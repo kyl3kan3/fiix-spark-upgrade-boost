@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import { ArrowRight, Wrench } from "lucide-react";
-import { WorkOrderWithRelations } from "@/types/workOrders";
+import type { DashboardWorkOrder } from "@/types/workOrders";
 import { getStatusColor, getPriorityColor } from "@/components/workOrders/workOrderUtils";
 
 /**
@@ -13,7 +13,7 @@ import { getStatusColor, getPriorityColor } from "@/components/workOrders/workOr
 export function RecentWorkOrders({
   workOrders,
 }: {
-  workOrders: WorkOrderWithRelations[];
+  workOrders: DashboardWorkOrder[];
 }) {
   const recent = workOrders.slice(0, 5);
   if (recent.length === 0) return null;
