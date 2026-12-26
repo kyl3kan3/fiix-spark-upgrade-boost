@@ -85,7 +85,6 @@ const RequestsInboxPage = () => {
  <Helmet>
  <title>Request Inbox | MaintenEase</title>
  <meta name="description" content="Public maintenance requests submitted via your branded portal. Triage urgent issues and convert them to work orders." />
- <link rel="canonical" href="https://maintenease.com/requests" />
  </Helmet>
  <PageHeader
  title="Request Inbox"
