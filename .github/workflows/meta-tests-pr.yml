@@ -104,12 +104,23 @@ jobs:
             // Paginate so the marker comment is found even on PRs with >30
             // comments; otherwise listComments returns only the first page and
             // a duplicate report comment gets posted on every run.
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              per_page: 100,
-            });
+            let comments;
+            for (let attempt = 0; ; attempt++) {
+              try {
+                comments = await github.paginate(github.rest.issues.listComments, {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: context.issue.number,
+                  per_page: 100,
+                });
+                break;
+              } catch (error) {
+                // A 503 reading comments is transient. Retry only this GET;
+                // replaying a comment creation after an ambiguous error can duplicate it.
+                if (error?.status !== 503 || attempt >= 2) throw error;
+                await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+              }
+            }
             const mine = comments.find((c) => c.body && c.body.startsWith(marker));
             if (mine) {
               await github.rest.issues.updateComment({
