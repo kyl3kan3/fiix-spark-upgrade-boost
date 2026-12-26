@@ -8,7 +8,6 @@ import NotFound from "@/pages/NotFound";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
 import UnsubscribePage from "@/pages/UnsubscribePage";
-import FeatureDemoPage from "@/pages/FeatureDemoPage";
 import PricingPage from "@/pages/PricingPage";
 import FeaturesPage from "@/pages/FeaturesPage";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
@@ -57,7 +56,6 @@ export const SsrAppRoutes = () => (
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/unsubscribe" element={<UnsubscribePage />} />
-      <Route path="/feature/:title" element={<FeatureDemoPage />} />
       <Route path="/pricing" element={<PricingPage />} />
       <Route path="/features" element={<FeaturesPage />} />
       <Route path="/privacy" element={<PrivacyPolicy />} />

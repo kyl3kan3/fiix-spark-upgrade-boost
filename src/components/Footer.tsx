@@ -11,7 +11,6 @@ const Footer = () => {
  const p = location.pathname;
  const showFullFooter =
  p === "/landing" ||
- p.startsWith("/feature") ||
  p.startsWith("/learn") ||
  p.startsWith("/solutions") ||
  p.startsWith("/compare") ||

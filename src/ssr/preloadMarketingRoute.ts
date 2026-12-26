@@ -34,7 +34,6 @@ const exact: Record<string, Loader> = {
 };
 
 const patterns: Array<{ pattern: string; loader: Loader }> = [
-  { pattern: "/feature/:title", loader: () => import("@/pages/FeatureDemoPage") },
   { pattern: "/learn/:slug", loader: () => import("@/pages/LearnArticle") },
   { pattern: "/solutions/:slug", loader: () => import("@/pages/SolutionPage") },
   { pattern: "/compare/:slug", loader: () => import("@/pages/ComparePage") },
