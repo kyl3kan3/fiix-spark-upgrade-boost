@@ -19,6 +19,11 @@ export type WorkOrderCommentFormData = {
  work_order_id: string;
 };
 
+export type DashboardWorkOrder = Pick<
+  WorkOrder,
+  "id" | "title" | "status" | "priority" | "created_at"
+> & { asset: Pick<Asset, "name"> | null };
+
 // We can extend these types with UI-specific properties as needed
 export interface WorkOrderWithRelations extends WorkOrder {
  asset?: Asset | null;
