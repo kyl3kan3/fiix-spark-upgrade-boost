@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "theo-fiix-company-calendar-20261227": false, "theo-fiix-local-noon-20261227": false } },
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
