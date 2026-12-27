@@ -44,21 +44,32 @@ export function workOrderDueInstantFromDateInput(dateOnly: string, timeZone: str
   if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
     return new Date(trimmed).toISOString();
   }
-  const dayStartUtc = new Date(`${trimmed}T00:00:00.000Z`);
-  for (let offsetHours = 0; offsetHours < 48; offsetHours += 1) {
-    const candidate = new Date(dayStartUtc.getTime() + offsetHours * 3_600_000);
-    if (calendarDayInTimezone(candidate.toISOString(), timeZone) !== trimmed) continue;
-    const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      hour: "numeric",
-      minute: "numeric",
-      hour12: false,
-    }).formatToParts(candidate);
-    const hour = Number(parts.find((p) => p.type === "hour")?.value ?? -1);
-    const minute = Number(parts.find((p) => p.type === "minute")?.value ?? -1);
-    if (hour === 12 && minute === 0) return candidate.toISOString();
+  const utcNoon = new Date(`${trimmed}T12:00:00.000Z`);
+  const fallback = utcNoon.toISOString();
+  if (fallback.slice(0, 10) !== trimmed) return fallback;
+  const target = utcNoon.getTime();
+  const formatter = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" });
+  const offsetAt = (instant: number): number | null => {
+    const label = formatter.formatToParts(instant).find((part) => part.type === "timeZoneName")?.value;
+    if (label === "GMT") return 0;
+    const match = /^GMT([+-])(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(label ?? "");
+    if (!match) return null;
+    const [, sign, hours, minutes, seconds = "0"] = match;
+    return (sign === "-" ? -1 : 1) *
+      (Number(hours) * 3_600_000 + Number(minutes) * 60_000 + Number(seconds) * 1_000);
+  };
+
+  // Sample both sides of a possible clock change, then validate that the
+  // proposed instant really uses that offset. Prefer the earlier repeated noon.
+  const oneDay = 86_400_000;
+  const offsets = new Set([offsetAt(target - oneDay), offsetAt(target), offsetAt(target + oneDay)]);
+  let earliest = Infinity;
+  for (const offset of offsets) {
+    if (offset === null) continue;
+    const candidate = target - offset;
+    if (offsetAt(candidate) === offset) earliest = Math.min(earliest, candidate);
   }
-  return new Date(`${trimmed}T12:00:00.000Z`).toISOString();
+  return Number.isFinite(earliest) ? new Date(earliest).toISOString() : fallback;
 }
 
 /** Date input value (YYYY-MM-DD) for an existing due timestamp in company TZ. */
