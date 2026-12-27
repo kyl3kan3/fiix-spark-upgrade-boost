@@ -1,12 +1,20 @@
+// Bucketing many orders usually visits a single company at a time. Retain
+// only its last formatter so switching zones cannot grow the cache.
+let lastCalendar: { zone: string; formatter: Intl.DateTimeFormat } | undefined;
+
 /** Calendar day (YYYY-MM-DD) for an instant in a given IANA timezone. */
 export function calendarDayInTimezone(instant: string | Date, timeZone: string): string {
   try {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(typeof instant === "string" ? new Date(instant) : instant);
+    if (!timeZone || !lastCalendar || lastCalendar.zone !== timeZone) {
+      const formatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      lastCalendar = { zone: timeZone, formatter };
+    }
+    return lastCalendar.formatter.format(typeof instant === "string" ? new Date(instant) : instant);
   } catch {
     return new Date(instant).toISOString().slice(0, 10);
   }
