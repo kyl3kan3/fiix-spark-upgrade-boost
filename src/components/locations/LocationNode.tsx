@@ -45,10 +45,10 @@ export const LocationNode: React.FC<LocationNodeProps> = ({
  return (
    <AccordionItem value={location.id} className="border-b border-border last:border-0">
      <div className={indentClass}>
-       <div className="flex items-center group hover:bg-muted/30 transition-colors">
+       <div className="flex flex-wrap items-center group sm:flex-nowrap hover:bg-muted/30 transition-colors">
          {hasChildren ? (
-           <AccordionTrigger className="hover:no-underline py-0 flex-grow px-5">
-             <div className="flex flex-grow items-center gap-3 py-3.5">
+           <AccordionTrigger className="hover:no-underline min-w-0 flex-1 basis-full py-0 px-5 sm:basis-0">
+             <div className="flex min-w-0 flex-grow items-center gap-3 py-3.5">
                <div className="shrink-0 w-8 h-8 rounded-lg bg-primary/8 flex items-center justify-center">
                  <MapPin className="h-4 w-4 text-primary" />
                </div>
@@ -64,8 +64,8 @@ export const LocationNode: React.FC<LocationNodeProps> = ({
              </div>
            </AccordionTrigger>
          ) : (
-           <div className="py-0 flex flex-grow items-center px-5">
-             <div className="flex flex-grow items-center gap-3 py-3.5">
+           <div className="flex min-w-0 flex-1 basis-full items-center px-5 sm:basis-0">
+             <div className="flex min-w-0 flex-grow items-center gap-3 py-3.5">
                <div className="shrink-0 w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
                  <MapPin className="h-4 w-4 text-muted-foreground" />
                </div>
@@ -79,13 +79,13 @@ export const LocationNode: React.FC<LocationNodeProps> = ({
            </div>
          )}
 
-         {/* Action buttons — visible on hover */}
-         <div className="flex items-center gap-1 pr-3 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+         {/* Action buttons — visible on hover with a mouse, always on phones and tablets */}
+         <div className="flex w-full items-center justify-end gap-1 pb-2 pr-3 transition-opacity shrink-0 sm:w-auto sm:pb-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
            <Button
              variant="ghost"
              size="sm"
              asChild
-             className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
+             className="icon-button h-7 w-7 p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
            >
              <Link to={`/locations/${location.id}`} title="View location">
                <ExternalLink className="h-3 w-3" />
@@ -95,7 +95,7 @@ export const LocationNode: React.FC<LocationNodeProps> = ({
              variant="ghost"
              size="sm"
              onClick={() => onEditLocation(location)}
-             className="h-7 w-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/8"
+             className="icon-button h-7 w-7 p-0 text-muted-foreground hover:text-primary hover:bg-primary/8"
              title="Edit"
            >
              <Edit className="h-3 w-3" />
@@ -104,7 +104,7 @@ export const LocationNode: React.FC<LocationNodeProps> = ({
              variant="ghost"
              size="sm"
              onClick={() => onAddSubLocation(location.id)}
-             className="h-7 w-7 p-0 text-muted-foreground hover:text-secondary hover:bg-secondary/8"
+             className="icon-button h-7 w-7 p-0 text-muted-foreground hover:text-secondary hover:bg-secondary/8"
              title="Add sub-location"
            >
              <Plus className="h-3 w-3" />
@@ -115,7 +115,7 @@ export const LocationNode: React.FC<LocationNodeProps> = ({
                  variant="ghost"
                  size="sm"
                  disabled={isDeleting}
-                 className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/8"
+                 className="icon-button h-7 w-7 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/8"
                  title="Delete"
                >
                  <Trash2 className="h-3 w-3" />
@@ -148,7 +148,7 @@ export const LocationNode: React.FC<LocationNodeProps> = ({
 
            <Link
              to={`/assets?location_id=${location.id}`}
-             className="text-xs text-primary hover:underline px-2 py-1 font-medium"
+             className="text-xs text-primary hover:underline inline-flex items-center px-2 py-1 font-medium"
            >
              Assets
            </Link>

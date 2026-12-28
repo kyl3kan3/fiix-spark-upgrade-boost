@@ -191,7 +191,7 @@ const RequestsInboxPage = () => {
  </span>
  )}
  {r.contact_name && <span>👤 {r.contact_name}</span>}
- {r.contact_email && <span>✉ {r.contact_email}</span>}
+ {r.contact_email && <span className="min-w-0 break-all">✉ {r.contact_email}</span>}
  {r.contact_phone && <span>📞 {r.contact_phone}</span>}
  </div>
 

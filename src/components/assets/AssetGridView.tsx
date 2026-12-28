@@ -86,7 +86,7 @@ const AssetGridView: React.FC<AssetGridViewProps> = ({
 
  if (isLoading) {
    return (
-     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
        {[...Array(6)].map((_, i) => (
          <div key={i} className="surface-card rounded-lg overflow-hidden">
            <Skeleton className="h-10 w-full mb-4" />
@@ -115,7 +115,7 @@ const AssetGridView: React.FC<AssetGridViewProps> = ({
  }
 
  return (
-   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
      {assets.map((asset) => {
        const { label, className, Icon } = getStatusConfig(asset.status);
        return (
@@ -134,7 +134,7 @@ const AssetGridView: React.FC<AssetGridViewProps> = ({
                    </div>
                    <div className="min-w-0">
                      <p className="label-eyebrow mb-0.5">Asset</p>
-                     <h3 className="font-headline font-semibold text-base text-foreground truncate leading-tight">
+                     <h3 className="font-headline font-semibold text-base text-foreground line-clamp-2 break-words leading-tight">
                        {asset.name}
                      </h3>
                    </div>

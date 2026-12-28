@@ -114,7 +114,7 @@ const BlogIndex = () => {
         <meta name="twitter:image" content="https://maintenease.com/og-image.png?v=5" />
       </Helmet>
 
-      <MarketingPageHeader title="Blog" />
+      <MarketingPageHeader title="Blog" className="max-w-6xl" />
 
       <section className="container mx-auto px-4 pb-16 max-w-6xl">
         <h2 className="text-2xl font-semibold mb-6">Latest articles</h2>

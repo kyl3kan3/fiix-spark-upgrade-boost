@@ -63,7 +63,7 @@ const Navbar = () => {
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
   const navLinkClass =
-    "text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md px-3 py-2 transition-colors duration-150";
+    "inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md px-3 py-2 transition-colors duration-150";
 
   return (
     <nav
@@ -77,7 +77,7 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-8">
+        <div className="hidden lg:flex items-center gap-8">
           <div className="flex items-center gap-1">
             <Link to="/solutions" className={navLinkClass}>Solutions</Link>
             <Link to="/templates" className={navLinkClass}>Templates</Link>
@@ -118,7 +118,7 @@ const Navbar = () => {
 
         {/* Mobile Menu Button */}
         <button
-          className="md:hidden text-foreground shrink-0 -mr-1 p-1 rounded-md hover:bg-muted"
+          className="icon-button flex items-center justify-center lg:hidden text-foreground shrink-0 -mr-1 p-1 rounded-md hover:bg-muted"
           onClick={toggleMobileMenu}
           aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isMobileMenuOpen}
@@ -129,14 +129,14 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-card absolute left-0 right-0 w-full p-4 shadow-lg border-t border-border">
+        <div className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto bg-card absolute left-0 right-0 w-full p-4 shadow-lg border-t border-border">
           <div className="flex flex-col space-y-1">
-            <a href="/solutions" className="text-foreground font-medium py-3 border-b border-border text-sm">Solutions</a>
-            <a href="/templates" className="text-foreground font-medium py-3 border-b border-border text-sm">Templates</a>
-            <a href="/mcp" className="text-foreground font-medium py-3 border-b border-border text-sm">MCP</a>
-            <a href="/features" className="text-foreground font-medium py-3 border-b border-border text-sm">Features</a>
-            <a href="/pricing" className="text-foreground font-medium py-3 border-b border-border text-sm">Pricing</a>
-            <a href="/blog" className="text-foreground font-medium py-3 border-b border-border text-sm">Blog</a>
+            <a href="/solutions" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Solutions</a>
+            <a href="/templates" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Templates</a>
+            <a href="/mcp" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">MCP</a>
+            <a href="/features" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Features</a>
+            <a href="/pricing" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Pricing</a>
+            <a href="/blog" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Blog</a>
             <div className="flex flex-col gap-2 pt-3">
               {isLoggedIn ? (
                 <>

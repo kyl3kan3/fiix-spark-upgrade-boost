@@ -325,8 +325,8 @@ const JobsBuckets: React.FC<JobsBucketsProps> = ({ jobs }) => {
  </p>
  )}
  {/* Search + bucket filter chips */}
- <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
- <div className="relative flex-1 max-w-md">
+ <div className="flex flex-col xl:flex-row gap-4 items-start xl:items-center">
+ <div className="relative w-full max-w-md xl:flex-1">
  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
  <Input
  value={search}

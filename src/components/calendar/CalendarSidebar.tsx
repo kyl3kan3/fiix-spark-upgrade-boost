@@ -39,7 +39,7 @@ const CalendarSidebar: React.FC<CalendarSidebarProps> = ({
  modifiersClassNames={{
  hasEvents: "font-bold bg-primary/10 text-primary rounded-md",
  today: "border border-primary bg-primary/5 text-primary rounded-md font-bold",
- selected: "bg-primary text-primary-foreground rounded-md font-bold hover:bg-primary hover:text-primary-foreground",
+ selected: "!bg-primary !text-primary-foreground rounded-md font-bold hover:bg-primary hover:text-primary-foreground",
  }}
  />
  </div>

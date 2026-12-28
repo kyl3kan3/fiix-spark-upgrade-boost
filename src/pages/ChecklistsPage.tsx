@@ -74,7 +74,7 @@ const ChecklistsPage = () => {
         title="PM Checklists"
         description="Manage and create standard checklists for recurring maintenance."
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => navigate("/checklists/submissions")}>
               <CalendarClock className="h-4 w-4 mr-1.5" />
               Submissions
@@ -111,14 +111,14 @@ const ChecklistsPage = () => {
               )
             )}
           </div>
-          <div className="flex items-center gap-3">
-            <div className="relative">
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+            <div className="relative w-full sm:w-auto">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search templates…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 w-52 bg-muted/40 border-none focus-visible:ring-primary rounded-full text-sm"
+                className="pl-9 w-full sm:w-52 bg-muted/40 border-none focus-visible:ring-primary rounded-full text-sm"
               />
             </div>
             <div className="flex items-center gap-1.5 text-muted-foreground">

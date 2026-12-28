@@ -176,22 +176,22 @@ const ComparePage = () => {
             MaintenEase vs {c.competitor}, side by side
           </h2>
           <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-            <div className="grid grid-cols-[1.4fr_1fr_1fr] text-sm">
-              <div className="bg-muted px-4 py-3 font-semibold text-foreground border-b border-border">Feature</div>
-              <div className="bg-primary/5 px-4 py-3 font-semibold text-primary border-b border-border text-center">MaintenEase</div>
-              <div className="bg-muted px-4 py-3 font-semibold text-foreground border-b border-border text-center">
+            <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1fr)] text-xs sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] sm:text-sm">
+              <div className="bg-muted px-2 sm:px-4 py-3 font-semibold text-foreground border-b border-border">Feature</div>
+              <div className="bg-primary/5 px-1 sm:px-4 py-3 font-semibold text-primary border-b border-border text-center">MaintenEase</div>
+              <div className="bg-muted px-2 sm:px-4 py-3 font-semibold text-foreground border-b border-border text-center">
                 {c.competitor}
                 <span className="block text-xs font-normal text-muted-foreground">{c.competitorPlan}</span>
               </div>
               {c.rows.map((row) => (
                 <div key={row.feature} className="contents">
-                  <div className={`px-4 py-3 border-b border-border last:border-b-0 text-foreground ${row.highlight ? "font-semibold" : ""}`}>
+                  <div className={`px-2 sm:px-4 py-3 border-b border-border last:border-b-0 text-foreground ${row.highlight ? "font-semibold" : ""}`}>
                     {row.feature}
                   </div>
-                  <div className="px-4 py-3 border-b border-border last:border-b-0 bg-primary/5 flex items-center justify-center text-center">
+                  <div className="px-2 sm:px-4 py-3 border-b border-border last:border-b-0 bg-primary/5 flex items-center justify-center text-center">
                     <Cell value={row.ours} accent={row.highlight} />
                   </div>
-                  <div className="px-4 py-3 border-b border-border last:border-b-0 flex items-center justify-center text-center text-muted-foreground">
+                  <div className="px-2 sm:px-4 py-3 border-b border-border last:border-b-0 flex items-center justify-center text-center text-muted-foreground">
                     <Cell value={row.theirs} />
                   </div>
                 </div>
@@ -248,9 +248,9 @@ const ComparePage = () => {
           <div className="overflow-hidden rounded-xl border border-border bg-card divide-y divide-border">
             {c.competitorTiers.map((t) => (
               <div key={t.name} className="p-4 sm:flex sm:items-baseline sm:gap-4">
-                <span className="font-semibold text-foreground sm:w-28">{t.name}</span>
-                <span className="text-primary font-semibold sm:w-44">{t.price}</span>
-                <span className="text-sm text-muted-foreground">{t.notes}</span>
+                <span className="block font-semibold text-foreground sm:w-28 sm:shrink-0">{t.name}</span>
+                <span className="block text-primary font-semibold sm:w-44 sm:shrink-0">{t.price}</span>
+                <span className="mt-1 block text-sm text-muted-foreground sm:mt-0">{t.notes}</span>
               </div>
             ))}
           </div>

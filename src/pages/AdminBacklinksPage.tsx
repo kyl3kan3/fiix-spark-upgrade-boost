@@ -172,7 +172,7 @@ const AdminBacklinksPage: React.FC = () => {
           Log referring-domain prospects, track outreach, and mark links live. Data is scoped to your company.
         </p>
 
-        <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="mt-6 mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           <StatCard label="Total prospects" value={stats.total} />
           <StatCard label="Contacted" value={stats.contacted} />
           <StatCard label="Replied" value={stats.replied} />

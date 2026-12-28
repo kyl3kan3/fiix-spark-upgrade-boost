@@ -81,7 +81,7 @@ export const SetupNavigation: React.FC<SetupNavigationProps> = ({
   };
 
   return (
-    <div className="flex justify-between items-center w-full border-t border-border pt-6 mt-6">
+    <div className="flex flex-wrap justify-between items-center gap-2 w-full border-t border-border pt-6 mt-6">
       <Button
         variant="outline"
         onClick={handlePrevious}

@@ -111,7 +111,7 @@ const InspectionsPage = () => {
 
  {/* Filters + view tabs */}
  <div className="flex flex-wrap items-center gap-3">
- <div className="flex bg-muted/60 rounded-lg p-1 gap-0.5">
+ <div className="flex w-full sm:w-auto bg-muted/60 rounded-lg p-1 gap-0.5">
  {["all", "scheduled", "past due", "completed"].map((tab) => {
  const val = tab === "past due" ? "failed" : tab;
  const active = filters.status === val;
@@ -119,7 +119,7 @@ const InspectionsPage = () => {
  <button
  key={tab}
  onClick={() => setFilters((f) => ({ ...f, status: val }))}
- className={`px-5 py-1.5 rounded-md text-sm font-semibold transition-ui capitalize ${
+ className={`flex-1 whitespace-nowrap px-1.5 sm:px-5 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition-ui capitalize ${
  active
  ? "bg-card text-primary shadow-sm"
  : "text-muted-foreground hover:text-foreground"
@@ -135,7 +135,7 @@ const InspectionsPage = () => {
 
  {/* List / Calendar tabs */}
  <Tabs defaultValue="list" className="w-full">
- <TabsList className="bg-transparent border-b border-border w-full justify-start rounded-none h-auto p-0 mb-5 gap-0">
+ <TabsList className="bg-transparent border-0 border-b border-border w-full justify-start rounded-none h-auto p-0 mb-5 gap-0">
  <TabsTrigger
  value="list"
  className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none px-4 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground -mb-px"

@@ -172,7 +172,7 @@ const MultiAssetSubmissionForm: React.FC<Props> = ({ checklist, onSubmitSuccess 
  <table className="w-full text-sm">
  <thead className="bg-secondary/40">
  <tr>
- <th className="text-left px-4 py-3 font-semibold sticky left-0 bg-secondary/40 z-10">
+ <th className="text-left px-4 py-3 font-semibold sticky left-0 z-10 bg-[color-mix(in_srgb,hsl(var(--secondary))_40%,hsl(var(--card)))]">
  Equipment
  </th>
  {items.map((it) => (

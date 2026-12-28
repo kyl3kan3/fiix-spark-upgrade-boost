@@ -24,16 +24,16 @@ const TeamSetup: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Top nav bar */}
-      <nav className="fixed top-0 z-50 w-full h-16 bg-background/80 backdrop-blur-md border-b border-border flex items-center justify-between px-6">
+      <nav className="fixed top-0 z-50 w-full h-16 bg-background/80 backdrop-blur-md border-b border-border flex items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-2">
           <BrandMark />
-          <span className="ml-2 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+          <span className="ml-2 hidden sm:inline-block px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
             Setup Wizard
           </span>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
           <span>Step 2 of 4</span>
-          <div className="w-28 h-1.5 bg-muted rounded-full overflow-hidden">
+          <div className="hidden sm:block w-28 h-1.5 bg-muted rounded-full overflow-hidden">
             <div className="w-1/2 h-full bg-primary rounded-full" />
           </div>
         </div>

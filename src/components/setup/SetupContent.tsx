@@ -59,8 +59,8 @@ export const SetupContent: React.FC = () => {
     <div className="min-h-screen bg-background transition-colors">
       <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         {/* Header row */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <div className="w-full min-w-0 sm:flex-1">
             <SetupHeader
               title="Setup Your MaintenEase System"
               subtitle="Let's get your maintenance management system configured"
@@ -70,7 +70,7 @@ export const SetupContent: React.FC = () => {
             variant="outline"
             size="sm"
             onClick={handleSaveExit}
-            className="border-border text-primary hover:bg-primary/5 shrink-0 mt-1"
+            className="border-border text-primary hover:bg-primary/5 self-start shrink-0 sm:mt-1"
           >
             <Save className="h-4 w-4 mr-2" />
             Save &amp; exit

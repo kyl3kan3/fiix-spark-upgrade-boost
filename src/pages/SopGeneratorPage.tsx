@@ -272,7 +272,7 @@ const SopGeneratorPage = () => {
       <section className="container mx-auto grid max-w-7xl gap-8 px-4 pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:items-start">
         <div className="rounded-[28px] bg-card p-5 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_-1px_rgba(0,0,0,0.06),0_8px_24px_rgba(0,0,0,0.05)] md:p-7">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><FileText className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><FileText className="h-5 w-5" aria-hidden="true" /></span>
             <div>
               <h2 className="font-headline text-2xl font-semibold text-foreground text-balance">Build the controlled draft</h2>
               <p className="text-sm text-muted-foreground text-pretty">Replace the example with your approved site information.</p>

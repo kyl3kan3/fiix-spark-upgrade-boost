@@ -37,8 +37,8 @@ const ChecklistItemForm: React.FC<ChecklistItemFormProps> = ({
 }) => {
  return (
  <div className="border rounded-lg p-4 space-y-4">
- <div className="flex items-center justify-between">
- <div className="flex items-center gap-2">
+ <div className="flex flex-wrap items-center justify-between gap-2">
+ <div className="flex flex-wrap items-center gap-2">
  <GripVertical className="h-4 w-4 text-muted-foreground" />
  <span className="font-medium">Item {index + 1}</span>
  {item.is_required && (

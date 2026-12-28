@@ -26,7 +26,7 @@ const MaintenancePage = () => {
  />
  <div className="px-4 md:px-6 lg:px-8 py-6">
  <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
- <TabsList className="bg-transparent border-b border-border w-full justify-start rounded-none h-auto p-0 mb-6 gap-0">
+ <TabsList className="bg-transparent border-0 border-b border-border w-full justify-start rounded-none h-auto p-0 mb-6 gap-0">
  {[["preventive", "Preventive"], ["bulk", "Bulk generate"], ["unplanned", "Unplanned"]].map(([v, l]) => (
  <TabsTrigger
  key={v}

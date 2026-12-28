@@ -36,7 +36,7 @@ const TopBar: React.FC<TopBarProps> = ({
     "U";
 
   const iconButton =
-    "h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+    "icon-button h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <header className="fixed top-0 right-0 left-0 lg:left-[240px] z-30 bg-card border-b border-border">
@@ -129,7 +129,7 @@ const TopBar: React.FC<TopBarProps> = ({
           </button>
           <button
             onClick={() => navigate("/profile")}
-            className="ml-1 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="icon-button ml-1 flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             aria-label="Open profile"
           >
             <Avatar className="h-8 w-8">

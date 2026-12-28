@@ -174,7 +174,7 @@ const SsoPage: React.FC = () => {
                   </Button>
                   <Button
                     variant="outline"
-                    className="w-full border-white/30 text-primary-foreground hover:bg-white/10 text-xs font-semibold"
+                    className="w-full bg-transparent border-white/30 text-primary-foreground hover:bg-white/10 text-xs font-semibold"
                   >
                     Test SSO Connection
                   </Button>

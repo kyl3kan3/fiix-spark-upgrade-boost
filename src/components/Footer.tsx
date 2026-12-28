@@ -136,7 +136,7 @@ p === "/editorial-policy" ||
   <p className="text-white/80 text-sm mb-0">
   &copy; {currentYear} Decent4. All rights reserved.
   </p>
-  <div className="flex space-x-6">
+  <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
   <Link to="/privacy" className="text-white/80 hover:text-white text-sm transition-colors">
   Privacy Policy
   </Link>

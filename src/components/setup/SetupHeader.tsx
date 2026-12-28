@@ -27,8 +27,8 @@ const SetupHeader: React.FC<SetupHeaderProps> = ({ title, subtitle }) => {
 
   return (
     <div className="bg-card border border-border rounded-lg p-6 shadow-sm">
-      <div className="flex justify-between items-start gap-4">
-        <div>
+      <div className="flex flex-wrap justify-between items-start gap-4">
+        <div className="min-w-0 flex-1 basis-48">
           <h1 className="font-headline text-2xl font-bold text-primary leading-tight">{title}</h1>
           {subtitle && (
             <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>

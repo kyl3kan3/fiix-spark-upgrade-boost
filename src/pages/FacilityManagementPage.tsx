@@ -102,7 +102,7 @@ const FacilityManagementPage = () => {
                 <span aria-hidden="true">·</span>
                 <span>Updated <time dateTime={FACILITY_MANAGEMENT_PAGE.updated}>August 23, 2026</time></span>
                 <span aria-hidden="true">·</span>
-                <Link to="/editorial-policy" className="text-primary underline underline-offset-4">Methodology and corrections</Link>
+                <Link to="/editorial-policy" className="text-primary underline underline-offset-4 inline-flex items-center">Methodology and corrections</Link>
               </div>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild size="lg" className="min-h-11 transition-[transform,background-color,box-shadow] duration-150 active:scale-[0.96]">
@@ -143,7 +143,7 @@ const FacilityManagementPage = () => {
                 const Icon = ICONS[path.icon];
                 const content = (
                   <>
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <h3 className="mt-5 text-xl font-semibold text-foreground text-balance">{path.title}</h3>

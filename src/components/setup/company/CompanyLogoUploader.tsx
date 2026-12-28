@@ -28,7 +28,7 @@ const CompanyLogoUploader: React.FC<CompanyLogoUploaderProps> = ({
  <div className="border rounded-md p-4">
  <p className="font-medium mb-2">Company Logo</p>
  <div 
- className="border-2 border-dashed rounded-md flex items-center justify-center flex-col h-40 bg-muted mb-4"
+ className="border-2 border-dashed rounded-md flex items-center justify-center flex-col h-40 px-3 text-center bg-muted mb-4"
  >
  <LogoPreview logoUrl={logoPreview} />
  </div>

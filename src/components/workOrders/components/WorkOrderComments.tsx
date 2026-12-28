@@ -170,7 +170,7 @@ export const WorkOrderComments: React.FC<WorkOrderCommentsProps> = ({ workOrder 
  <div key={comment.id} className="rounded-lg bg-muted/30 border border-border/40 p-4">
  <div className="flex justify-between items-start mb-2">
  <div className="flex items-center gap-2">
- <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+ <div className="w-7 h-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
  {(comment.user?.first_name?.[0] || "?")}
  </div>
  <span className="text-sm font-semibold text-foreground">

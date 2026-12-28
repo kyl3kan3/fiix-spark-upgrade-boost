@@ -83,7 +83,7 @@ export const LocationsHeader: React.FC<LocationsHeaderProps> = ({
        </div>
 
        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as "hierarchy" | "list" | "analytics" | "bulk")}>
-         <TabsList className="grid w-full grid-cols-4 lg:w-auto bg-muted/60">
+         <TabsList className="grid w-full grid-cols-4 lg:flex lg:w-auto bg-muted/60">
            <TabsTrigger value="hierarchy" className="flex items-center gap-2 data-[state=active]:bg-card data-[state=active]:text-primary data-[state=active]:shadow-sm">
              <TreePine className="h-4 w-4" />
              <span className="hidden sm:inline">Hierarchy</span>

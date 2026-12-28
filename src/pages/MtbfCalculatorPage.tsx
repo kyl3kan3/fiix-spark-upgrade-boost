@@ -209,7 +209,7 @@ const MtbfCalculatorPage = () => {
       </section>
 
       <section id="mtbf-calculator" className="container mx-auto max-w-6xl px-4 pb-16" aria-label="MTBF calculator">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-8">
           <form className={`${CARD} p-5 md:p-7`} onSubmit={(event) => event.preventDefault()} noValidate>
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Gauge className="h-5 w-5" aria-hidden="true" /></span>
@@ -232,10 +232,10 @@ const MtbfCalculatorPage = () => {
                 }}
                 className="mt-2 flex gap-1 rounded-xl bg-muted p-1"
               >
-                <ToggleGroupItem value="hours" className="h-11 flex-1 rounded-lg text-sm font-semibold data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm">
+                <ToggleGroupItem value="hours" className="h-11 min-w-0 flex-1 rounded-lg px-2 text-sm font-semibold data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm">
                   Operating hours
                 </ToggleGroupItem>
-                <ToggleGroupItem value="schedule" className="h-11 flex-1 rounded-lg text-sm font-semibold data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm">
+                <ToggleGroupItem value="schedule" className="h-11 min-w-0 flex-1 rounded-lg px-2 text-sm font-semibold data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm">
                   Run schedule
                 </ToggleGroupItem>
               </ToggleGroup>

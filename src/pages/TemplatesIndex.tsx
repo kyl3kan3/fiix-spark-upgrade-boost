@@ -39,7 +39,7 @@ const TemplatesIndex = () => (
     </Helmet>
     <MarketingJsonLd />
 
-    <MarketingPageHeader title="Maintenance templates library" />
+    <MarketingPageHeader title="Maintenance templates library" className="max-w-6xl" />
 
     <section className="container mx-auto max-w-6xl px-4 pb-16">
       <div className="grid gap-6 md:grid-cols-3">
@@ -49,7 +49,7 @@ const TemplatesIndex = () => (
             to={`/templates/${template.slug}`}
             className="group flex min-h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-ui hover:border-primary/30 hover:shadow-md"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <FileSpreadsheet className="h-5 w-5" aria-hidden="true" />
             </div>
             <h2 className="mt-5 text-xl font-semibold text-foreground">{template.title}</h2>

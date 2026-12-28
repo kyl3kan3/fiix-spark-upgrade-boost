@@ -66,7 +66,7 @@ export function LubricantsDashboard() {
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
                 <th className="p-3 font-semibold">Name</th>
@@ -74,7 +74,7 @@ export function LubricantsDashboard() {
                 <th className="p-3 font-semibold">On hand</th>
                 <th className="p-3 font-semibold">Equipment</th>
                 <th className="p-3 font-semibold">PMs</th>
-                <th className="p-3 font-semibold w-[120px] sticky right-0 bg-muted/40 z-10">Actions</th>
+                <th className="p-3 font-semibold w-[120px] sticky right-0 bg-muted z-10">Actions</th>
               </tr>
             </thead>
             <tbody>

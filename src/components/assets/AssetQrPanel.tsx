@@ -54,12 +54,12 @@ export function AssetQrPanel({ assetId, assetName }: Props) {
   return (
     <div className="surface-card rounded-lg p-6">
       <h3 className="label-eyebrow mb-4">Field Identification</h3>
-      <div className="flex flex-col sm:flex-row items-center gap-4">
-        <canvas ref={canvasRef} className="rounded-lg border border-border bg-white" aria-label="Asset QR code" />
-        <div className="flex-1 space-y-2 text-center sm:text-left">
+      <div className="flex flex-col sm:flex-row lg:flex-col items-center gap-4">
+        <canvas ref={canvasRef} className="max-w-full shrink-0 rounded-lg border border-border bg-white" aria-label="Asset QR code" />
+        <div className="min-w-0 flex-1 space-y-2 text-center sm:text-left lg:text-center">
           <p className="text-sm font-semibold text-foreground">{assetName}</p>
           <p className="text-xs text-muted-foreground break-all">{url}</p>
-          <div className="flex flex-wrap gap-2 justify-center sm:justify-start pt-2">
+          <div className="flex flex-wrap gap-2 justify-center sm:justify-start lg:justify-center pt-2">
             <Button type="button" size="sm" variant="outline" onClick={download} disabled={!dataUrl}>
               <Download className="h-4 w-4 mr-1" /> Download
             </Button>

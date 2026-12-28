@@ -168,8 +168,8 @@ const AssistantChat: React.FC = () => {
     <Card className="flex flex-col h-[calc(100vh-16rem)] min-h-[420px]">
       <CardContent className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+          <div className="min-h-full flex flex-col items-center justify-center text-center gap-4">
+            <div className="h-12 w-12 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
               <Bot className="h-6 w-6 text-primary" />
             </div>
             <div>
@@ -181,7 +181,7 @@ const AssistantChat: React.FC = () => {
             </div>
             <div className="flex flex-wrap gap-2 justify-center max-w-lg">
               {SUGGESTIONS.map((s) => (
-                <Button key={s} variant="outline" size="sm" onClick={() => void send(s)} disabled={isSending}>
+                <Button key={s} variant="outline" size="sm" onClick={() => void send(s)} disabled={isSending} className="h-auto min-h-9 whitespace-normal py-1.5">
                   {s}
                 </Button>
               ))}
@@ -212,9 +212,9 @@ const AssistantChat: React.FC = () => {
             }}
             placeholder="Ask a question or describe work to schedule…"
             rows={1}
-            className="resize-none min-h-[40px]"
+            className="resize-none min-h-[64px] sm:min-h-[40px]"
           />
-          <Button onClick={submit} disabled={!input.trim() || isSending} size="icon" aria-label="Send">
+          <Button onClick={submit} disabled={!input.trim() || isSending} size="icon" className="shrink-0" aria-label="Send">
             <Send className="h-4 w-4" />
           </Button>
         </div>

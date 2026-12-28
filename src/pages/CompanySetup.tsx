@@ -160,16 +160,16 @@ const CompanySetup: React.FC = () => {
  return (
  <div className="min-h-screen bg-background">
    {/* Top nav bar */}
-   <nav className="fixed top-0 z-50 w-full h-16 bg-background/80 backdrop-blur-md border-b border-border flex items-center justify-between px-6">
+   <nav className="fixed top-0 z-50 w-full h-16 bg-background/80 backdrop-blur-md border-b border-border flex items-center justify-between gap-3 px-4 sm:px-6">
      <div className="flex items-center gap-2">
        <BrandMark />
-       <span className="ml-2 px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+       <span className="ml-2 hidden sm:inline-block px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
          Setup
        </span>
      </div>
-     <div className="flex items-center gap-2 text-xs text-muted-foreground">
+     <div className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
        <span>Step 1 of 4</span>
-       <div className="w-28 h-1.5 bg-muted rounded-full overflow-hidden">
+       <div className="hidden sm:block w-28 h-1.5 bg-muted rounded-full overflow-hidden">
          <div className="w-1/4 h-full bg-primary rounded-full" />
        </div>
      </div>
@@ -181,7 +181,7 @@ const CompanySetup: React.FC = () => {
        <div className="absolute top-5 left-0 w-full h-0.5 bg-border -z-10" />
        <div className="absolute top-5 left-0 w-1/4 h-0.5 bg-primary -z-10" />
        {["Organization", "Team", "Assets", "Review"].map((step, idx) => (
-         <div key={step} className="flex flex-col items-center gap-2 bg-background px-3">
+         <div key={step} className="flex flex-col items-center gap-2 bg-background px-1 sm:px-3">
            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ring-4 ring-background ${
              idx === 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
            }`}>
@@ -363,7 +363,7 @@ const CompanySetup: React.FC = () => {
              </div>
            </div>
 
-           <div className="flex justify-end gap-4 border-t border-border pt-6 mt-4">
+           <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-6 mt-4">
              <Button
                type="button"
                variant="ghost"

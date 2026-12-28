@@ -102,7 +102,7 @@ export default function PricingPage() {
  <MarketingJsonLd />
  <PaymentTestModeBanner />
 
- <MarketingPageHeader title="CMMS pricing without per-seat surprises" />
+ <MarketingPageHeader title="CMMS pricing without per-seat surprises" className="text-center" />
 
  <PricingFlatTierBreakdown />
 

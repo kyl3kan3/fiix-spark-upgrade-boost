@@ -131,7 +131,7 @@ const MyEmailLogPage: React.FC = () => {
                     ) : (
                       <ul className="space-y-1.5">
                         {evts.map(e => (
-                          <li key={e.id} className="flex items-center gap-2 text-sm">
+                          <li key={e.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                             <Badge variant={statusVariant(e.event_type)} className="capitalize">
                               {e.event_type.replace(/^email\./, "")}
                             </Badge>
@@ -139,7 +139,7 @@ const MyEmailLogPage: React.FC = () => {
                               {format(new Date(e.occurred_at), "MMM d, p")}
                             </span>
                             {e.recipient_email && (
-                              <span className="text-xs text-muted-foreground">→ {e.recipient_email}</span>
+                              <span className="min-w-0 break-all text-xs text-muted-foreground">→ {e.recipient_email}</span>
                             )}
                           </li>
                         ))}

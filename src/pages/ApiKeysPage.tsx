@@ -200,7 +200,7 @@ const ApiKeysPage: React.FC = () => {
                               : " · Never used"}
                           </p>
                         </div>
-                        <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="ml-auto flex gap-2 transition-opacity lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100">
                           {!k.revoked_at && (
                             <Button
                               size="sm"

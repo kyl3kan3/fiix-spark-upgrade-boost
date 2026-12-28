@@ -73,7 +73,7 @@ const CalendarPage = () => {
  />
  <div className="px-4 md:px-6 lg:px-8 py-6">
  <Tabs defaultValue="calendar" className="w-full">
- <TabsList className="bg-transparent border-b border-border w-full justify-start rounded-none h-auto p-0 mb-6 gap-0">
+ <TabsList className="bg-transparent border-0 border-b border-border w-full justify-start rounded-none h-auto p-0 mb-6 gap-0">
  <TabsTrigger
  value="calendar"
  className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none px-4 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground -mb-px"
@@ -95,8 +95,8 @@ const CalendarPage = () => {
  </TabsList>
 
  <TabsContent value="calendar" className="mt-0">
- <div className="flex flex-col lg:grid lg:grid-cols-4 gap-5">
- <div className="lg:col-span-1 order-2 lg:order-1">
+ <div className="flex flex-col lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] gap-5">
+ <div className="order-2 lg:order-1">
  <CalendarSidebar
  date={date}
  setDate={setDate}
@@ -106,7 +106,7 @@ const CalendarPage = () => {
  hasEvents={hasEvents}
  />
  </div>
- <div className="lg:col-span-3 order-1 lg:order-2">
+ <div className="min-w-0 order-1 lg:order-2">
  {isLoading ? (
  <div className="bg-card border border-border rounded-lg p-12 flex items-center justify-center text-muted-foreground">
  <Loader2 className="h-5 w-5 animate-spin mr-2" />
@@ -130,8 +130,8 @@ const CalendarPage = () => {
  </TabsContent>
 
  <TabsContent value="daily-log" className="mt-0">
- <div className="flex flex-col lg:grid lg:grid-cols-4 gap-5">
- <div className="lg:col-span-1 order-2 lg:order-1">
+ <div className="flex flex-col lg:grid lg:grid-cols-[19rem_minmax(0,1fr)] gap-5">
+ <div className="order-2 lg:order-1">
  <CalendarSidebar
  date={date}
  setDate={setDate}
@@ -141,7 +141,7 @@ const CalendarPage = () => {
  hasEvents={hasEvents}
  />
  </div>
- <div className="lg:col-span-3 order-1 lg:order-2">
+ <div className="min-w-0 order-1 lg:order-2">
  {date ? (
  <DailyLog selectedDate={date} />
  ) : (

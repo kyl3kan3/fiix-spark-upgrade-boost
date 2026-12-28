@@ -95,7 +95,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold text-sm">
           {title} {items.length > 0 && <span className="text-muted-foreground font-normal">({items.length})</span>}
         </h3>

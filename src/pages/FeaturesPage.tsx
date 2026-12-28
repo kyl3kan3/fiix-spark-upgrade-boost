@@ -46,7 +46,7 @@ const FeaturesPage = () => {
       </Helmet>
       <Navbar />
       <main className="flex-1 pt-24">
-        <MarketingPageHeader title="Features" />
+        <MarketingPageHeader title="Features" className="max-w-[1400px]" />
         <Features variant="page" />
         <CTA />
       </main>

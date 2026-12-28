@@ -30,7 +30,7 @@ const MemberCardFooter: React.FC<MemberCardFooterProps> = ({
  const userIdString = userId.toString();
  
  return (
- <div className="border-t border-border bg-background/50 px-5 py-3 flex items-center justify-between rounded-b-lg">
+ <div className="border-t border-border bg-background/50 px-5 py-3 flex flex-wrap items-center justify-between gap-2 rounded-b-lg">
  <span className="text-xs font-semibold text-muted-foreground">Role</span>
  <UserRoleSelector
  userId={userIdString}

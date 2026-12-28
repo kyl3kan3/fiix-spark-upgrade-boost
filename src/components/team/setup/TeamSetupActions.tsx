@@ -22,7 +22,7 @@ export const TeamSetupActions: React.FC<TeamSetupActionsProps> = ({ isSubmitting
  variant="ghost"
  onClick={handleSkip}
  disabled={isSubmitting}
- className="text-primary hover:bg-primary/5 text-sm"
+ className="h-auto min-h-10 whitespace-normal py-2 text-primary hover:bg-primary/5 text-sm"
  >
  Skip for now — invite later from Team page
  </Button>

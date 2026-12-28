@@ -26,7 +26,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({ profileData, onE
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-1">
+      <div className="flex justify-between items-center gap-3 mb-1">
         <h3 className="text-xl font-semibold text-foreground" tabIndex={0}>
           {[profileData.first_name, profileData.last_name].filter(Boolean).join(" ") || "No name provided"}
         </h3>
@@ -41,7 +41,7 @@ export const ProfileDisplay: React.FC<ProfileDisplayProps> = ({ profileData, onE
           Edit
         </Button>
       </div>
-      <div className="text-sm text-muted-foreground mb-4" tabIndex={0}>
+      <div className="break-words text-sm text-muted-foreground mb-4" tabIndex={0}>
         {profileData.email}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

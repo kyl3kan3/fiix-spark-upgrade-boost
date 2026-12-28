@@ -60,13 +60,13 @@ const BuildingViewerPage = () => {
         <div className="space-y-6">
           <Card>
             <CardContent className="p-4 flex flex-wrap items-end gap-3">
-              <div className="space-y-1">
+              <div className="w-full space-y-1 sm:w-auto">
                 <Label className="text-xs">Floor plan name</Label>
                 <Input
                   value={planName}
                   onChange={(e) => setPlanName(e.target.value)}
                   placeholder="e.g. Plant floor 1"
-                  className="h-9 w-48"
+                  className="h-10 w-full sm:w-48"
                 />
               </div>
               <input
@@ -82,11 +82,11 @@ const BuildingViewerPage = () => {
               </Button>
 
               {plans.length > 0 && (
-                <div className="space-y-1 ml-auto">
+                <div className="w-full space-y-1 sm:ml-auto sm:w-auto">
                   <Label className="text-xs">Current plan</Label>
                   <div className="flex items-center gap-2">
                     <Select value={selectedId ?? undefined} onValueChange={setSelectedId}>
-                      <SelectTrigger aria-label="Current plan" className="h-9 w-56">
+                      <SelectTrigger aria-label="Current plan" className="h-10 w-full min-w-0 sm:w-56">
                         <SelectValue placeholder="Select a plan" />
                       </SelectTrigger>
                       <SelectContent>

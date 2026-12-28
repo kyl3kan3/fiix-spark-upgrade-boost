@@ -28,9 +28,9 @@ export const UploadStep: React.FC<UploadStepProps> = ({
 
   return (
     <div className="bg-card border border-border rounded-lg shadow-sm p-6 space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-headline text-lg font-semibold text-foreground">Upload File</h2>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={downloadExcelTemplate}>
             <Download className="mr-2 h-4 w-4" /> Excel template
           </Button>

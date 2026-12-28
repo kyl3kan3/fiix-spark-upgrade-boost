@@ -142,9 +142,11 @@ function PendingJobsCard({
 }) {
   return (
     <Card>
-      <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-        <AlertTriangle className="h-16 w-16 text-warning" />
-      </div>
+      {highPriorityCount === 0 && (
+        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+          <AlertTriangle className="h-16 w-16 text-warning" />
+        </div>
+      )}
       <div className="flex justify-between items-start mb-6 z-10">
         <div>
           <Label>Pending Jobs</Label>

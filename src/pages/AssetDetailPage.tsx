@@ -75,7 +75,7 @@ const AssetDetailPage = () => {
         title={asset.name}
         description={asset.description || "Equipment details"}
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
               <Link to={`/assets/${asset.id}/edit`} aria-label="Edit asset">
                 <Pencil className="h-4 w-4 mr-1" /> Edit Details

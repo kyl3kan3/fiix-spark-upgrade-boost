@@ -31,7 +31,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
  <Button 
  type="submit" 
  disabled={isSubmitting}
- className="bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-primary dark:hover:bg-primary/90"
+ className="h-auto min-h-10 whitespace-normal py-2 bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-primary dark:hover:bg-primary/90"
  >
  {isSubmitting 
  ? "Saving..." 

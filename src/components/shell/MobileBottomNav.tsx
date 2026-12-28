@@ -30,7 +30,7 @@ const MobileBottomNav: React.FC<Props> = ({ onOpenMenu }) => {
  const navColumns = items.length + 1;
 
  const cell =
- "relative flex flex-col items-center justify-center gap-1 pt-2.5 pb-1.5 px-1 text-[11px] font-semibold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+ "relative flex flex-col items-center justify-center gap-1 pt-2.5 pb-1.5 px-0.5 text-center text-[11px] font-semibold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
  return (
  <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border pb-safe">

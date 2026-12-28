@@ -222,7 +222,7 @@ const LearnArticle = () => {
    <span>Updated <time dateTime={term.updated ?? term.published}>{new Date(`${term.updated ?? term.published}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></span>
   )}
   <span aria-hidden="true">·</span>
-  <Link to="/editorial-policy" className="text-primary underline underline-offset-4">Methodology and corrections</Link>
+  <Link to="/editorial-policy" className="inline-flex items-center text-primary underline underline-offset-4">Methodology and corrections</Link>
  </div>
 
  {term.image && (
