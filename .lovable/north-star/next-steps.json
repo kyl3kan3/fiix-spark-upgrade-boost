@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "run_id": "01a2c30c-4f42-79e4-bce1-9bcdbe86c72f",
+  "refreshed_at": "2026-12-29T18:27:24.997305193Z",
+  "nudged_at": "2026-12-29T17:54:49.419Z",
+  "title": "Next steps: every maintenance job finished and known",
+  "period": "Dec 22 – Dec 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 0
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "record-when-jobs-are-completed",
+      "lane": "polish",
+      "title": "Save the moment each job is marked complete",
+      "status": "open",
+      "problem": "Owners can't see when a job was really finished",
+      "cause": "A finished job's Completed time is the last time anyone changed it, so a later edit moves it, and the dashboard's done-this-week count moves with it.",
+      "kind": "change",
+      "source": "code",
+      "target": {
+        "metric": "Work orders marked completed each week",
+        "window_days": 14
+      },
+      "cta": "Save the completion time",
+      "change": "Store the time and person when a job is marked complete, and show it on the job and dashboard.",
+      "message": "Save the exact time (and who did it) when a work order is marked complete, and use it for the Completed time on the work order and for the dashboard's completed counts, instead of the last time the job was changed. Today owners can't tell when a job was really finished. Step record-when-jobs-are-completed in .lovable/north-star/next-steps.json.",
+      "context": "Found by walking the completion flow in the code: work orders keep no completion time. The Completion card on the work order page shows the last-changed time as 'Completed', the dashboard's activity window counts a job as completed by its last-changed time, and the monthly report counts completed jobs by the month they were created. Marking complete (the workflow bar and the preventive and unplanned maintenance screens) only sets the status. Fill the new completion time for jobs already completed from their last-changed time, clear it if a job is reopened. This also makes the north star's weekly count readable. Visits could not show this: 0 visits were recorded on the published address in the 7 days to 2026-12-29."
+    },
+    {
+      "id": "same-due-date-for-imported-jobs",
+      "lane": "polish",
+      "title": "Give imported jobs the same due date as typed ones",
+      "status": "open",
+      "problem": "Imported jobs can show as due a day early",
+      "cause": "A job imported from a spreadsheet can show as due a day earlier than one typed by hand for the same date, so teams see jobs overdue that are not.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Work orders marked completed each week",
+        "window_days": 30
+      },
+      "cta": "Fix imported due dates",
+      "change": "Read spreadsheet due dates in the company's time zone, so imported jobs fall due on the right day.",
+      "message": "Make work orders imported from a spreadsheet (and scheduled ones) use the company's time zone for date-only due dates, the same way the work order form does, so an imported job isn't due a day early. Step same-due-date-for-imported-jobs in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code Lovable's reviews recorded. id: TK4B3OK3L7HBATOR. files: src/lib/workOrderDueDate.ts, src/services/csvImportService.ts, src/services/workOrderService.ts. fix: Route date-only work order values through the company-timezone conversion before storing them, while preserving timestamps entered with a time. Confirmed in the code: the form resolves due dates through the company time zone, while the spreadsheet import stores the date as given. Add a test for a company west of UTC."
+    },
+    {
+      "id": "preventive-jobs-on-the-right-day",
+      "lane": "polish",
+      "title": "Put bulk preventive jobs on the checklist's own days",
+      "status": "open",
+      "problem": "Bulk preventive jobs can land on another day or shift",
+      "cause": "Preventive jobs created in bulk from a checklist can fall on a different day or shift than the checklist's reminders, so teams get jobs at the wrong time.",
+      "kind": "change",
+      "source": "dreaming",
+      "target": {
+        "metric": "Work orders marked completed each week",
+        "window_days": 30
+      },
+      "cta": "Fix preventive job dates",
+      "change": "Date bulk preventive jobs by the checklist's own schedule, so they match its reminders.",
+      "message": "Make preventive work orders generated in bulk from a checklist use the same schedule rules as the checklist reminders, so they land on the same day and shift. Step preventive-jobs-on-the-right-day in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code Lovable's reviews recorded. id: WKW42JCK25OGODS2. files: src/lib/checklists/scheduling.ts, supabase/migrations/20260711235045_harden_privileged_workflows.sql, supabase/migrations/20261027150000_bulk_pm_work_orders.sql. fix: Use the database recurrence function for both saving and expanding checklist schedules, and test its UTC case against the client helper."
+    },
+    {
+      "id": "invite-existing-customers-to-setup-call",
+      "lane": "reach",
+      "title": "Invite your existing customers to a work order setup call by email",
+      "status": "open",
+      "problem": "Teams that signed up may not be closing jobs in the app yet",
+      "cause": "The call guide and email drafts from October were never sent, so nobody has asked existing customers how their teams finish and close jobs.",
+      "kind": "change",
+      "source": "growth",
+      "target": {
+        "metric": "Work orders marked completed each week",
+        "window_days": 30
+      },
+      "cta": "Invite customers to a call",
+      "change": "Send the prepared emails to existing customers, offering a short call to set up how jobs get closed.",
+      "message": "Help me invite our existing customers to a short work order setup call, using the call guide and email drafts in the marketing plan. Ask me which customers to contact and from which address before sending anything. Step invite-existing-customers-to-setup-call in .lovable/north-star/next-steps.json.",
+      "context": "The saved growth plan (updated 2026-10-20) ranks talking to existing accounts as its next open action after the domain cutover, which is blocked on access and approval; drafts, a call guide and a response tracker are prepared, nothing was sent. Use the marketing skill. Visits to the published Lovable address were 0 in the 7 days to 2026-12-29, and the plan notes most traffic reaches the app on its own domain hosted elsewhere, which these counts cannot see, so arrivals are unknown, not zero."
+    }
+  ]
+}
