@@ -22,7 +22,8 @@ export const useWorkOrders = () => {
  *,
  asset:assets(*),
  assignee:profiles!work_orders_assigned_to_fkey(*),
- creator:profiles!work_orders_created_by_fkey(*)
+ creator:profiles!work_orders_created_by_fkey(*),
+ completer:profiles!work_orders_completed_by_fkey(*)
  `);
  
  // Apply filters if they are set

@@ -22,6 +22,13 @@
       "when": 1797975409362,
       "tag": "0002_daily_alert_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798568986101,
+      "tag": "0003_record_work_order_completion",
+      "breakpoints": true
     }
   ]
 }

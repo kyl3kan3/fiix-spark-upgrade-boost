@@ -27,6 +27,7 @@ export interface WorkOrderReportData {
 
 interface ReportRow {
  created_at: string;
+ completed_at: string | null;
  status: string;
  priority: string;
  asset: { name: string } | null;
@@ -59,24 +60,29 @@ export function buildWorkOrderReportData(
  const assetCounts = new Map<string, number>();
 
  for (const row of rows) {
- const index = indexByMonth.get(monthKey(new Date(row.created_at)));
- if (index === undefined) continue;
+ const createdIndex = indexByMonth.get(monthKey(new Date(row.created_at)));
 
- monthly[index].workOrders += 1;
- if (row.status === "completed") monthly[index].completed += 1;
- if (row.status === "in_progress") monthly[index].inProgress += 1;
+ if (createdIndex !== undefined) {
+ monthly[createdIndex].workOrders += 1;
+ if (row.status === "in_progress") monthly[createdIndex].inProgress += 1;
 
  // No maintenance-type column exists; high-urgency work is treated as
  // corrective, routine-priority work as preventive (same proxy as the
  // PM calendar).
  if (row.priority === "high" || row.priority === "urgent") {
- trends[index].corrective += 1;
+ trends[createdIndex].corrective += 1;
  } else {
- trends[index].preventive += 1;
+ trends[createdIndex].preventive += 1;
  }
 
  const assetName = row.asset?.name || "No asset";
  assetCounts.set(assetName, (assetCounts.get(assetName) || 0) + 1);
+ }
+
+ if (row.status === "completed" && row.completed_at) {
+ const completedIndex = indexByMonth.get(monthKey(new Date(row.completed_at)));
+ if (completedIndex !== undefined) monthly[completedIndex].completed += 1;
+ }
  }
 
  const sortedAssets = [...assetCounts.entries()].sort((a, b) => b[1] - a[1]);
@@ -97,8 +103,8 @@ export async function getWorkOrderReportData(): Promise<WorkOrderReportData> {
  const since = startOfMonth(subMonths(new Date(), MONTHS_BACK - 1));
  const { data, error } = await supabase
  .from("work_orders")
- .select("created_at, status, priority, asset:assets(name)")
- .gte("created_at", since.toISOString());
+ .select("created_at, completed_at, status, priority, asset:assets(name)")
+ .or(`created_at.gte.${since.toISOString()},completed_at.gte.${since.toISOString()}`);
 
  if (error) throw error;
  return buildWorkOrderReportData((data as unknown as ReportRow[]) || []);

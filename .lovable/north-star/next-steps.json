@@ -16,19 +16,14 @@
       "id": "record-when-jobs-are-completed",
       "lane": "polish",
       "title": "Save the moment each job is marked complete",
-      "status": "open",
-      "problem": "Owners can't see when a job was really finished",
-      "cause": "A finished job's Completed time is the last time anyone changed it, so a later edit moves it, and the dashboard's done-this-week count moves with it.",
+      "status": "done",
+      "date": "2026-12-29",
       "kind": "change",
       "source": "code",
       "target": {
         "metric": "Work orders marked completed each week",
         "window_days": 14
-      },
-      "cta": "Save the completion time",
-      "change": "Store the time and person when a job is marked complete, and show it on the job and dashboard.",
-      "message": "Save the exact time (and who did it) when a work order is marked complete, and use it for the Completed time on the work order and for the dashboard's completed counts, instead of the last time the job was changed. Today owners can't tell when a job was really finished. Step record-when-jobs-are-completed in .lovable/north-star/next-steps.json.",
-      "context": "Found by walking the completion flow in the code: work orders keep no completion time. The Completion card on the work order page shows the last-changed time as 'Completed', the dashboard's activity window counts a job as completed by its last-changed time, and the monthly report counts completed jobs by the month they were created. Marking complete (the workflow bar and the preventive and unplanned maintenance screens) only sets the status. Fill the new completion time for jobs already completed from their last-changed time, clear it if a job is reopened. This also makes the north star's weekly count readable. Visits could not show this: 0 visits were recorded on the published address in the 7 days to 2026-12-29."
+      }
     },
     {
       "id": "same-due-date-for-imported-jobs",

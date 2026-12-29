@@ -10,7 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 export interface ActivityRow {
   id: string;
   created_at: string;
-  updated_at: string;
+  completed_at: string | null;
   status: string | null;
 }
 
@@ -22,8 +22,8 @@ export interface OpenPriorityRow {
 export async function fetchActivityWindow(windowIso: string): Promise<ActivityRow[]> {
   const { data, error } = await supabase
     .from("work_orders")
-    .select("id, created_at, updated_at, status")
-    .or(`created_at.gte.${windowIso},and(status.eq.completed,updated_at.gte.${windowIso})`)
+    .select("id, created_at, completed_at, status")
+    .or(`created_at.gte.${windowIso},and(status.eq.completed,completed_at.gte.${windowIso})`)
     .limit(2000);
   if (error) throw error;
   return data ?? [];

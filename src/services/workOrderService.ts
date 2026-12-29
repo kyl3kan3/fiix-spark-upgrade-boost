@@ -231,7 +231,7 @@ export async function getUnplannedWorkOrders() {
  const { data, error } = await supabase
  .from("work_orders")
  .select(`
- id, title, description, status, priority, created_at, updated_at,
+ id, title, description, status, priority, created_at, updated_at, completed_at,
  asset:assets(name),
  assignee:profiles!work_orders_assigned_to_fkey(first_name, last_name),
  creator:profiles!work_orders_created_by_fkey(first_name, last_name)
@@ -250,7 +250,8 @@ export async function getWorkOrderById(workOrderId: string) {
  *,
  asset:assets(*),
  assignee:profiles!work_orders_assigned_to_fkey(*),
- creator:profiles!work_orders_created_by_fkey(*)
+ creator:profiles!work_orders_created_by_fkey(*),
+ completer:profiles!work_orders_completed_by_fkey(*)
  `)
  .eq("id", workOrderId)
  .single();

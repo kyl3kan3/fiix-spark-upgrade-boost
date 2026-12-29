@@ -68,7 +68,10 @@ export function WorkOrderCompletionSection({ workOrder }: Props) {
 
   if (!isDone) return null;
 
-  const completedAt = workOrder.updated_at;
+  const completedAt = workOrder.completed_at;
+  const completedBy = [workOrder.completer?.first_name, workOrder.completer?.last_name]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <Card className="surface-card">
@@ -76,9 +79,17 @@ export function WorkOrderCompletionSection({ workOrder }: Props) {
         <CardTitle className="font-headline text-lg">Completion</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
-        <div>
-          <p className="text-muted-foreground text-xs mb-1">Completed</p>
-          <p className="font-medium">{format(new Date(completedAt), "MMM d, yyyy h:mm a")}</p>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <p className="text-muted-foreground text-xs mb-1">Completed</p>
+            <p className="font-medium">
+              {completedAt ? format(new Date(completedAt), "MMM d, yyyy h:mm a") : "Not recorded"}
+            </p>
+          </div>
+          <div>
+            <p className="text-muted-foreground text-xs mb-1">Completed by</p>
+            <p className="font-medium">{completedBy || "Not recorded"}</p>
+          </div>
         </div>
         {(failureCode || downtimeCode || workOrder.downtime_minutes != null) && (
           <div className="grid sm:grid-cols-2 gap-4">

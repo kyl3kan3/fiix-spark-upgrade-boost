@@ -5,11 +5,13 @@ const NOW = new Date("2026-06-15T12:00:00.000Z");
 
 const row = (overrides: Partial<{
  created_at: string;
+ completed_at: string | null;
  status: string;
  priority: string;
  asset: { name: string } | null;
 }> = {}) => ({
  created_at: "2026-06-01T10:00:00.000Z",
+ completed_at: "2026-06-01T10:00:00.000Z",
  status: "pending",
  priority: "medium",
  asset: null,
@@ -38,6 +40,27 @@ describe("buildWorkOrderReportData", () => {
  const june = monthly[5];
  expect(june).toMatchObject({ name: "Jun", workOrders: 2, completed: 1, inProgress: 1 });
  expect(monthly[3]).toMatchObject({ name: "Apr", workOrders: 1, completed: 0 });
+ });
+
+ it("counts completions in the month they were completed, not created", () => {
+ const { monthly } = buildWorkOrderReportData(
+ [
+ row({
+ created_at: "2025-11-01T00:00:00.000Z",
+ completed_at: "2026-06-03T00:00:00.000Z",
+ status: "completed",
+ }),
+ row({
+ created_at: "2026-06-02T00:00:00.000Z",
+ completed_at: "2026-06-20T00:00:00.000Z",
+ status: "completed",
+ }),
+ ],
+ NOW,
+ );
+
+ expect(monthly[5]).toMatchObject({ name: "Jun", workOrders: 1, completed: 2 });
+ expect(monthly[4]).toMatchObject({ name: "May", workOrders: 0, completed: 0 });
  });
 
  it("ignores rows outside the six-month window", () => {

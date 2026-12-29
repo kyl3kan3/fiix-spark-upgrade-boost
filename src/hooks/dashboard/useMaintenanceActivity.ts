@@ -9,9 +9,8 @@ import {
  * opened vs completed over the last 6 weeks, plus the priority mix of
  * currently open work.
  *
- * "Completed in week N" approximates completion time with updated_at (the
- * schema has no completed_at); the last touch of a completed work order is
- * its status flip in practice.
+ * "Completed in week N" uses the recorded completion event, so later edits
+ * do not move a completed job into another week's count.
  */
 
 const WEEKS = 6;
@@ -67,8 +66,8 @@ export function useMaintenanceActivity() {
       for (const wo of activityRows) {
         const openedAt = bucketIndex(wo.created_at);
         if (openedAt >= 0) weeks[openedAt].opened += 1;
-        if (wo.status === "completed") {
-          const completedAt = bucketIndex(wo.updated_at);
+        if (wo.status === "completed" && wo.completed_at) {
+          const completedAt = bucketIndex(wo.completed_at);
           if (completedAt >= 0) weeks[completedAt].completed += 1;
         }
       }

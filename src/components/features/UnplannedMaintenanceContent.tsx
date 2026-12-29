@@ -49,7 +49,7 @@ const UnplannedMaintenanceContent: React.FC = () => {
  urgency: PRIORITY_TO_URGENCY[wo.priority] || "medium",
  status: wo.status === "pending" ? "reported" : wo.status === "cancelled" ? "completed" : wo.status,
  assignedTo: personName(wo.assignee) || undefined,
- completedAt: wo.status === "completed" ? new Date(wo.updated_at) : undefined,
+ completedAt: wo.status === "completed" && wo.completed_at ? new Date(wo.completed_at) : undefined,
  }));
 
  const invalidate = () =>

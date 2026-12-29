@@ -29,5 +29,6 @@ export interface WorkOrderWithRelations extends WorkOrder {
  asset?: Asset | null;
  assignee?: Profile | null;
  creator?: Profile | null;
+ completer?: Profile | null;
  comments?: WorkOrderComment[];
 }

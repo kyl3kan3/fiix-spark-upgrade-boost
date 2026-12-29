@@ -30,6 +30,7 @@ type WO = {
  status: string;
  priority: string;
  created_at: string;
+ completed_at: string | null;
  due_date: string | null;
 };
 
@@ -53,7 +54,7 @@ const AnalyticsOverview: React.FC = () => {
  (async () => {
  try {
  const [wo, assets, team] = await Promise.all([
- supabase.from("work_orders").select("id,status,priority,created_at,due_date"),
+ supabase.from("work_orders").select("id,status,priority,created_at,completed_at,due_date"),
  supabase.from("assets").select("id", { count: "exact", head: true }),
  supabase.from("profiles").select("id", { count: "exact", head: true }),
  ]);
@@ -116,8 +117,8 @@ const AnalyticsOverview: React.FC = () => {
  workOrders.forEach((w) => {
  const ci = idxFor(new Date(w.created_at));
  if (ci >= 0) buckets[ci].created++;
- if (w.status === "completed") {
- const di = idxFor(new Date(w.created_at));
+ if (w.status === "completed" && w.completed_at) {
+ const di = idxFor(new Date(w.completed_at));
  if (di >= 0) buckets[di].completed++;
  }
  });

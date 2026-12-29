@@ -3769,6 +3769,8 @@ export type Database = {
           asset_id: string | null
           assigned_to: string | null
           company_id: string | null
+          completed_at: string | null
+          completed_by: string | null
           created_at: string
           created_by: string
           description: string
@@ -3788,6 +3790,8 @@ export type Database = {
           asset_id?: string | null
           assigned_to?: string | null
           company_id?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
           created_at?: string
           created_by: string
           description: string
@@ -3806,6 +3810,8 @@ export type Database = {
           asset_id?: string | null
           assigned_to?: string | null
           company_id?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
           created_at?: string
           created_by?: string
           description?: string
@@ -3840,6 +3846,13 @@ export type Database = {
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_orders_completed_by_fkey"
+            columns: ["completed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
