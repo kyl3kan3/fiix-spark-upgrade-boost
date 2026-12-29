@@ -4,7 +4,7 @@
 
 Canonical URL: https://maintenease.com/solutions/maintenance-request-portal
 
-Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $49/month. The 7-day free trial requires a card from the account holder.
+Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $49/month (Starter, 2 included seats). The 7-day free trial requires a card from the account holder.
 
 
 ## Benefits

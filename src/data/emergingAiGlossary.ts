@@ -197,7 +197,7 @@ export const emergingAiGlossary: GlossaryTerm[] = [
     internalLinks: [
       { label: "work order software", href: "/solutions/work-order-software" },
       { label: "MaintenEase MCP server for AI assistants", href: "/mcp" },
-      { label: "CMMS pricing from $49/month", href: "/pricing" },
+      { label: "CMMS pricing from $49/month (2 seats)", href: "/pricing" },
     ],
   },
   {

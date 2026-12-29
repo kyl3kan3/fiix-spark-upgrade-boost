@@ -84,16 +84,16 @@ export default function PricingPage() {
  return (
  <MarketingLayout>
  <Helmet>
- <title>CMMS Pricing — Account Plans from $49/mo | MaintenEase</title>
- <meta name="description" content="MaintenEase pricing: Starter $49/month, Pro $129/month, and Business $299/month, with included seats, published limits, and a 7-day trial." />
+ <title>CMMS Pricing — From $49/mo (2 seats) | MaintenEase</title>
+ <meta name="description" content="MaintenEase pricing: Starter $49/month (2 seats), Pro $129/month (4 seats), Business $299/month (4 seats + $15/month per extra seat). 7-day trial." />
  <link rel="canonical" href="https://maintenease.com/pricing" />
- <meta property="og:title" content="CMMS Pricing — Account Plans from $49/mo | MaintenEase" />
+ <meta property="og:title" content="CMMS Pricing — From $49/mo (2 seats) | MaintenEase" />
  <meta property="og:description" content="Starter $49/mo (2 seats), Pro $129/mo (4 seats), Business $299/mo (4 seats + $15/extra seat). Published limits and 7-day trial." />
  <meta property="og:url" content="https://maintenease.com/pricing" />
  <meta property="og:type" content="website" />
  <meta property="og:image" content="https://maintenease.com/og-image.png?v=5" />
  <meta name="twitter:card" content="summary_large_image" />
- <meta name="twitter:title" content="CMMS Pricing — Account Plans from $49/mo | MaintenEase" />
+ <meta name="twitter:title" content="CMMS Pricing — From $49/mo (2 seats) | MaintenEase" />
  <meta name="twitter:description" content="Starter $49/mo (2 seats), Pro $129/mo (4 seats), Business $299/mo (4 seats + $15/extra seat). Published limits and 7-day trial." />
  <meta name="twitter:image" content="https://maintenease.com/og-image.png?v=5" />
  <script type="application/ld+json">{JSON.stringify(PRODUCT_JSON_LD)}</script>
@@ -220,17 +220,17 @@ export default function PricingPage() {
          <thead className="border-b border-border bg-muted/50">
            <tr>
              <th scope="col" className="p-3 font-semibold text-foreground">Capability / Limit</th>
-             <th scope="col" className="p-3 font-semibold text-foreground">Starter ($49/mo)</th>
-             <th scope="col" className="p-3 font-semibold text-primary">Pro ($129/mo)</th>
-             <th scope="col" className="p-3 font-semibold text-foreground">Business ($299/mo)</th>
+<th scope="col" className="p-3 font-semibold text-foreground">Starter ($49/mo, 2 seats)</th>
+            <th scope="col" className="p-3 font-semibold text-primary">Pro ($129/mo, 4 seats)</th>
+            <th scope="col" className="p-3 font-semibold text-foreground">Business ($299/mo, 4 seats)</th>
            </tr>
          </thead>
          <tbody className="divide-y divide-border">
            <tr>
              <td className="p-3 font-medium text-foreground">Annual billing option</td>
-             <td className="p-3 text-muted-foreground">$490/year</td>
-             <td className="p-3 text-foreground font-medium">$1,290/year</td>
-             <td className="p-3 text-muted-foreground">$2,990/year</td>
+<td className="p-3 text-muted-foreground">$490/year (2 seats)</td>
+            <td className="p-3 text-foreground font-medium">$1,290/year (4 seats)</td>
+            <td className="p-3 text-muted-foreground">$2,990/year (4 seats)</td>
            </tr>
            <tr>
              <td className="p-3 font-medium text-foreground">Included user seats</td>

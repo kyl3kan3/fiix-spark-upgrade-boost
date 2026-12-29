@@ -176,7 +176,7 @@ export const solutions: Solution[] = [
  metaTitle: "Maintenance Request Portal for Tenants and Staff | MaintenEase",
  metaDescription: "Tenants and staff can submit requests and photos without a login or fee. The portal is included with paid plans. A card is required for the trial.",
  intro:
- `Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $${PLAN_BY_TIER.starter.monthlyPrice}/month. The ${PRODUCT_TRIAL_DAYS}-day free trial requires a card from the account holder.`,
+ `Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $${PLAN_BY_TIER.starter.monthlyPrice}/month (Starter, ${PLAN_BY_TIER.starter.includedSeats} included seats). The ${PRODUCT_TRIAL_DAYS}-day free trial requires a card from the account holder.`,
  benefits: [
  { title: "Separate urgent intake", body: "Urgent submissions are visually distinct and notification delivery can use the configured channels for administrators and managers. The portal is not an emergency-dispatch service." },
  { title: "Stop drowning in email and texts", body: "Every request lands in one structured inbox with location, photos, and contact info. No more screenshots in group chats." },

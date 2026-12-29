@@ -214,7 +214,7 @@ const MaintenanceSimplifiedPage = () => (
             <CheckCircle2 className="h-4 w-4 text-success" /> 7-day free trial
           </span>
           <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 text-success" /> Flat account plans from $49/mo
+            <CheckCircle2 className="h-4 w-4 text-success" /> Flat account plans from $49/mo (2 seats)
           </span>
           <span className="flex items-center gap-1.5">
             <CheckCircle2 className="h-4 w-4 text-success" /> Free onboarding & data import

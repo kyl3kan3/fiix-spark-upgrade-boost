@@ -18,13 +18,13 @@ const Index = () => (
       <title>MaintenEase — CMMS Software to Prevent Downtime</title>
       <meta
         name="description"
-        content="CMMS for facility and maintenance teams. Track work orders, assets, inspections, and equipment risk with account plans from $49/month."
+        content="CMMS for facility and maintenance teams. Track work orders, assets, inspections, and equipment risk with account plans from $49/month (Starter, 2 seats)."
       />
       <link rel="canonical" href="https://maintenease.com/" />
       <meta property="og:title" content="MaintenEase — CMMS Software to Prevent Downtime" />
       <meta
         property="og:description"
-        content="Track work orders, assets, and inspections, with predictive maintenance on eligible plans and account pricing from $49/month."
+        content="Track work orders, assets, and inspections, with predictive maintenance on eligible plans and account pricing from $49/month (Starter, 2 seats)."
       />
       <meta property="og:url" content="https://maintenease.com/" />
       <meta property="og:type" content="website" />
@@ -33,7 +33,7 @@ const Index = () => (
       <meta name="twitter:title" content="MaintenEase — CMMS Software to Prevent Downtime" />
       <meta
         name="twitter:description"
-        content="Track work orders, assets, and inspections, with predictive maintenance on eligible plans and account pricing from $49/month."
+        content="Track work orders, assets, and inspections, with predictive maintenance on eligible plans and account pricing from $49/month (Starter, 2 seats)."
       />
       <meta name="twitter:image" content="https://maintenease.com/og-image.png?v=5" />
       <script type="application/ld+json" data-rh="true">

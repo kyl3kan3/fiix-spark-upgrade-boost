@@ -343,7 +343,7 @@ Yes. Vehicles, buildings, and production equipment are all assets in MaintenEase
 
 Canonical URL: https://maintenease.com/solutions/maintenance-request-portal
 
-Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $49/month. The 7-day free trial requires a card from the account holder.
+Tenants and staff can send photos and flag urgent issues without an account, app or fee. Your team reviews each request in one inbox. The portal comes with every MaintenEase plan, starting at $49/month (Starter, 2 included seats). The 7-day free trial requires a card from the account holder.
 
 
 ## Benefits
@@ -528,7 +528,7 @@ UpKeep lists Essential at $24 per paid user per month and Premium at $55 per pai
 | Essential | $24/user/mo | Starter: $49/mo (2 seats) |
 | Premium | $55/user/mo | Pro: $129/mo (4 seats) |
 | Professional | Custom quote | Business: $299/mo (4 seats) |
-| Enterprise | Custom quote | Business: $299/mo + $15/additional seat |
+| Enterprise | Custom quote | Business: $299/mo (4 seats) + $15/additional seat |
 
 Source: [UpKeep's official pricing page](https://upkeep.com/pricing/?selected_plan=professional), verified 2026-08-16.
 
@@ -1166,7 +1166,7 @@ A CMMS stores recurring schedules by date or meter reading, generates work order
 - [MaintenEase vs MaintainX](https://maintenease.com/compare/maintenease-vs-maintainx)
 - [MaintenEase vs Limble](https://maintenease.com/compare/maintenease-vs-limble)
 - [asset tracking software](https://maintenease.com/solutions/asset-tracking-software)
-- [CMMS pricing from $49/month](https://maintenease.com/pricing)
+- [CMMS pricing from $49/month (2 seats)](https://maintenease.com/pricing)
 
 ## Related
 
@@ -1407,7 +1407,7 @@ A spreadsheet can support a small stable program. A CMMS becomes more practical 
 - [asset management software](https://maintenease.com/solutions/asset-management-software)
 - [preventive maintenance software](https://maintenease.com/solutions/preventive-maintenance-software)
 - [facility management guide](https://maintenease.com/facility-management)
-- [CMMS pricing from $49/month](https://maintenease.com/pricing)
+- [CMMS pricing from $49/month (2 seats)](https://maintenease.com/pricing)
 
 ## Related
 
@@ -1614,7 +1614,7 @@ Set the target from risk, priority, required response time, parts and access con
 
 - [work order software](https://maintenease.com/solutions/work-order-software)
 - [free maintenance work order template](https://maintenease.com/templates/work-order-template)
-- [CMMS pricing from $49/month](https://maintenease.com/pricing)
+- [CMMS pricing from $49/month (2 seats)](https://maintenease.com/pricing)
 - [modern work order management guide](https://maintenease.com/blog/the-ultimate-guide-to-modern-work-order-management-in-2026)
 
 ## Related
@@ -2728,7 +2728,7 @@ Track intake time, missing fields, clarification calls, incorrect associations, 
 
 - [work order software](https://maintenease.com/solutions/work-order-software)
 - [MaintenEase MCP server for AI assistants](https://maintenease.com/mcp)
-- [CMMS pricing from $49/month](https://maintenease.com/pricing)
+- [CMMS pricing from $49/month (2 seats)](https://maintenease.com/pricing)
 
 ## Related
 

@@ -59,7 +59,7 @@ const fiveSeats = getMaintenEaseTeamPrice(5);
 
 export const SMALL_BUSINESS_COST_EXAMPLE = {
   heading: "What would four technicians pay to manage 300 machines?",
-  body: `Suppose each machine counts as one asset and the team handles 600 work orders a month. MaintenEase ${fourSeats.plan.name} covers four logins for $${fourSeats.monthlyPrice}/month total, within its limits of ${fourSeats.plan.assetLimit} assets and ${fourSeats.plan.monthlyWorkOrderLimit?.toLocaleString("en-US")} work orders per month. A supervisor who only submits requests through the public portal needs no paid seat. If the supervisor needs a fifth login, the team moves to ${fiveSeats.plan.name} at $${fiveSeats.monthlyPrice}/month total ($${fiveSeats.plan.monthlyPrice}/month plus $${fiveSeats.plan.extraSeatMonthlyPrice}/month for one extra seat).`,
+  body: `Suppose each machine counts as one asset and the team handles 600 work orders a month. MaintenEase ${fourSeats.plan.name} covers four logins for $${fourSeats.monthlyPrice}/month total, within its limits of ${fourSeats.plan.assetLimit} assets and ${fourSeats.plan.monthlyWorkOrderLimit?.toLocaleString("en-US")} work orders per month. A supervisor who only submits requests through the public portal needs no paid seat. If the supervisor needs a fifth login, the team moves to ${fiveSeats.plan.name} at $${fiveSeats.monthlyPrice}/month total ($${fiveSeats.plan.monthlyPrice}/month for ${fiveSeats.plan.includedSeats} seats plus $${fiveSeats.plan.extraSeatMonthlyPrice}/month for one extra seat).`,
   link: { href: "/pricing", label: "Check plan limits and monthly pricing" },
 };
 
@@ -115,7 +115,7 @@ export const LOWEST_LISTED_SUMMARY = LOWEST_LISTED_BY_SIZE.map(
 export const SMALL_BUSINESS_CMMS_FAQS = [
   {
     q: "What is the best affordable CMMS software for a small manufacturing company?",
-    a: `For a small manufacturing plant with 4 technicians or fewer, MaintenEase Pro costs $${PLAN_BY_TIER.pro.monthlyPrice}/mo flat for ${PLAN_BY_TIER.pro.includedSeats} seats (up to ${PLAN_BY_TIER.pro.assetLimit} assets and ${PLAN_BY_TIER.pro.monthlyWorkOrderLimit?.toLocaleString("en-US")} work orders/mo) and includes parts inventory, failure and downtime codes, meter-based preventive maintenance, and mobile offline jobs. A 2-seat shop can start on Starter at $${PLAN_BY_TIER.starter.monthlyPrice}/mo. Compare that with per-user pricing in the 4, 8 and 12 user cost table above.`,
+    a: `For a small manufacturing plant with 4 technicians or fewer, MaintenEase Pro costs $${PLAN_BY_TIER.pro.monthlyPrice}/mo flat for ${PLAN_BY_TIER.pro.includedSeats} seats (up to ${PLAN_BY_TIER.pro.assetLimit} assets and ${PLAN_BY_TIER.pro.monthlyWorkOrderLimit?.toLocaleString("en-US")} work orders/mo) and includes parts inventory, failure and downtime codes, meter-based preventive maintenance, and mobile offline jobs. A 2-seat shop can start on Starter at $${PLAN_BY_TIER.starter.monthlyPrice}/mo for 2 seats. Compare that with per-user pricing in the 4, 8 and 12 user cost table above.`,
   },
   {
     q: "Which preventive maintenance software costs under $150 a month?",

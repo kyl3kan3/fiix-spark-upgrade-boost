@@ -410,7 +410,7 @@ const LearnArticle = () => {
   </Link>
   </Button>
   <Button asChild variant="outline">
-  <Link to="/pricing">View CMMS pricing from $49/mo</Link>
+  <Link to="/pricing">View CMMS pricing from $49/mo (2 seats)</Link>
   </Button>
   </div>
   {term.slug !== "cmms-benchmarks-2026" && (
