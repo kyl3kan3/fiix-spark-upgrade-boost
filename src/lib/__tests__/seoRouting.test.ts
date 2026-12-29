@@ -31,6 +31,7 @@ describe("SEO route policy", () => {
     "/assets/asset-123",
     "/admin/seo-index",
     "/settings/notifications",
+    "/locations/location-123/edit",
   ])("marks %s as noindex", (path) => {
     expect(classifySeoPath(path)).toBe("noindex");
   });

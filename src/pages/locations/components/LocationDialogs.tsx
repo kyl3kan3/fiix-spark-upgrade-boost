@@ -3,6 +3,7 @@ import React from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LocationForm, type LocationFormData } from "@/components/locations/LocationForm";
 import { Location, LocationWithChildren } from "@/services/locationService";
+import { getAvailableLocationParents } from "@/components/locations/locationParentOptions";
 
 interface LocationDialogsProps {
  isAddDialogOpen: boolean;
@@ -56,7 +57,7 @@ export const LocationDialogs: React.FC<LocationDialogsProps> = ({
  </DialogHeader>
  {editingLocation && (
  <LocationForm
- locations={allLocations}
+ locations={getAvailableLocationParents(editingLocation.id, allLocations)}
  initialData={{
  name: editingLocation.name,
  description: editingLocation.description || "",

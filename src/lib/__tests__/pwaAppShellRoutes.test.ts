@@ -9,6 +9,7 @@ describe("PWA app-shell navigate allowlist", () => {
   it("includes core app routes", () => {
     expect(matchesAppShell("/dashboard")).toBe(true);
     expect(matchesAppShell("/work-orders/abc")).toBe(true);
+    expect(matchesAppShell("/locations/abc/edit")).toBe(true);
     expect(matchesAppShell("/scan")).toBe(true);
     expect(matchesAppShell("/reports/mttr")).toBe(true);
   });

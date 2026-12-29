@@ -78,6 +78,7 @@ export const PROTECTED_ROUTES: AppRoute[] = [
   { path: "/import", component: lazy(() => import("@/pages/ImportHubPage")) },
   { path: "/team", component: lazy(() => import("@/pages/Team")) },
   { path: "/locations", component: lazy(() => import("@/pages/LocationsPage")) },
+  { path: "/locations/:id/edit", component: lazy(() => import("@/pages/LocationEditPage")) },
   { path: "/locations/:id", component: lazy(() => import("@/pages/LocationDetailPage")) },
   { path: "/settings", component: lazy(() => import("@/pages/Settings")) },
   { path: "/profile", component: lazy(() => import("@/pages/ProfilePage")) },

@@ -23,6 +23,10 @@ describe("route manifest ↔ nav consistency", () => {
     expect(unresolved).toEqual([]);
   });
 
+  it("registers the location edit page", () => {
+    expect(PROTECTED_ROUTES.some((route) => route.path === "/locations/:id/edit")).toBe(true);
+  });
+
   it("gives every registered route a non-empty component", () => {
     for (const route of PROTECTED_ROUTES) {
       expect(route.component, `route ${route.path} has no component`).toBeTruthy();
