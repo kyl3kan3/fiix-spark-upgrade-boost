@@ -26,6 +26,7 @@ export interface WorkOrderImportRow {
   description: string;
   priority: WorkOrderPriority;
   status: WorkOrderStatus;
+  /** Date-only or explicit timestamp input; resolved in the company timezone on import. */
   due_date?: string;
 }
 
@@ -65,6 +66,12 @@ function toIsoOrNull(value: string | undefined): string | undefined {
   if (!value) return undefined;
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
+function toValidDateInputOrUndefined(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed || !toIsoOrNull(trimmed)) return undefined;
+  return trimmed;
 }
 
 export function validateAssetRows(records: Record<string, string>[]): ValidationResult<AssetImportRow> {
@@ -120,7 +127,13 @@ export function validateWorkOrderRows(
       ? (rawStatus as WorkOrderStatus)
       : "pending";
 
-    rows.push({ title, description, priority, status, due_date: toIsoOrNull((r.due_date ?? "").trim()) });
+    rows.push({
+      title,
+      description,
+      priority,
+      status,
+      due_date: toValidDateInputOrUndefined(r.due_date),
+    });
   });
   return { rows, errors };
 }

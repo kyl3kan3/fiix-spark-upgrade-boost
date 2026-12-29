@@ -1,5 +1,5 @@
 
-import { add, addMonths } from "date-fns";
+import { add, addMonths, format } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { requireUser, requireUserCompany } from "@/services/supabaseHelpers";
 import {
@@ -8,17 +8,13 @@ import {
 } from "@/lib/workOrderDueDate";
 import { WorkOrderFormValues } from "@/components/workOrders/WorkOrderFormSchema";
 import { WorkOrderStatus } from "@/types/workOrders";
+import { getCompanyTimezone } from "@/services/companyTimezoneService";
 
 async function resolveDueDateIso(dateOnly: string | undefined | null): Promise<string | null> {
   if (!dateOnly?.trim()) return null;
   const { companyId } = await requireUserCompany();
-  const { data: company } = await supabase
-    .from("companies")
-    .select("timezone")
-    .eq("id", companyId)
-    .maybeSingle();
-  const tz = company?.timezone?.trim() || "UTC";
-  return workOrderDueInstantFromDateInput(dateOnly.trim(), tz);
+  const timeZone = await getCompanyTimezone(companyId);
+  return workOrderDueInstantFromDateInput(dateOnly.trim(), timeZone);
 }
 
 export async function createWorkOrder(userId: string, values: WorkOrderFormValues) {
@@ -124,7 +120,8 @@ export function buildPmOccurrenceDates(
 }
 
 export async function createPmSchedule(input: PmScheduleInput) {
- const user = await requireUser();
+ const { companyId, userId } = await requireUserCompany();
+ const timeZone = await getCompanyTimezone(companyId);
  const dates = buildPmOccurrenceDates(input.startDate, input.frequency);
 
  const description = input.frequency
@@ -136,9 +133,11 @@ export async function createPmSchedule(input: PmScheduleInput) {
  description,
  priority: input.priority,
  status: "pending" as const,
- due_date: date.toISOString(),
+ // The calendar supplies a browser-local calendar day. Store that same day
+ // at noon in the company timezone, matching manually entered due dates.
+ due_date: workOrderDueInstantFromDateInput(format(date, "yyyy-MM-dd"), timeZone),
  asset_id: input.assetId,
- created_by: user.id,
+ created_by: userId,
  }));
 
  const { data, error } = await supabase

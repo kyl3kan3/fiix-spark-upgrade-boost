@@ -29,19 +29,14 @@
       "id": "same-due-date-for-imported-jobs",
       "lane": "polish",
       "title": "Give imported jobs the same due date as typed ones",
-      "status": "open",
-      "problem": "Imported jobs can show as due a day early",
-      "cause": "A job imported from a spreadsheet can show as due a day earlier than one typed by hand for the same date, so teams see jobs overdue that are not.",
+      "status": "done",
+      "date": "2026-12-29",
       "kind": "change",
       "source": "dreaming",
       "target": {
         "metric": "Work orders marked completed each week",
         "window_days": 30
-      },
-      "cta": "Fix imported due dates",
-      "change": "Read spreadsheet due dates in the company's time zone, so imported jobs fall due on the right day.",
-      "message": "Make work orders imported from a spreadsheet (and scheduled ones) use the company's time zone for date-only due dates, the same way the work order form does, so an imported job isn't due a day early. Step same-due-date-for-imported-jobs in .lovable/north-star/next-steps.json.",
-      "context": "Fragile code Lovable's reviews recorded. id: TK4B3OK3L7HBATOR. files: src/lib/workOrderDueDate.ts, src/services/csvImportService.ts, src/services/workOrderService.ts. fix: Route date-only work order values through the company-timezone conversion before storing them, while preserving timestamps entered with a time. Confirmed in the code: the form resolves due dates through the company time zone, while the spreadsheet import stores the date as given. Add a test for a company west of UTC."
+      }
     },
     {
       "id": "preventive-jobs-on-the-right-day",
