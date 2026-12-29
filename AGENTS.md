@@ -8,3 +8,4 @@
 - Capture marketing page views on route entry, not interaction; keep deferred persistence and deduplication in marketingEvents so quiet visits count without adding network work to the initial load.
 - Work-order completion time and completer are owned by the `record_work_order_completion` database trigger; clients change status only, and completion displays and counts read `completed_at` rather than `updated_at`, so later edits cannot rewrite completion history.
 - Date-only work-order due values pass through `workOrderDueInstantFromDateInput` with the company timezone before storage; explicit timestamps keep their instant, preventing imported and scheduled jobs from shifting calendar days.
+- Checklist schedule saving and bulk PM expansion both call `public.next_checklist_due`; keep the UTC client helper and month-end/DST fixtures in parity so reminders and generated jobs cannot drift.

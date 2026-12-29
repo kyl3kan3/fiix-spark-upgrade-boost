@@ -29,6 +29,13 @@
       "when": 1798568986101,
       "tag": "0003_record_work_order_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798571373246,
+      "tag": "0004_align_bulk_pm_checklist_recurrence",
+      "breakpoints": true
     }
   ]
 }

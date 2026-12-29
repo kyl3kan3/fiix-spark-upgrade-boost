@@ -42,19 +42,14 @@
       "id": "preventive-jobs-on-the-right-day",
       "lane": "polish",
       "title": "Put bulk preventive jobs on the checklist's own days",
-      "status": "open",
-      "problem": "Bulk preventive jobs can land on another day or shift",
-      "cause": "Preventive jobs created in bulk from a checklist can fall on a different day or shift than the checklist's reminders, so teams get jobs at the wrong time.",
+      "status": "done",
+      "date": "2026-12-29",
       "kind": "change",
       "source": "dreaming",
       "target": {
         "metric": "Work orders marked completed each week",
         "window_days": 30
-      },
-      "cta": "Fix preventive job dates",
-      "change": "Date bulk preventive jobs by the checklist's own schedule, so they match its reminders.",
-      "message": "Make preventive work orders generated in bulk from a checklist use the same schedule rules as the checklist reminders, so they land on the same day and shift. Step preventive-jobs-on-the-right-day in .lovable/north-star/next-steps.json.",
-      "context": "Fragile code Lovable's reviews recorded. id: WKW42JCK25OGODS2. files: src/lib/checklists/scheduling.ts, supabase/migrations/20260711235045_harden_privileged_workflows.sql, supabase/migrations/20261027150000_bulk_pm_work_orders.sql. fix: Use the database recurrence function for both saving and expanding checklist schedules, and test its UTC case against the client helper."
+      }
     },
     {
       "id": "invite-existing-customers-to-setup-call",

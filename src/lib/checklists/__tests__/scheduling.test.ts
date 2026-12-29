@@ -43,6 +43,27 @@ describe("nextDueAt", () => {
     expect(nextDueAt("annually", leapDay)?.toISOString())
       .toBe("2025-02-28T10:00:00.000Z");
   });
+
+  it("expands month-end occurrences like the database recurrence used by bulk PM", () => {
+    let due = new Date("2025-01-31T10:00:00Z");
+    const occurrences = [due.toISOString()];
+
+    for (let index = 0; index < 2; index += 1) {
+      due = nextDueAt("monthly", due)!;
+      occurrences.push(due.toISOString());
+    }
+
+    expect(occurrences).toEqual([
+      "2025-01-31T10:00:00.000Z",
+      "2025-02-28T10:00:00.000Z",
+      "2025-03-28T10:00:00.000Z",
+    ]);
+  });
+
+  it("matches the database UTC fixture for weekly bulk recurrence", () => {
+    expect(nextDueAt("weekly", new Date("2025-01-15T10:00:00Z"))?.toISOString())
+      .toBe("2025-01-22T10:00:00.000Z");
+  });
 });
 
 describe("isDue", () => {
