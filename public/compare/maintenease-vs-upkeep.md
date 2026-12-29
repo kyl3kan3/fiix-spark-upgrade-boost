@@ -15,7 +15,7 @@ UpKeep lists Essential at $24 per paid user per month and Premium at $55 per pai
 | Essential | $24/user/mo | Starter: $49/mo (2 seats) |
 | Premium | $55/user/mo | Pro: $129/mo (4 seats) |
 | Professional | Custom quote | Business: $299/mo (4 seats) |
-| Enterprise | Custom quote | Business: $299/mo + $15/additional seat |
+| Enterprise | Custom quote | Business: $299/mo (4 seats) + $15/additional seat |
 
 Source: [UpKeep's official pricing page](https://upkeep.com/pricing/?selected_plan=professional), verified 2026-08-16.
 

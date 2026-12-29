@@ -128,10 +128,10 @@ const staticRoutes: Route[] = [
     path: "/",
     title: "MaintenEase — CMMS Software to Prevent Downtime",
     description:
-      "CMMS for facility and maintenance teams. Track work orders, assets, inspections, and equipment risk with account plans from $49/month.",
+      "CMMS for facility and maintenance teams. Track work orders, assets, inspections, and equipment risk with account plans from $49/month (Starter, 2 seats).",
     h1: "CMMS Software for Facility & Maintenance Teams",
     intro:
-      "Track work orders, assets, and inspections in one place, and act earlier with predictive maintenance on eligible plans. Account plans start at $49 per month.",
+      "Track work orders, assets, and inspections in one place, and act earlier with predictive maintenance on eligible plans. Account plans start at $49 per month (Starter, 2 seats).",
     sections: [
       {
         heading: "One work queue for the maintenance team",
@@ -202,7 +202,7 @@ const staticRoutes: Route[] = [
       },
       {
         heading: "Clear costs and capacity before signup",
-        body: "Every plan publishes its included seats, asset capacity, and monthly work-order capacity. Starter begins at $49 per month, and every plan includes a 7-day trial, free onboarding, and data import.",
+        body: "Every plan publishes its included seats, asset capacity, and monthly work-order capacity. Starter begins at $49 per month for 2 seats, and every plan includes a 7-day trial, free onboarding, and data import.",
       },
     ],
     links: [
@@ -212,16 +212,16 @@ const staticRoutes: Route[] = [
   },
   {
     path: "/pricing",
-    title: "CMMS Pricing — Account Plans from $49/mo | MaintenEase",
+    title: "CMMS Pricing — From $49/mo (2 seats) | MaintenEase",
     description:
-      "MaintenEase pricing: Starter $49/month, Pro $129/month, and Business $299/month, with included seats, published limits, and a 7-day trial.",
+      "MaintenEase pricing: Starter $49/month (2 seats), Pro $129/month (4 seats), Business $299/month (4 seats + $15/month per extra seat). 7-day trial.",
     h1: "CMMS pricing without per-seat surprises",
     intro:
       "Starter is $49/month with 2 seats, Pro is $129/month with 4 seats, and Business is $299/month with 4 seats. Business adds seats for $15/month and includes unlimited assets and work orders.",
     sections: [
       ...PRODUCT_PLANS.map((plan) => ({
-        heading: `${plan.name}: $${plan.monthlyPrice} per month`,
-        body: `${plan.description} Annual billing is $${plan.annualPrice}. ${plan.featureLabels.join(". ")}.`,
+        heading: `${plan.name}: $${plan.monthlyPrice} per month (${plan.includedSeats} included seats)`,
+        body: `${plan.description} Annual billing is $${plan.annualPrice} (${plan.includedSeats} included seats). ${plan.featureLabels.join(". ")}.`,
       })),
       {
         heading: "Included with every plan",
@@ -1192,7 +1192,7 @@ const LANDING_FAQS = [
   },
   {
     q: "How much does MaintenEase cost?",
-    a: "Plans start at $49/month for Starter (2 seats), $129/month for Pro (4 seats), and $299/month for Business. Annual billing saves 17%.",
+    a: "Plans start at $49/month for Starter (2 seats), $129/month for Pro (4 seats), and $299/month for Business (4 seats). Annual billing saves 17%.",
   },
   {
     q: "Do I have to import my data manually?",

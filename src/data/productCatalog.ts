@@ -284,7 +284,7 @@ export const PLAN_OFFERS_JSON_LD = PRODUCT_PLANS.flatMap((plan) => [
   {
     "@type": "Offer",
     "@id": `${PRICING_URL}#${plan.tier}-monthly`,
-    name: `${plan.name} monthly subscription`,
+    name: `${plan.name} monthly subscription (${plan.includedSeats} included seats${plan.extraSeatMonthlyPrice ? `, plus $${plan.extraSeatMonthlyPrice}/month per extra seat` : ""})`,
     url: `${PRICING_URL}#plan-${plan.tier}`,
     price: String(plan.monthlyPrice),
     priceCurrency: PRICE_CURRENCY,
@@ -301,7 +301,7 @@ export const PLAN_OFFERS_JSON_LD = PRODUCT_PLANS.flatMap((plan) => [
   {
     "@type": "Offer",
     "@id": `${PRICING_URL}#${plan.tier}-annual`,
-    name: `${plan.name} annual subscription`,
+    name: `${plan.name} annual subscription (${plan.includedSeats} included seats${plan.extraSeatMonthlyPrice ? `, plus $${plan.extraSeatMonthlyPrice}/month per extra seat` : ""})`,
     url: `${PRICING_URL}#plan-${plan.tier}`,
     price: String(plan.annualPrice),
     priceCurrency: PRICE_CURRENCY,

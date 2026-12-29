@@ -8,7 +8,7 @@ import { PLAN_SEAT_PRICING_NOTE, PRODUCT_PLANS } from "@/data/productCatalog";
 const HomePricingSummary = () => (
   <section id="plans" className="border-y border-border bg-background py-16">
     <div className="container mx-auto max-w-4xl px-4 text-center">
-      <h2 className="font-headline text-3xl font-bold text-foreground md:text-4xl">Account pricing from $49/mo</h2>
+      <h2 className="font-headline text-3xl font-bold text-foreground md:text-4xl">Account pricing from $49/mo (2 seats)</h2>
       <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
         Flat account plans with included seats. Every plan includes a 7-day trial, free onboarding, and data import.
       </p>

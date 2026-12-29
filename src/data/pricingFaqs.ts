@@ -34,7 +34,7 @@ export const PRICING_FAQS = [
   },
   {
     q: "How much does a fifth seat cost?",
-    a: `Five seats require ${fiveSeats.plan.name} at $${fiveSeats.monthlyPrice}/month total. That covers the $${fiveSeats.plan.monthlyPrice} base plan and one $${fiveSeats.plan.extraSeatMonthlyPrice} seat. You cannot add a seat to Pro.`,
+    a: `Five seats require ${fiveSeats.plan.name} at $${fiveSeats.monthlyPrice}/month total. That covers the $${fiveSeats.plan.monthlyPrice} Business base plan (${fiveSeats.plan.includedSeats} seats) and one $${fiveSeats.plan.extraSeatMonthlyPrice} seat. You cannot add a seat to Pro.`,
   },
   {
     q: "Do people who submit maintenance requests need paid seats?",
@@ -42,10 +42,10 @@ export const PRICING_FAQS = [
   },
   {
     q: "Which plan includes predictive maintenance and parts inventory?",
-    a: `Pro (${usd(pro.monthlyPrice)}/month) and Business (${usd(business.monthlyPrice)}/month) include predictive risk scoring, parts and lubricant inventory, meter-based preventive maintenance, purchasing, failure codes and offline mobile access.`,
+    a: `Pro (${usd(pro.monthlyPrice)}/month for ${pro.includedSeats} seats) and Business (${usd(business.monthlyPrice)}/month for ${business.includedSeats} seats) include predictive risk scoring, parts and lubricant inventory, meter-based preventive maintenance, purchasing, failure codes and offline mobile access.`,
   },
   {
     q: "Do I save money with annual CMMS billing?",
-    a: `Yes. Starter costs ${usd(starter.annualPrice)}/year, Pro costs ${usd(pro.annualPrice)}/year and Business costs ${usd(business.annualPrice)}/year. Each annual base plan saves two months of monthly payments.`,
+    a: `Yes. Starter costs ${usd(starter.annualPrice)}/year (2 seats), Pro costs ${usd(pro.annualPrice)}/year (4 seats) and Business costs ${usd(business.annualPrice)}/year (4 seats). Each annual base plan saves two months of monthly payments.`,
   },
 ];

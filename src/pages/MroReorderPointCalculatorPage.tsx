@@ -243,7 +243,7 @@ const MroReorderPointCalculatorPage = () => {
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
             <p className="text-sm text-muted-foreground">
-              Track MRO parts, bin locations, and work-order parts consumption in one CMMS — flat plans from $49/mo.
+              Track MRO parts, bin locations, and work-order parts consumption in one CMMS — flat plans from $49/mo (Starter, 2 seats).
             </p>
             <Button asChild>
               <Link to="/auth?signup=true" className="gap-1.5">

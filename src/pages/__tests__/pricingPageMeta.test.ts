@@ -8,7 +8,7 @@ describe("PricingPage SEO meta", () => {
   it("keeps title within 60 characters and description within 160", () => {
     const title = source.match(/<title>([^<]+)<\/title>/)?.[1];
     const description = source.match(/<meta name="description" content="([^"]+)"/)?.[1];
-    expect(title).toBe("CMMS Pricing — Account Plans from $49/mo | MaintenEase");
+    expect(title).toBe("CMMS Pricing — From $49/mo (2 seats) | MaintenEase");
     expect(title!.length).toBeLessThanOrEqual(60);
     expect(description!.length).toBeLessThanOrEqual(160);
     expect(description!.length).toBeGreaterThanOrEqual(50);

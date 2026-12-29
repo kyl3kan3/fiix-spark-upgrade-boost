@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 const EXPLORE_LINKS = [
   { href: "/features", label: "CMMS features", blurb: "Work orders, assets, PM schedules, and mobile access." },
   { href: "/solutions", label: "Solutions by industry", blurb: "Facility, fleet, preventive maintenance, and request portals." },
-  { href: "/pricing", label: "Pricing", blurb: "Starter $49, Pro $129, and Business $299 per month." },
+  { href: "/pricing", label: "Pricing", blurb: "Starter $49/month (2 seats), Pro $129/month (4 seats), and Business $299/month (4 seats + $15/month per extra seat)." },
   { href: "/learn", label: "Maintenance guides", blurb: "CMMS, preventive maintenance, work orders, and reliability terms." },
   { href: "/templates", label: "Free templates", blurb: "Logs, PM checklists, work orders, and safety worksheets." },
   { href: "/compare", label: "Compare CMMS vendors", blurb: "Honest pricing comparisons with published team-cost math." },

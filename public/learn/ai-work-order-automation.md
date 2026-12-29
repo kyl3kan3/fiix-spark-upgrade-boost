@@ -64,7 +64,7 @@ Track intake time, missing fields, clarification calls, incorrect associations, 
 
 - [work order software](https://maintenease.com/solutions/work-order-software)
 - [MaintenEase MCP server for AI assistants](https://maintenease.com/mcp)
-- [CMMS pricing from $49/month](https://maintenease.com/pricing)
+- [CMMS pricing from $49/month (2 seats)](https://maintenease.com/pricing)
 
 ## Related
 

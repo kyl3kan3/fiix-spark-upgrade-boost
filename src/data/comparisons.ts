@@ -150,7 +150,7 @@ export const comparisons: Comparison[] = [
     competitorPricePerUser: 55,
     metaTitle: "UpKeep Pricing 2026 vs MaintenEase: Real Team Cost",
     metaDescription:
-      "UpKeep per-user pricing vs MaintenEase flat plans from $49/mo with free onboarding. Compare real monthly cost for an 8-person crew before you switch.",
+      "UpKeep per-user pricing vs MaintenEase flat plans from $49/mo (2 seats) with free onboarding. Compare real monthly cost for an 8-person crew before you switch.",
     h1: "UpKeep Pricing 2026 vs MaintenEase: Real Team Cost",
     tagline: "The same core CMMS — without paying by the technician.",
     intro:
@@ -167,7 +167,7 @@ export const comparisons: Comparison[] = [
         { plan: "Essential", competitorPrice: "$24/user/mo", mainteneasePrice: "Starter: $49/mo (2 seats)" },
         { plan: "Premium", competitorPrice: "$55/user/mo", mainteneasePrice: "Pro: $129/mo (4 seats)" },
         { plan: "Professional", competitorPrice: "Custom quote", mainteneasePrice: "Business: $299/mo (4 seats)" },
-        { plan: "Enterprise", competitorPrice: "Custom quote", mainteneasePrice: "Business: $299/mo + $15/additional seat" },
+        { plan: "Enterprise", competitorPrice: "Custom quote", mainteneasePrice: "Business: $299/mo (4 seats) + $15/additional seat" },
       ],
     },
     competitorTiers: [
@@ -351,7 +351,7 @@ export const comparisons: Comparison[] = [
     dateModified: "2026-12-18",
     metaTitle: "MaintainX Alternative With Flat Monthly Pricing: MaintenEase vs MaintainX (2026)",
     metaDescription:
-      "MaintainX alternative with flat monthly pricing for small teams: MaintenEase $49, $129, and $299/month account plans with included seats—month-to-month, no annual contract.",
+      "MaintainX alternative with flat monthly pricing for small teams: MaintenEase Starter $49/month (2 seats), Pro $129/month (4 seats), and Business $299/month (4 seats)—month-to-month, no annual contract.",
     h1: "MaintainX Alternative With Flat Monthly Pricing: MaintenEase vs MaintainX (2026)",
     tagline: "Flat monthly account plans with included seats vs MaintainX per-user pricing.",
     directAnswer: {
@@ -498,9 +498,9 @@ export const comparisons: Comparison[] = [
     competitor: "Limble",
     competitorPlan: "Standard",
     competitorPricePerUser: null,
-    metaTitle: "Limble CMMS Pricing 2026 vs MaintenEase from $49",
+    metaTitle: "Limble CMMS Pricing 2026 vs MaintenEase from $49 (2 seats)",
     metaDescription:
-      "Limble quote-based CMMS pricing vs MaintenEase published plans from $49/mo with free onboarding. Compare team cost before you request a quote.",
+      "Limble quote-based CMMS pricing vs MaintenEase published plans from $49/mo (2 seats) with free onboarding. Compare team cost before you request a quote.",
     h1: "Limble Pricing 2026 vs MaintenEase: Real Team Cost",
     tagline: "Account and per-user pricing for preventive maintenance teams.",
     intro:
@@ -556,7 +556,7 @@ export const comparisons: Comparison[] = [
     competitorPricePerUser: null,
     metaTitle: "eMaint Pricing 2026 vs MaintenEase: Real Team Cost",
     metaDescription:
-      "eMaint quote-based CMMS tiers vs MaintenEase from $49/mo with free onboarding. Compare minimum users, modules, and total monthly cost.",
+      "eMaint quote-based CMMS tiers vs MaintenEase from $49/mo (2 seats) with free onboarding. Compare minimum users, modules, and total monthly cost.",
     h1: "eMaint Pricing vs MaintenEase",
     tagline: "Published account plans compared with configurable eMaint pricing.",
     intro:
