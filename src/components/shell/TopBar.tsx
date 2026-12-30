@@ -1,14 +1,24 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Bell, HelpCircle, Menu, Search, Settings } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { filterNavItems, type NavRole } from "./navConfig";
+import { currentNavHref, filterNavItems, type NavRole } from "./navConfig";
 import { useSubscription } from "@/hooks/useSubscription";
 import { resolvePageTitle } from "@/lib/pageTitle";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import BrandMark from "./BrandMark";
+import { aliveNav } from "./alive-nav";
+
+/** The phone menu's own moving pill, for as long as the menu is open. */
+function usePhonePill() {
+  const stop = React.useRef<(() => void) | undefined>();
+  return useCallback((nav: HTMLElement | null) => {
+    stop.current?.();
+    stop.current = nav ? aliveNav(nav) : undefined;
+  }, []);
+}
 
 interface TopBarProps {
   unreadCount: number;
@@ -27,6 +37,8 @@ const TopBar: React.FC<TopBarProps> = ({
   const { data: sub } = useSubscription();
   const role = (profile?.role ?? "viewer") as NavRole;
   const navItems = filterNavItems(role, sub);
+  const currentHref = currentNavHref(pathname, navItems);
+  const phonePill = usePhonePill();
 
   const pageTitle = resolvePageTitle(pathname);
 
@@ -39,7 +51,7 @@ const TopBar: React.FC<TopBarProps> = ({
     "icon-button h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
-    <header className="fixed top-0 right-0 left-0 lg:left-[240px] z-30 bg-card border-b border-border">
+    <header className="beside-rail fixed top-0 right-0 left-[var(--rail)] z-30 bg-card border-b border-border">
       <div className="flex items-center justify-between gap-3 h-14 px-3 md:px-6">
         {/* Left: mobile menu + where you are */}
         <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -56,20 +68,17 @@ const TopBar: React.FC<TopBarProps> = ({
               <div className="px-4 py-5 border-b border-sidebar-border">
                 <BrandMark tone="onInk" tagline="Facility management" />
               </div>
-              <nav className="py-3 px-2 overflow-y-auto h-[calc(100vh-100px)]">
+              <nav ref={phonePill} aria-label="Main" data-alive-nav="y" className="rail-nav py-3 px-[11px] overflow-y-auto h-[calc(100vh-100px)]">
+                <span data-alive="ghost" aria-hidden />
+                <span data-alive="pill" aria-hidden />
                 {navItems.map((item) => {
                   const Icon = item.icon;
-                  const active = pathname.startsWith(item.href);
                   return (
                     <button
                       key={item.href}
                       onClick={() => navigate(item.href)}
-                      className={cn(
-                        "relative w-full flex items-center gap-3 px-3 h-11 text-sm font-medium rounded-md transition-colors duration-150 my-px",
-                        active
-                          ? "bg-sidebar-accent text-white font-semibold before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-highlight"
-                          : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-white",
-                      )}
+                      aria-current={item.href === currentHref ? "page" : undefined}
+                      className="rail-link w-full flex items-center gap-3 px-3 h-11 text-sm font-medium rounded-md my-px"
                     >
                       <Icon className="h-[18px] w-[18px]" />
                       <span className="flex-1 text-left">{item.label}</span>

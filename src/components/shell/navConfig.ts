@@ -29,6 +29,7 @@ export const NAV_ITEMS: NavItem[] = [
  { label: "Calendar", href: "/calendar", icon: Calendar, code: "CAL", group: "Main" },
  { label: "PM Checklists", href: "/checklists", icon: ClipboardList, code: "PM", group: "Main" },
  { label: "Maintenance", href: "/maintenance", icon: Wrench, code: "MNT", group: "Main" },
+ { label: "Scan", href: "/scan", icon: ScanLine, code: "SCN", group: "Main", feature: "mobile_pwa_offline" },
  { label: "Assets", href: "/assets", icon: Package, code: "AST", group: "Things" },
  { label: "Locations", href: "/locations", icon: Building, code: "LOC", group: "Things" },
  { label: "Team", href: "/team", icon: Users, code: "TM", group: "People" },
@@ -40,7 +41,6 @@ export const NAV_ITEMS: NavItem[] = [
  { label: "Parts", href: "/parts", icon: Boxes, code: "PRT", group: "More", feature: "parts_inventory" },
  { label: "Purchasing", href: "/purchasing", icon: ShoppingCart, code: "PO", group: "More", feature: "purchasing" },
  { label: "Failure codes", href: "/maintenance-codes", icon: Tags, code: "COD", group: "More", feature: "failure_downtime_codes" },
- { label: "Scan", href: "/scan", icon: ScanLine, code: "SCN", group: "Main", feature: "mobile_pwa_offline" },
  { label: "Documents", href: "/onboarding/documents", icon: FileStack, code: "DOC", group: "More", hideForRoles: ["technician"] },
  { label: "Power Usage", href: "/power-usage", icon: Gauge, code: "PWR", group: "More" },
  { label: "Assistant", href: "/assistant", icon: Bot, code: "AI", group: "More" },
@@ -75,4 +75,12 @@ export function isNavItemVisible(
 
 export function filterNavItems(role: NavRole, subscription: SubscriptionSnapshot): NavItem[] {
   return NAV_ITEMS.filter((item) => isNavItemVisible(item, role, subscription));
+}
+
+/** The one link that stands for this page: the closest match, so "/checklists/due" is not also "/checklists". */
+export function currentNavHref(pathname: string, items: Pick<NavItem, "href">[]): string | undefined {
+  return items
+    .map((item) => item.href)
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
 }

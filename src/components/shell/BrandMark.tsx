@@ -8,6 +8,8 @@ interface BrandMarkProps {
   /** Second line under the wordmark. */
   tagline?: string;
   className?: string;
+  /** Extra class for the words beside the tag, so the rail can fade them. */
+  wordClassName?: string;
 }
 
 /**
@@ -15,7 +17,7 @@ interface BrandMarkProps {
  * The single place the brand is drawn, so the rail, the mobile drawer and
  * the marketing header cannot drift apart.
  */
-const BrandMark: React.FC<BrandMarkProps> = ({ tone = "onSurface", tagline, className }) => (
+const BrandMark: React.FC<BrandMarkProps> = ({ tone = "onSurface", tagline, className, wordClassName }) => (
   <span className={cn("inline-flex items-center gap-2.5", className)}>
     <span
       aria-hidden
@@ -23,7 +25,7 @@ const BrandMark: React.FC<BrandMarkProps> = ({ tone = "onSurface", tagline, clas
     >
       <Wrench className="h-[18px] w-[18px]" strokeWidth={2.25} />
     </span>
-    <span className="flex min-w-0 flex-col leading-none">
+    <span className={cn("flex min-w-0 flex-col leading-none", wordClassName)}>
       <span
         className={cn(
           "font-display text-xl font-bold leading-none",

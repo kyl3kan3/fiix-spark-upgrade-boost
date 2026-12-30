@@ -1,0 +1,61 @@
+/* The nav rail: an ink plate that folds to a strip of icons. Tokens come from index.css. */
+[data-rail] { --rail: 0px; }
+@media (min-width: 1024px) {
+  [data-rail="open"] { --rail: 240px; }
+  [data-rail="shut"] { --rail: 64px; }
+}
+[data-rail] :is(.rail, .beside-rail) { transition: width .28s cubic-bezier(.22, 1, .36, 1), padding-left .28s cubic-bezier(.22, 1, .36, 1), left .28s cubic-bezier(.22, 1, .36, 1); }
+.rail { width: var(--rail); }
+
+/* The current page is a raised plate with the signal-yellow tick. Both stretch on the way to the next one. */
+.rail-nav {
+  --alive-radius: 6px;
+  --alive-inset: 11px;
+  --alive-pill: hsl(var(--sidebar-accent));
+  --alive-pill-moving: hsl(208 16% 24%);
+  --alive-rim: inset 0 0 0 1px hsl(0 0% 100% / .07), inset 0 1px 0 hsl(0 0% 100% / .1);
+  --alive-rim-moving: inset 0 0 0 1px hsl(0 0% 100% / .2), inset 0 1px 0 hsl(0 0% 100% / .32);
+  --alive-ghost: hsl(var(--sidebar-accent) / .6);
+}
+.rail-nav > [data-alive="pill"]::before { content: ""; position: absolute; inset: 6px auto 6px 0; width: 3px; border-radius: 99px; background: hsl(var(--highlight)); }
+.rail-link { position: relative; z-index: 1; color: hsl(var(--sidebar-foreground)); white-space: nowrap; transition: color .15s; }
+.rail-link:is(:hover, [aria-current], [data-alive-on]) { color: #fff; }
+.rail-link:is([aria-current], [data-alive-on]) { font-weight: 600; }
+.rail-nav[data-alive-pressed] .rail-link[aria-current] { color: hsl(var(--sidebar-foreground)); font-weight: 500; }
+.rail-nav:not([data-alive-ready]) .rail-link[aria-current] { background: hsl(var(--sidebar-accent)); }
+[data-alive-label] { --alive-label: hsl(var(--card)); --alive-label-ink: hsl(var(--card-foreground)); border-radius: 6px; }
+
+/* Folding: words leave first and arrive last, and every icon keeps its place. */
+.rail-word { white-space: nowrap; transition: opacity .16s ease-out .08s; }
+.rail-group { position: relative; }
+.rail-group::after { content: ""; position: absolute; top: 50%; left: 12px; width: 18px; height: 1px; background: hsl(var(--sidebar-foreground) / .25); opacity: 0; transition: opacity .2s; }
+[data-rail="shut"] {
+  & .rail-word { opacity: 0; transition: opacity .08s ease-out; }
+  & .rail-group::after { opacity: 1; }
+  & .rail-nav { scrollbar-width: none; }
+  & .rail-pair { flex-direction: column; }
+  & .rail-pair > button { flex: none; }
+  & .rail-pair .rail-word { display: none; }
+  & .rail-toggle svg { rotate: 180deg; }
+}
+.rail-toggle { transition: scale .15s cubic-bezier(.22, 1, .36, 1); }
+.rail-toggle::after { content: ""; position: absolute; inset: -8px; }
+.rail-toggle:hover { scale: 1.08; }
+.rail-toggle:active { scale: .96; }
+.rail-toggle svg { transition: rotate .28s cubic-bezier(.22, 1, .36, 1); }
+
+/* The phone bar: only the tick moves. */
+.phone-bar { --alive-pill: none; --alive-rim: none; --alive-ghost: none; }
+.phone-bar > [data-alive="pill"]::before { content: ""; position: absolute; inset: 0 12px auto; height: 3px; border-radius: 0 0 99px 99px; background: hsl(var(--highlight)); }
+.phone-bar .phone-link:is([aria-current], [data-alive-on]) { color: hsl(var(--foreground)); }
+.phone-bar[data-alive-pressed] .phone-link[aria-current] { color: hsl(var(--muted-foreground)); }
+
+/* Light and dark spread from the button that was pressed (see revealTheme.ts). */
+:root[data-theme-reveal]::view-transition-group(root) { animation: none; }
+:root[data-theme-reveal]::view-transition-old(root) { animation: none; }
+:root[data-theme-reveal]::view-transition-new(root) { animation: theme-reveal .45s cubic-bezier(.4, 0, .2, 1); mix-blend-mode: normal; }
+@keyframes theme-reveal { from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); } to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rail] :is(.rail, .beside-rail), .rail-word, [data-rail="shut"] .rail-word, .rail-group::after, .rail-toggle, .rail-toggle svg { transition: none; }
+}

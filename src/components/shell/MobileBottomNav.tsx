@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { NavLink } from "react-router-dom";
 import { LayoutDashboard, ClipboardList, ClipboardCheck, Calendar, BarChart3, Menu, Package } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TIER_FEATURES, useSubscription } from "@/hooks/useSubscription";
+import { aliveNav } from "./alive-nav";
 
 interface Props {
  onOpenMenu: () => void;
@@ -28,6 +29,8 @@ const MobileBottomNav: React.FC<Props> = ({ onOpenMenu }) => {
      : []),
  ];
  const navColumns = items.length + 1;
+ const bar = useRef<HTMLDivElement>(null);
+ useLayoutEffect(() => aliveNav(bar.current!, { items: ".phone-link", memory: "phone-bar" }), []);
 
  const cell =
  "relative flex flex-col items-center justify-center gap-1 pt-2.5 pb-1.5 px-0.5 text-center text-[11px] font-semibold leading-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
@@ -35,23 +38,20 @@ const MobileBottomNav: React.FC<Props> = ({ onOpenMenu }) => {
  return (
  <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-card border-t border-border pb-safe">
  <div
-   className="grid"
+   ref={bar}
+   data-alive-nav="x"
+   className="phone-bar grid"
    style={{ gridTemplateColumns: `repeat(${navColumns}, minmax(0, 1fr))` }}
  >
+ <span data-alive="ghost" aria-hidden />
+ <span data-alive="pill" aria-hidden />
  {items.map((it) => {
  const Icon = it.icon;
  return (
  <NavLink
  key={it.href}
  to={it.href}
- className={({ isActive }) =>
- cn(
- cell,
- isActive
- ? "text-foreground before:absolute before:top-0 before:left-3 before:right-3 before:h-[3px] before:rounded-b-full before:bg-highlight"
- : "text-muted-foreground hover:text-foreground"
- )
- }
+ className={cn("phone-link", cell, "text-muted-foreground hover:text-foreground")}
  >
  {({ isActive }) => (
  <>
