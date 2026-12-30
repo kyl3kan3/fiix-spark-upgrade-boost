@@ -9,6 +9,7 @@
  */
 const REACH = 88; // how far, in px, the swell spreads from the pointer
 const GIVE_UP = 8000; // a press that never became a page change lets go of the pill
+let slid = -Infinity; // when a finger sliding along the closed rail last opened a link
 
 type Edges = [start: number, end: number];
 type Left = { edges: Edges; scroll: number; pointer: number | null; at: number };
@@ -157,6 +158,7 @@ export function aliveNav(root: HTMLElement, { items = "a[href], button", current
   listenFor("pointermove", (e) => { if ((e.pointerType !== "touch" || finger) && railShut()) track(e.clientY); });
   listenFor("pointerleave", rest);
   listenFor("pointerdown", (e) => {
+    slid = -Infinity;
     if (e.pointerType !== "touch" || !root.hasAttribute("data-alive-slide")) return;
     finger = itemFrom(e.target);
     track(e.clientY);
@@ -166,8 +168,16 @@ export function aliveNav(root: HTMLElement, { items = "a[href], button", current
     finger = null;
     if (!from) return;
     rest();
-    if (to && to !== from) to.click();
+    if (!to || to === from) return;
+    to.click();
+    slid = performance.now();
   });
+  // The browser may still count a very short slide as a tap on the link where it began.
+  root.addEventListener("click", (e) => {
+    if (!e.isTrusted || performance.now() - slid > 500) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, { capture: true, signal: listen.signal });
   listenFor("pointercancel", () => { finger = null; rest(); });
   listenFor("focusin", (e) => {
     const el = itemFrom(e.target);
