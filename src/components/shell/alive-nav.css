@@ -1,0 +1,66 @@
+/* alive-nav: the menu moves with you. The --alive-* looks are set where the menu lives. */
+@property --alive-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --alive-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+[data-alive-nav] {
+  --alive-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --alive-lead: 0.17s;
+  --alive-lag: 0.34s;
+  position: relative;
+}
+[data-alive-nav] > [data-alive] {
+  position: absolute;
+  z-index: 0;
+  border-radius: var(--alive-radius, 10px);
+  pointer-events: none;
+  /* The edge in front moves first and the other one catches up: that is the stretch. */
+  transition: --alive-start var(--alive-lag) var(--alive-ease), --alive-end var(--alive-lead) var(--alive-ease), opacity 0.16s ease-out, background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+[data-alive-nav] > [data-alive][data-back] { transition-duration: var(--alive-lead), var(--alive-lag), 0.16s, 0.2s, 0.2s; }
+[data-alive-nav] > [data-alive][data-still] { transition: none; }
+[data-alive-nav="y"] > [data-alive] { inset-inline: var(--alive-inset, 0px); top: 0; height: calc(var(--alive-end) - var(--alive-start)); translate: 0 var(--alive-start); }
+[data-alive-nav="x"] > [data-alive] { inset-block: var(--alive-inset, 0px); left: 0; width: calc(var(--alive-end) - var(--alive-start)); translate: var(--alive-start) 0; }
+
+[data-alive="pill"] { background: var(--alive-pill); box-shadow: var(--alive-rim); }
+[data-alive="pill"][data-moving] { background: var(--alive-pill-moving, var(--alive-pill)); box-shadow: var(--alive-rim-moving, var(--alive-rim)); }
+[data-alive="ghost"] { background: var(--alive-ghost); }
+[data-alive="pill"][data-hidden], [data-alive="ghost"]:not([data-shown]) { opacity: 0; }
+/* Until the script runs, the current link shows its own plain highlight. */
+[data-alive-nav]:not([data-alive-ready]) > [data-alive] { display: none; }
+
+/* ---------- A closed rail: icons swell under the pointer, one label follows ---------- */
+[data-alive-slide] { touch-action: none; }
+[data-rail="shut"] [data-alive-nav] svg { scale: calc(1 + 0.42 * var(--alive-swell, 0)); transition: scale 0.12s ease-out; }
+[data-alive-label] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--alive-label, #fff);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 6px 20px rgb(0 0 0 / 0.24);
+  color: var(--alive-label-ink, #111113);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: calc(var(--alive-x, 0px) + 12px) calc(var(--alive-y, 0px) - 50%);
+  transition: opacity 0.12s ease-out, translate 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-alive-label][data-shown] { opacity: 1; }
+[data-alive-label][data-still] { transition: opacity 0.12s ease-out; }
+[data-alive-label] b { min-width: 18px; padding: 0 5px; border-radius: 9px; background: rgb(0 0 0 / 0.08); font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-alive-nav] > [data-alive], [data-alive-label], [data-rail="shut"] [data-alive-nav] svg { transition: none; }
+  [data-rail="shut"] [data-alive-nav] svg { scale: none; }
+}
+@media (forced-colors: active) {
+  [data-alive="pill"] { border: 1px solid Highlight; }
+}

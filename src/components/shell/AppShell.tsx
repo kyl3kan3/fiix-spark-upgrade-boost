@@ -14,10 +14,28 @@ interface AppShellProps {
  children: React.ReactNode;
 }
 
+const RAIL_KEY = "rail";
+const readRailShut = () => {
+ try {
+ return localStorage.getItem(RAIL_KEY) === "shut";
+ } catch {
+ return false;
+ }
+};
+
 const AppShell: React.FC<AppShellProps> = ({ children }) => {
  const [unreadCount, setUnreadCount] = useState(0);
  const [paletteOpen, setPaletteOpen] = useState(false);
  const [notificationsOpen, setNotificationsOpen] = useState(false);
+ const [railShut, setRailShut] = useState(readRailShut);
+ const toggleRail = () => {
+ try {
+ localStorage.setItem(RAIL_KEY, railShut ? "open" : "shut");
+ } catch {
+ // Private browsing: the rail still folds, it just isn't remembered.
+ }
+ setRailShut(!railShut);
+ };
 
  useEffect(() => {
  (async () => {
@@ -43,11 +61,11 @@ const AppShell: React.FC<AppShellProps> = ({ children }) => {
  }, []);
 
  return (
- <div className="flex min-h-screen w-full bg-background text-foreground">
+ <div data-rail={railShut ? "shut" : "open"} className="flex min-h-screen w-full bg-background text-foreground">
  <AppDocumentTitle />
- <IconRail onOpenPalette={() => setPaletteOpen(true)} />
+ <IconRail shut={railShut} onToggle={toggleRail} />
 
- <div className="flex flex-col flex-1 min-w-0 relative lg:pl-[240px]">
+ <div className="beside-rail flex flex-col flex-1 min-w-0 relative pl-[var(--rail)]">
  <TopBar
  unreadCount={unreadCount}
  onToggleNotifications={() => setNotificationsOpen((o) => !o)}
