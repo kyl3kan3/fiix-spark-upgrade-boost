@@ -12,10 +12,16 @@ import AuthLoader from "./AuthLoader";
 import { AUTH_STORAGE_KEYS } from "@/constants/authConstants";
 import { getStorageItem, removeStorageItem, setStorageItem } from "@/utils/storageUtils";
 
+/** Invitation links and `?signup=true` open on Create Account; everything else opens on Log In. */
+const opensOnSignUp = (search: string) => {
+ const params = new URLSearchParams(search);
+ return params.get("signup") === "true" || !!params.get("token");
+};
+
 export const AuthContainer: React.FC = () => {
  const location = useLocation();
  const navigate = useNavigate();
- const [isSignUp, setIsSignUp] = useState(false);
+ const [isSignUp, setIsSignUp] = useState(() => opensOnSignUp(location.search));
  const { isAuthenticated, isLoading } = useAuth();
  const { error, handleError, clearError } = useAuthErrorHandler();
  const { redirectToDashboard } = useAuthNavigation();
@@ -38,6 +44,12 @@ export const AuthContainer: React.FC = () => {
  }
  }, [isAuthenticated, isLoading, navigate, location.search, location.state]);
 
+ // A new navigation picks the starting tab; after that the visitor's own choice stands.
+ useEffect(() => {
+ setIsSignUp(opensOnSignUp(location.search));
+ clearError();
+ }, [location.key, location.search, clearError]);
+
  // Check for stored auth errors
  useEffect(() => {
     const storedError = getStorageItem(AUTH_STORAGE_KEYS.AUTH_ERROR);
@@ -47,17 +59,11 @@ export const AuthContainer: React.FC = () => {
  }
  }, [handleError]);
 
- // Check if we should default to signup mode
- useEffect(() => {
- const params = new URLSearchParams(location.search);
- if (params.get("signup") === "true") {
- setIsSignUp(true);
- }
-
  // Handle invitation token from email link
- const token = params.get("token");
+ const inviteToken = new URLSearchParams(location.search).get("token");
+ useEffect(() => {
+ const token = inviteToken;
  if (token) {
- setIsSignUp(true);
       setStorageItem("pending_invite_token", token);
  (async () => {
  const { data: invitations } = await supabase
@@ -103,9 +109,7 @@ export const AuthContainer: React.FC = () => {
           );
  })();
  }
-
- clearError();
- }, [location, clearError]);
+ }, [inviteToken]);
 
  const handleToggleMode = () => {
  setIsSignUp(!isSignUp);

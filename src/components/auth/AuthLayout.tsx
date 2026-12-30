@@ -41,17 +41,17 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
       </div>
 
       {/* Right side: Auth form */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 md:p-12 bg-card relative overflow-y-auto">
+      <div className="flex-1 min-h-0 flex flex-col items-center p-6 md:p-12 bg-card overflow-y-auto">
         {/* Mobile brand header */}
         <Link
           to="/"
           aria-label="MaintenEase home"
-          className="md:hidden absolute top-6 left-6"
+          className="md:hidden self-start shrink-0"
         >
           <BrandMark />
         </Link>
 
-        <div className="w-full max-w-md mt-14 md:mt-0 space-y-8">
+        <div className="w-full max-w-md my-auto pt-8 md:pt-0 space-y-8">
           {children}
         </div>
       </div>

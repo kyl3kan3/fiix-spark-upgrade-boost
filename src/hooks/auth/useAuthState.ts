@@ -18,13 +18,13 @@ export function useAuthState() {
   const subscriptionRef = useRef<{ unsubscribe: () => void } | null>(null);
   const bootstrapAlive = useRef(true);
 
-  const handleError = (errorMessage: string) => {
+  const handleError = useCallback((errorMessage: string) => {
     setError(errorMessage);
-  };
+  }, []);
 
-  const clearError = () => {
+  const clearError = useCallback(() => {
     setError(null);
-  };
+  }, []);
 
   const applySession = useCallback((nextSession: Session | null) => {
     setSession(nextSession);
@@ -33,7 +33,7 @@ export function useAuthState() {
     if (nextSession) {
       clearError();
     }
-  }, []);
+  }, [clearError]);
 
   const logout = async () => {
     try {
@@ -103,7 +103,7 @@ export function useAuthState() {
         setIsLoading(false);
       }
     }
-  }, [applySession]);
+  }, [applySession, handleError]);
 
   useEffect(() => {
     bootstrapAlive.current = true;
