@@ -25,6 +25,8 @@ type Options = {
 };
 
 export function aliveNav(root: HTMLElement, { items = "a[href], button", current = '[aria-current]:not([aria-current="false"])', label = null, memory }: Options = {}) {
+  // Only decoration: a browser without this keeps the menu it had.
+  if (!("ResizeObserver" in window)) return () => {};
   const across = root.dataset.aliveNav === "x";
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const part = (name: string) => root.querySelector<HTMLElement>(`:scope > [data-alive="${name}"]`)!;
@@ -68,6 +70,8 @@ export function aliveNav(root: HTMLElement, { items = "a[href], button", current
       return;
     }
     const slides = !still && !!on && el !== on;
+    if (on) room.unobserve(on);
+    room.observe(el!);
     const moved = place(pill, box, !slides);
     delete pill.dataset.hidden;
     // A row wider than the screen keeps the chosen link in view.
@@ -191,11 +195,11 @@ export function aliveNav(root: HTMLElement, { items = "a[href], button", current
     else if (on) place(pill, edges(on), true); // links arrived above it
   });
   marks.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
-  // Closing the rail or opening the phone menu changes the room, not the choice.
+  // Closing the rail, opening the phone menu or a late font changes the room, not the choice.
   const room = new ResizeObserver(() => {
     // With nothing to scroll, a finger can slide along the closed rail.
     root.toggleAttribute("data-alive-slide", railShut() && root.scrollHeight <= root.clientHeight + 1);
-    if (on) place(pill, edges(on), true);
+    if (on) place(pill, edges(on), !("moving" in pill.dataset));
     else sync(true);
   });
   room.observe(root);

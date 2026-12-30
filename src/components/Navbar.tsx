@@ -1,10 +1,21 @@
 
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { Button } from "@/components/ui/button";
 import { Menu, X, User } from "lucide-react";
 import BrandMark from "@/components/shell/BrandMark";
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { shouldDeferAuthBootstrap } from '@/lib/deferAuthBootstrap';
+import { aliveMenu } from '@/components/nav/alive-menu';
+import '@/components/nav/alive-menu.css';
+
+/** One pill that moves along the menu, for as long as the menu is on the page. */
+function useMenuPill() {
+  const stop = useRef<(() => void) | undefined>();
+  return useCallback((menu: HTMLElement | null) => {
+    stop.current?.();
+    stop.current = menu ? aliveMenu(menu, 'a[data-page]') : undefined;
+  }, []);
+}
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -63,7 +74,10 @@ const Navbar = () => {
   const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
 
   const navLinkClass =
-    "inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted rounded-md px-3 py-2 transition-colors duration-150";
+    "inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground aria-[current]:text-foreground rounded-md px-3 py-2 transition-colors duration-150";
+  const current = (to: string) => (pathname === to || pathname.startsWith(`${to}/`) ? 'page' : undefined);
+  const desktopPill = useMenuPill();
+  const phonePill = useMenuPill();
 
   return (
     <nav
@@ -78,13 +92,13 @@ const Navbar = () => {
 
         {/* Desktop Navigation */}
         <div className="hidden lg:flex items-center gap-8">
-          <div className="flex items-center gap-1">
-            <Link to="/solutions" className={navLinkClass}>Solutions</Link>
-            <Link to="/templates" className={navLinkClass}>Templates</Link>
-            <Link to="/mcp" className={navLinkClass}>MCP</Link>
-            <Link to="/features" className={navLinkClass}>Features</Link>
-            <Link to="/pricing" className={navLinkClass}>Pricing</Link>
-            <Link to="/blog" className={navLinkClass}>Blog</Link>
+          <div ref={desktopPill} className="site-links flex items-center gap-1">
+            <Link to="/solutions" data-page aria-current={current("/solutions")} className={navLinkClass}>Solutions</Link>
+            <Link to="/templates" data-page aria-current={current("/templates")} className={navLinkClass}>Templates</Link>
+            <Link to="/mcp" data-page aria-current={current("/mcp")} className={navLinkClass}>MCP</Link>
+            <Link to="/features" data-page aria-current={current("/features")} className={navLinkClass}>Features</Link>
+            <Link to="/pricing" data-page aria-current={current("/pricing")} className={navLinkClass}>Pricing</Link>
+            <Link to="/blog" data-page aria-current={current("/blog")} className={navLinkClass}>Blog</Link>
           </div>
           <div className="flex items-center gap-3">
             {isLoggedIn ? (
@@ -129,14 +143,14 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto bg-card absolute left-0 right-0 w-full p-4 shadow-lg border-t border-border">
-          <div className="flex flex-col space-y-1">
-            <a href="/solutions" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Solutions</a>
-            <a href="/templates" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Templates</a>
-            <a href="/mcp" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">MCP</a>
-            <a href="/features" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Features</a>
-            <a href="/pricing" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Pricing</a>
-            <a href="/blog" className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Blog</a>
+        <div className="phone-menu lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto bg-card absolute left-0 right-0 w-full p-4 shadow-lg border-t border-border">
+          <div ref={phonePill} className="site-links phone-links flex flex-col space-y-1">
+            <a href="/solutions" data-page aria-current={current("/solutions")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Solutions</a>
+            <a href="/templates" data-page aria-current={current("/templates")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Templates</a>
+            <a href="/mcp" data-page aria-current={current("/mcp")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">MCP</a>
+            <a href="/features" data-page aria-current={current("/features")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Features</a>
+            <a href="/pricing" data-page aria-current={current("/pricing")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Pricing</a>
+            <a href="/blog" data-page aria-current={current("/blog")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Blog</a>
             <div className="flex flex-col gap-2 pt-3">
               {isLoggedIn ? (
                 <>
