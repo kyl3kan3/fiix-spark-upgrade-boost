@@ -29,6 +29,7 @@
 [data-alive-nav]:not([data-alive-ready]) > [data-alive] { display: none; }
 
 /* ---------- A closed rail: icons swell under the pointer, one label follows ---------- */
+[data-alive-slide] { touch-action: none; }
 [data-rail="shut"] [data-alive-nav] svg { scale: calc(1 + 0.42 * var(--alive-swell, 0)); transition: scale 0.12s ease-out; }
 [data-alive-label] {
   position: fixed;

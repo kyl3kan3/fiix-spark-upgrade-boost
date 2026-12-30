@@ -26,6 +26,7 @@ type Options = {
 
 export function aliveNav(root: HTMLElement, { items = "a[href], button", current = '[aria-current]:not([aria-current="false"])', label = null, memory }: Options = {}) {
   const across = root.dataset.aliveNav === "x";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const part = (name: string) => root.querySelector<HTMLElement>(`:scope > [data-alive="${name}"]`)!;
   const pill = part("pill");
   const ghost = part("ghost");
@@ -69,6 +70,8 @@ export function aliveNav(root: HTMLElement, { items = "a[href], button", current
     const slides = !still && !!on && el !== on;
     const moved = place(pill, box, !slides);
     delete pill.dataset.hidden;
+    // A row wider than the screen keeps the chosen link in view.
+    if (across && root.scrollWidth > root.clientWidth) root.scrollTo({ left: (box[0] + box[1] - root.clientWidth) / 2, behavior: slides && !calm.matches ? "smooth" : "instant" });
     if (slides && moved) {
       pill.dataset.moving = "";
       clearTimeout(landing);
@@ -150,7 +153,7 @@ export function aliveNav(root: HTMLElement, { items = "a[href], button", current
   listenFor("pointermove", (e) => { if ((e.pointerType !== "touch" || finger) && railShut()) track(e.clientY); });
   listenFor("pointerleave", rest);
   listenFor("pointerdown", (e) => {
-    if (e.pointerType !== "touch" || !railShut() || root.scrollHeight > root.clientHeight + 1) return;
+    if (e.pointerType !== "touch" || !root.hasAttribute("data-alive-slide")) return;
     finger = itemFrom(e.target);
     track(e.clientY);
   });
@@ -189,7 +192,12 @@ export function aliveNav(root: HTMLElement, { items = "a[href], button", current
   });
   marks.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current"] });
   // Closing the rail or opening the phone menu changes the room, not the choice.
-  const room = new ResizeObserver(() => { if (on) place(pill, edges(on), true); else sync(true); });
+  const room = new ResizeObserver(() => {
+    // With nothing to scroll, a finger can slide along the closed rail.
+    root.toggleAttribute("data-alive-slide", railShut() && root.scrollHeight <= root.clientHeight + 1);
+    if (on) place(pill, edges(on), true);
+    else sync(true);
+  });
   room.observe(root);
 
   root.dataset.aliveReady = "";
