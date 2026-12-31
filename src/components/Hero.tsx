@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CalendarDays, MapPin, User } from "lucide-react";
 import { SIGNUP_PATH } from "@/data/signupRoute";
@@ -61,6 +61,13 @@ const Hero = () => {
                 <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
+            <Link
+              to="/mcp"
+              className="mt-5 inline-flex min-h-11 items-center gap-3 rounded-lg border border-sidebar-foreground/30 bg-sidebar-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-sidebar-border focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              Connect ChatGPT & Claude with MCP
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </Link>
           </div>
 
           {/* A work queue, drawn the way the app draws it. Decorative. */}

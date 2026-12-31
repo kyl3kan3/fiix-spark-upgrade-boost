@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 const EXPLORE_LINKS = [
+  { href: "/mcp", label: "AI integrations (MCP)", blurb: "Connect ChatGPT and Claude to your maintenance tools." },
   { href: "/features", label: "CMMS features", blurb: "Work orders, assets, PM schedules, and mobile access." },
   { href: "/solutions", label: "Solutions by industry", blurb: "Facility, fleet, preventive maintenance, and request portals." },
   { href: "/pricing", label: "Pricing", blurb: "Starter $49/month (2 seats), Pro $129/month (4 seats), and Business $299/month (4 seats + $15/month per extra seat)." },
@@ -26,10 +27,6 @@ const HomeExploreSection = () => (
       </ul>
       <p className="mt-8 text-center text-sm text-muted-foreground">
         Also:{" "}
-        <Link to="/mcp" className="font-medium text-primary hover:underline">
-          MCP server for AI clients
-        </Link>
-        {" · "}
         <Link to="/tools/mtbf-calculator" className="font-medium text-primary hover:underline">
           MTBF calculator
         </Link>

@@ -39,6 +39,7 @@ p === "/editorial-policy" ||
       <span className="hidden sm:inline">·</span>
       <Link to="/sitemap" className="hover:text-foreground transition-colors">Sitemap</Link>
       <Link to="/support" className="hover:text-foreground transition-colors">Support</Link>
+      <Link to="/mcp" className="hover:text-foreground transition-colors">AI integrations (MCP)</Link>
       <Link to="/about" className="hover:text-foreground transition-colors">About</Link>
       <span className="hidden sm:inline">·</span>
       <a href="https://decent4.com/" className="hover:text-foreground transition-colors">Built by Decent4</a>
@@ -62,7 +63,7 @@ p === "/editorial-policy" ||
  links: [
  { label: "Glossary", to: "/learn" },
  { label: "Free Templates", to: "/templates" },
- { label: "MaintenEase MCP server", to: "/mcp" },
+ { label: "AI integrations (MCP)", to: "/mcp" },
  { label: "Solutions", to: "/solutions" },
  { label: "Maintenance Simplified", to: "/maintenance-simplified" },
  { label: "Compare CMMS", to: "/compare" },

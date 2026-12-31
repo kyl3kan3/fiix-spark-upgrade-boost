@@ -9,9 +9,9 @@ const SiteIndexLinks = () => (
   <section aria-label="Explore MaintenEase" className="border-t border-border bg-muted/30 py-16">
     <div className="container mx-auto px-4 space-y-12">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-xl font-semibold text-foreground">MaintenEase MCP</h2>
+        <h2 className="text-xl font-semibold text-foreground">AI integrations (MCP)</h2>
         <Link to="/mcp" className="font-semibold text-primary hover:underline">
-          MCP server
+          Connect ChatGPT & Claude
         </Link>
       </div>
 

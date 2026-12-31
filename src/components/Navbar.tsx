@@ -87,7 +87,7 @@ const Navbar = () => {
     >
       <div className="container mx-auto px-4 max-w-7xl flex justify-between items-center gap-3">
         <Link to="/" aria-label="MaintenEase home" className="flex items-center gap-2 min-w-0 shrink">
-          <BrandMark />
+          <BrandMark wordClassName="[&>span]:text-lg lg:[&>span]:text-xl" />
         </Link>
 
         {/* Desktop Navigation */}
@@ -95,7 +95,7 @@ const Navbar = () => {
           <div ref={desktopPill} className="site-links flex items-center gap-1">
             <Link to="/solutions" data-page aria-current={current("/solutions")} className={navLinkClass}>Solutions</Link>
             <Link to="/templates" data-page aria-current={current("/templates")} className={navLinkClass}>Templates</Link>
-            <Link to="/mcp" data-page aria-current={current("/mcp")} className={navLinkClass}>MCP</Link>
+            <Link to="/mcp" data-page aria-current={current("/mcp")} className={navLinkClass}>AI & MCP</Link>
             <Link to="/features" data-page aria-current={current("/features")} className={navLinkClass}>Features</Link>
             <Link to="/pricing" data-page aria-current={current("/pricing")} className={navLinkClass}>Pricing</Link>
             <Link to="/blog" data-page aria-current={current("/blog")} className={navLinkClass}>Blog</Link>
@@ -130,6 +130,15 @@ const Navbar = () => {
           </div>
         </div>
 
+        <Link
+          to="/mcp"
+          aria-label="AI integrations (MCP)"
+          aria-current={current("/mcp")}
+          className="ml-auto inline-flex min-h-10 shrink-0 items-center rounded-md border border-primary/30 bg-primary/10 px-2 text-xs font-semibold text-primary lg:hidden"
+        >
+          AI / MCP
+        </Link>
+
         {/* Mobile Menu Button */}
         <button
           className="icon-button flex items-center justify-center lg:hidden text-foreground shrink-0 -mr-1 p-1 rounded-md hover:bg-muted"
@@ -147,7 +156,7 @@ const Navbar = () => {
           <div ref={phonePill} className="site-links phone-links flex flex-col space-y-1">
             <a href="/solutions" data-page aria-current={current("/solutions")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Solutions</a>
             <a href="/templates" data-page aria-current={current("/templates")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Templates</a>
-            <a href="/mcp" data-page aria-current={current("/mcp")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">MCP</a>
+            <a href="/mcp" data-page aria-current={current("/mcp")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">AI integrations (MCP)</a>
             <a href="/features" data-page aria-current={current("/features")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Features</a>
             <a href="/pricing" data-page aria-current={current("/pricing")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Pricing</a>
             <a href="/blog" data-page aria-current={current("/blog")} className="flex items-center text-foreground font-medium py-3 border-b border-border text-sm">Blog</a>
