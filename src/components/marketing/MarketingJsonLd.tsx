@@ -8,8 +8,11 @@ import {
 } from "@/data/productCatalog";
 
 /**
- * Renders sitewide Organization + WebSite structured data so every marketing
- * page emits rich-result signals for crawlers, not just the static index.html.
+ * Emits Organization, WebSite, Brand, BreadcrumbList, and (off-home) WebPage JSON-LD
+ * via react-helmet-async on marketing routes. Static index.html also includes
+ * Organization/WebSite on "/"; this component renders those types on every route,
+ * including home. Navigating away from "/" removes the static data-ld-home scripts
+ * so client-side transitions do not leave duplicate Organization/WebSite nodes.
  */
  export default function MarketingJsonLd() {
  const { pathname } = useLocation();

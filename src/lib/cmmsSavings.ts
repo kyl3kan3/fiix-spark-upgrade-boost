@@ -3,7 +3,7 @@
  *
  * Public competitor per-user prices come from src/data/comparisons.ts (the same
  * figures, with the same "publicly listed 2026 tiers, illustrative" caveat,
- * used by FlatFeeAdvantage and the /compare pages) so every surface tells one
+ * used by CostCalculatorPage and the /compare pages) so every surface tells one
  * consistent story. Quote-only vendors are excluded. Deliberately honest: some per-seat rivals cost less at
  * certain team sizes, so savings go negative and the UI shows it alongside
  * each rival's crossover team size.
