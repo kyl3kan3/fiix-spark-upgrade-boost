@@ -507,6 +507,7 @@ const staticRoutes: Route[] = [
               .join(", ")}.`,
         ).join(" "),
       },
+      { heading: SMALL_BUSINESS_CMMS_FAQS[0].q, body: SMALL_BUSINESS_CMMS_FAQS[0].a },
       { heading: SMALL_BUSINESS_COST_EXAMPLE.heading, body: SMALL_BUSINESS_COST_EXAMPLE.body },
       ...SMALL_BUSINESS_CMMS_OPTIONS.map((option) => ({
         heading: option.name,

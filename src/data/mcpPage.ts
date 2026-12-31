@@ -2,7 +2,7 @@ export const MCP_PAGE = {
   metaTitle: "MaintenEase MCP Server for ChatGPT & Claude",
   metaDescription:
     "Connect ChatGPT, Claude, and compatible AI clients to MaintenEase through an OAuth-secured MCP server for work orders, assets, locations, and requests.",
-  h1: "Connect ChatGPT and Claude to your CMMS with MCP",
+  h1: "MaintenEase MCP server: connect ChatGPT and Claude to your CMMS",
   intro:
     "The MaintenEase MCP server gives compatible AI clients a controlled way to read maintenance data and create work orders after a user signs in and approves access. Your database credentials are never shared with the model.",
   endpoint: "https://wwgljhpuulhljumrhscg.supabase.co/functions/v1/mcp",
