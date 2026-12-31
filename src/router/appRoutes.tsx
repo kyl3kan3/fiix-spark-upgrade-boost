@@ -14,7 +14,6 @@ const ProtectedRoute = lazy(() => import("@/components/auth/ProtectedRoute"));
 const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("@/pages/ResetPassword"));
 const UnsubscribePage = lazy(() => import("@/pages/UnsubscribePage"));
-const FeatureDemoPage = lazy(() => import("@/pages/FeatureDemoPage"));
 const PricingPage = lazy(() => import("@/pages/PricingPage"));
 const FeaturesPage = lazy(() => import("@/pages/FeaturesPage"));
 const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"));
@@ -60,7 +59,6 @@ export const AppRoutes = ({ skipRouteSuspense = false }: { skipRouteSuspense?: b
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/unsubscribe" element={<UnsubscribePage />} />
-        <Route path="/feature/:title" element={<FeatureDemoPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
