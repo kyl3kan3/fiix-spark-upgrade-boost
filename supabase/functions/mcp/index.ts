@@ -13,6 +13,35 @@ import { createClient } from "npm:@supabase/supabase-js@2.106.2";
 import { ToolError } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z } from "npm:zod@^4";
 
+// src/lib/mcp/env.ts
+function read(name2) {
+  const runtime = globalThis;
+  return (runtime.Deno?.env?.get?.(name2) ?? runtime.process?.env?.[name2])?.trim() || void 0;
+}
+function backendUrl() {
+  const url = read("SUPABASE_URL");
+  if (!url) throw new Error("SUPABASE_URL is required");
+  return url;
+}
+function backendPublicKey() {
+  const direct = read("SUPABASE_PUBLISHABLE_KEY");
+  if (direct) return direct;
+  const keyset = read("SUPABASE_PUBLISHABLE_KEYS");
+  if (keyset) {
+    try {
+      const keys = JSON.parse(keyset);
+      const key = [keys?.default, ...Object.values(keys ?? {})].find(
+        (value) => typeof value === "string" && value.trim().startsWith("sb_publishable_")
+      );
+      if (key) return key.trim();
+    } catch {
+    }
+  }
+  const legacy = read("SUPABASE_ANON_KEY");
+  if (legacy) return legacy;
+  throw new Error("No public backend key is configured for the MCP function");
+}
+
 // src/lib/workOrderDueDate.ts
 function workOrderDueInstantFromDateInput(dateOnly, timeZone) {
   const trimmed = dateOnly.trim();
@@ -45,7 +74,7 @@ function workOrderDueInstantFromDateInput(dateOnly, timeZone) {
 
 // src/lib/mcp/shared.ts
 function clientFor(ctx) {
-  return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
+  return createClient(backendUrl(), backendPublicKey(), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });

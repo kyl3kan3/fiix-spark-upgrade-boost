@@ -1,11 +1,12 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { ToolError, type ToolContext } from "@lovable.dev/mcp-js";
 import { z } from "zod";
+import { backendPublicKey, backendUrl } from "./env";
 import { workOrderDueInstantFromDateInput } from "../workOrderDueDate";
 
 /** Every call runs with the caller's own token, so database access rules always apply. */
 function clientFor(ctx: ToolContext) {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+  return createClient(backendUrl(), backendPublicKey(), {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
