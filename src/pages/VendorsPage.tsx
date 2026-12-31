@@ -110,7 +110,6 @@ const VendorsPage = () => {
  <Helmet>
  <title>Vendors & Contractors | MaintenEase</title>
  <meta name="description" content="Manage maintenance vendors and contractors — contact info, service categories, and work history in one place." />
- <link rel="canonical" href="https://maintenease.com/vendors" />
  <meta property="og:title" content="Vendors & Contractors | MaintenEase" />
  <meta property="og:description" content="Manage maintenance vendors and contractors in one place." />
  <meta property="og:url" content="https://maintenease.com/vendors" />
