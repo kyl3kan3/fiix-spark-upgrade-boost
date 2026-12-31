@@ -8,6 +8,7 @@ import { usePredictiveMaintenance } from "@/hooks/usePredictiveMaintenance";
 import PredictiveMaintenanceDashboard from "@/components/predictiveMaintenance/PredictiveMaintenanceDashboard";
 import RiskScoreRunsHistory from "@/components/predictiveMaintenance/RiskScoreRunsHistory";
 import PredictiveDataEntryActions from "@/components/predictiveMaintenance/PredictiveDataEntryActions";
+import { PaywallGate } from "@/components/billing/PaywallGate";
 
 const PredictiveMaintenancePage = () => {
   const {
@@ -49,19 +50,25 @@ const PredictiveMaintenancePage = () => {
         }
       />
       <PageContainer>
-        <PredictiveMaintenanceDashboard
-          scores={scores}
-          stats={stats}
-          isLoading={isLoading}
-          onRecompute={recompute}
-          isRecomputing={isRecomputing}
-          loadError={error as Error | null}
-          recomputeError={recomputeError}
-          onRetryLoad={() => refetch()}
-        />
-        <div className="mt-6">
-          <RiskScoreRunsHistory runs={runs} isLoading={isLoadingRuns} />
-        </div>
+        <PaywallGate
+          feature="predictive_maintenance"
+          title="Predictive maintenance is a Pro feature"
+          description="Upgrade to Pro or Business for AI risk scoring, failure forecasts, and prioritized equipment insights."
+        >
+          <PredictiveMaintenanceDashboard
+            scores={scores}
+            stats={stats}
+            isLoading={isLoading}
+            onRecompute={recompute}
+            isRecomputing={isRecomputing}
+            loadError={error as Error | null}
+            recomputeError={recomputeError}
+            onRetryLoad={() => refetch()}
+          />
+          <div className="mt-6">
+            <RiskScoreRunsHistory runs={runs} isLoading={isLoadingRuns} />
+          </div>
+        </PaywallGate>
       </PageContainer>
     </DashboardLayout>
   );
