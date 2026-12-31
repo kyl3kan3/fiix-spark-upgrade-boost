@@ -62,7 +62,7 @@ p === "/editorial-policy" ||
  links: [
  { label: "Glossary", to: "/learn" },
  { label: "Free Templates", to: "/templates" },
- { label: "MCP for AI", to: "/mcp" },
+ { label: "MaintenEase MCP server", to: "/mcp" },
  { label: "Solutions", to: "/solutions" },
  { label: "Maintenance Simplified", to: "/maintenance-simplified" },
  { label: "Compare CMMS", to: "/compare" },

@@ -1,4 +1,4 @@
-# Connect ChatGPT and Claude to your CMMS with MCP
+# MaintenEase MCP server: connect ChatGPT and Claude to your CMMS
 
 > The MaintenEase MCP server gives compatible AI clients a controlled way to read maintenance data and create work orders after a user signs in and approves access. Your database credentials are never shared with the model.
 

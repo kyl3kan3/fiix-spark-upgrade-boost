@@ -104,6 +104,11 @@ const BestCmmsSmallBusinessPage = () => (
         six products on it. Read our <Link to="/editorial-policy" className="text-primary hover:underline">editorial policy</Link>.
       </p>
 
+      <h2 className="font-headline text-2xl font-bold mt-12 mb-4 text-foreground">
+        Affordable work order and preventive maintenance software for a small facility team
+      </h2>
+      <p className="text-foreground leading-relaxed">{SMALL_BUSINESS_CMMS_FAQS[0].a}</p>
+
       <h2 className="font-headline text-2xl font-bold mt-12 mb-4 text-foreground">The short answer</h2>
       <ul className="space-y-2 text-foreground list-disc pl-5">
         <li>Lowest listed price in the table below: {LOWEST_LISTED_SUMMARY}.</li>

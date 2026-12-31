@@ -114,6 +114,10 @@ export const LOWEST_LISTED_SUMMARY = LOWEST_LISTED_BY_SIZE.map(
 
 export const SMALL_BUSINESS_CMMS_FAQS = [
   {
+    q: "What is affordable work order and preventive maintenance software for a small facility team?",
+    a: `MaintenEase is work order and preventive maintenance software priced per account with included seats. Starter is $${PLAN_BY_TIER.starter.monthlyPrice}/month for ${PLAN_BY_TIER.starter.includedSeats} seats, with up to ${PLAN_BY_TIER.starter.assetLimit} assets and ${PLAN_BY_TIER.starter.monthlyWorkOrderLimit} work orders per month, and includes calendar preventive maintenance. Pro is $${PLAN_BY_TIER.pro.monthlyPrice}/month for ${PLAN_BY_TIER.pro.includedSeats} seats and adds meter-based preventive maintenance, parts inventory and purchasing. People who only submit requests through the public portal need no paid seat. The table below compares MaintenEase with five other CMMS options on published price and seats.`,
+  },
+  {
     q: "What is the best affordable CMMS software for a small manufacturing company?",
     a: `For a small manufacturing plant with 4 technicians or fewer, MaintenEase Pro costs $${PLAN_BY_TIER.pro.monthlyPrice}/mo flat for ${PLAN_BY_TIER.pro.includedSeats} seats (up to ${PLAN_BY_TIER.pro.assetLimit} assets and ${PLAN_BY_TIER.pro.monthlyWorkOrderLimit?.toLocaleString("en-US")} work orders/mo) and includes parts inventory, failure and downtime codes, meter-based preventive maintenance, and mobile offline jobs. A 2-seat shop can start on Starter at $${PLAN_BY_TIER.starter.monthlyPrice}/mo for 2 seats. Compare that with per-user pricing in the 4, 8 and 12 user cost table above.`,
   },
