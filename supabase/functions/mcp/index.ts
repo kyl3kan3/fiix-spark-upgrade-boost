@@ -5,182 +5,969 @@
 // src/lib/mcp/index.ts
 import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@3.7.1";
 
-// src/lib/mcp/tools/list-work-orders.ts
-import { createClient } from "npm:@supabase/supabase-js@2.106.2";
+// src/lib/mcp/tools/add-work-order-comment.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@3.7.1";
+
+// src/lib/mcp/shared.ts
+import { createClient } from "npm:@supabase/supabase-js@2.106.2";
+import { ToolError } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z } from "npm:zod@^4";
-function client(ctx) {
+
+// src/lib/workOrderDueDate.ts
+function workOrderDueInstantFromDateInput(dateOnly, timeZone) {
+  const trimmed = dateOnly.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return new Date(trimmed).toISOString();
+  }
+  const utcNoon = /* @__PURE__ */ new Date(`${trimmed}T12:00:00.000Z`);
+  const fallback = utcNoon.toISOString();
+  if (fallback.slice(0, 10) !== trimmed) return fallback;
+  const target = utcNoon.getTime();
+  const formatter = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" });
+  const offsetAt = (instant) => {
+    const label = formatter.formatToParts(instant).find((part) => part.type === "timeZoneName")?.value;
+    if (label === "GMT") return 0;
+    const match = /^GMT([+-])(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(label ?? "");
+    if (!match) return null;
+    const [, sign, hours, minutes, seconds = "0"] = match;
+    return (sign === "-" ? -1 : 1) * (Number(hours) * 36e5 + Number(minutes) * 6e4 + Number(seconds) * 1e3);
+  };
+  const oneDay = 864e5;
+  const offsets = /* @__PURE__ */ new Set([offsetAt(target - oneDay), offsetAt(target), offsetAt(target + oneDay)]);
+  let earliest = Infinity;
+  for (const offset of offsets) {
+    if (offset === null) continue;
+    const candidate = target - offset;
+    if (offsetAt(candidate) === offset) earliest = Math.min(earliest, candidate);
+  }
+  return Number.isFinite(earliest) ? new Date(earliest).toISOString() : fallback;
+}
+
+// src/lib/mcp/shared.ts
+function clientFor(ctx) {
   return createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
     global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
 }
-var list_work_orders_default = defineTool({
-  name: "list_work_orders",
-  title: "List work orders",
-  description: "List work orders for the signed-in user's company. Optional status filter.",
-  inputSchema: {
-    status: z.enum(["pending", "in_progress", "completed", "cancelled"]).optional().describe("Filter by work order status."),
-    limit: z.number().int().min(1).max(100).optional().describe("Max rows to return (default 25).")
-  },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ status, limit }, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+async function getCaller(ctx) {
+  if (!ctx.isAuthenticated()) throw new ToolError("Not authenticated");
+  const sb = clientFor(ctx);
+  const userId = ctx.getUserId();
+  const { data, error } = await sb.rpc("get_user_company", { _user_id: userId });
+  if (error) fail(error);
+  if (!data) {
+    throw new ToolError(
+      "This MaintenEase account is not linked to a company. Finish company setup, or disconnect and reconnect using the account that belongs to your company."
+    );
+  }
+  return { sb, userId, companyId: data };
+}
+function fail(error) {
+  if (error.message.includes("row-level security")) {
+    throw new ToolError(
+      "Your MaintenEase role or plan does not allow this change. Locations need an administrator, vendors need an administrator or manager, and parts and meters need the Pro or Business plan."
+    );
+  }
+  if (error.code === "23505") throw new ToolError("A record with the same identifying details already exists. Nothing was saved by this step.");
+  throw new ToolError(error.message);
+}
+var reply = (text2, structuredContent) => ({
+  // freeze keeps the "text" literal type after the bundler strips annotations, which check:edge relies on.
+  content: [Object.freeze({ type: "text", text: `${text2}
+${JSON.stringify(structuredContent)}` })],
+  structuredContent
+});
+var paging = {
+  limit: z.number().int().min(1).max(200).optional().describe("Max rows to return (default 50)."),
+  offset: z.number().int().min(0).optional().describe("Rows to skip. Pass next_offset from the previous result to continue.")
+};
+async function listPage(query, { limit = 50, offset = 0 }) {
+  const { data, error } = await query.order("id").range(offset, offset + limit - 1);
+  if (error) fail(error);
+  const rows = data ?? [];
+  const next_offset = rows.length === limit ? offset + rows.length : null;
+  return reply(`${rows.length} record(s).`, { rows, next_offset });
+}
+async function requireVisible(sb, table, ids) {
+  const wanted = [...new Set(ids.filter((id2) => Boolean(id2)))];
+  if (!wanted.length) return;
+  const { data, error } = await sb.from(table).select("id").in("id", wanted);
+  if (error) fail(error);
+  const found = new Set((data ?? []).map((row) => row.id));
+  const missing = wanted.filter((id2) => !found.has(id2));
+  if (missing.length) throw new ToolError(`Not found in ${table.replace("_", " ")} for your company: ${missing.join(", ")}. Nothing was saved.`);
+}
+async function requireNoCycle(sb, table, id2, parentId) {
+  const seen = /* @__PURE__ */ new Set();
+  let current = parentId;
+  while (current && !seen.has(current)) {
+    if (current === id2) throw new ToolError("A record cannot be placed inside itself or one of its own children.");
+    seen.add(current);
+    const { data, error } = await sb.from(table).select("parent_id").eq("id", current).maybeSingle();
+    if (error) fail(error);
+    current = data?.parent_id;
+  }
+}
+async function createMissing({ sb, companyId }, table, records, matchOn) {
+  const key = (row) => JSON.stringify(matchOn.map((field) => (row[field] ?? "").toString().trim().toLowerCase()));
+  const names = [...new Set(records.map((row) => row.name))];
+  const existing = /* @__PURE__ */ new Map();
+  for (let i = 0; i < names.length; i += 10) {
+    const { data, error } = await sb.from(table).select(["id", ...matchOn].join(",")).in("name", names.slice(i, i + 10));
+    if (error) fail(error);
+    for (const row of data ?? []) existing.set(key(row), row.id);
+  }
+  const fresh = [];
+  const skipped = [];
+  for (const row of records) {
+    const k = key(row);
+    if (existing.has(k)) skipped.push({ name: row.name, id: existing.get(k) || null });
+    else {
+      existing.set(k, "");
+      fresh.push({ ...row, company_id: companyId });
     }
-    let q = client(ctx).from("work_orders").select("*").order("created_at", { ascending: false }).limit(limit ?? 25);
-    if (status) q = q.eq("status", status);
-    const { data, error } = await q;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    return {
-      content: [{ type: "text", text: JSON.stringify(data ?? []) }],
-      structuredContent: { rows: data ?? [] }
-    };
+  }
+  let created = [];
+  if (fresh.length) {
+    const { data, error } = await sb.from(table).insert(fresh, { defaultToNull: false }).select("id, name");
+    if (error) fail(error);
+    created = data ?? [];
+  }
+  return reply(`Created ${created.length}; skipped ${skipped.length} already existing.`, { created, skipped });
+}
+async function updateOne(sb, table, id2, changes) {
+  const patch = Object.fromEntries(Object.entries(changes).filter(([, value]) => value !== void 0));
+  if (!Object.keys(patch).length) throw new ToolError("Provide at least one field to change.");
+  const { data, error } = await sb.from(table).update(patch).eq("id", id2).select();
+  if (error) fail(error);
+  if (!data?.length) throw new ToolError("Record not found, or your role or plan does not allow changing it. Nothing was saved.");
+  return reply("Updated.", { row: data[0] });
+}
+var dateInput = z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/).describe("Date as YYYY-MM-DD in the company's timezone, or an ISO 8601 time with its offset.");
+async function instantReader({ sb, companyId }) {
+  const { data, error } = await sb.from("companies").select("timezone").eq("id", companyId).maybeSingle();
+  if (error) fail(error);
+  const zone = data?.timezone?.trim() || "UTC";
+  return (value) => {
+    if (value == null) return value;
+    const day = value.slice(0, 10);
+    const check = /* @__PURE__ */ new Date(`${day}T00:00:00Z`);
+    if (Number.isNaN(check.getTime()) || check.toISOString().slice(0, 10) !== day || Number.isNaN(new Date(value).getTime())) {
+      throw new ToolError(`${value} is not a real date. Nothing was saved.`);
+    }
+    return workOrderDueInstantFromDateInput(value, zone);
+  };
+}
+var id = (what) => z.string().uuid().describe(`${what} id.`);
+var name = z.string().trim().min(1).max(200);
+var text = z.string().trim().max(5e3);
+var READ = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
+var ADD = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
+var CHANGE = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
+
+// src/lib/mcp/tools/add-work-order-comment.ts
+var add_work_order_comment_default = defineTool({
+  name: "add_work_order_comment",
+  title: "Add work order comment",
+  description: "Add a note to a work order as the signed-in user.",
+  inputSchema: { work_order_id: id("Work order"), comment: text.min(1) },
+  annotations: ADD,
+  handler: async ({ work_order_id, comment }, ctx) => {
+    const { sb, userId } = await getCaller(ctx);
+    await requireVisible(sb, "work_orders", [work_order_id]);
+    const { data, error } = await sb.from("work_order_comments").insert({ work_order_id, comment, user_id: userId }).select().single();
+    if (error) fail(error);
+    return reply("Comment added.", { row: data });
   }
 });
 
-// src/lib/mcp/tools/create-work-order.ts
-import { createClient as createClient2 } from "npm:@supabase/supabase-js@2.106.2";
+// src/lib/mcp/tools/adjust-part-stock.ts
 import { defineTool as defineTool2 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z2 } from "npm:zod@^4";
-function client2(ctx) {
-  return createClient2(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
-var create_work_order_default = defineTool2({
+var adjust_part_stock_default = defineTool2({
+  name: "adjust_part_stock",
+  title: "Adjust part stock",
+  description: "Add to or subtract from a part's quantity on hand and record why. Each call changes stock again, so do not repeat a successful call.",
+  inputSchema: {
+    part_id: id("Part"),
+    adjustment_type: z2.enum(["receive", "adjustment"]).describe("receive adds delivered stock; adjustment corrects a count."),
+    quantity_delta: z2.number().describe("Change in quantity, not the new total. Negative only for adjustment."),
+    notes: text.optional()
+  },
+  annotations: ADD,
+  handler: async ({ part_id, adjustment_type, quantity_delta, notes }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    const { data, error } = await sb.rpc("adjust_part_stock", {
+      _part_id: part_id,
+      _adjustment_type: adjustment_type,
+      _quantity_delta: quantity_delta,
+      _notes: notes ?? null
+    });
+    if (error) fail(error);
+    return reply("Stock adjusted.", { row: data });
+  }
+});
+
+// src/lib/mcp/tools/create-assets.ts
+import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z3 } from "npm:zod@^4";
+var create_assets_default = defineTool3({
+  name: "create_assets",
+  title: "Add assets",
+  description: "Add up to 50 pieces of equipment, each optionally linked to a location and a parent asset. Assets already saved with the same name, serial number and location are skipped.",
+  inputSchema: {
+    assets: z3.array(z3.object({
+      name,
+      description: text.optional(),
+      model: text.optional(),
+      serial_number: text.optional(),
+      purchase_date: z3.string().date().optional().describe("YYYY-MM-DD."),
+      status: z3.enum(["active", "inactive", "maintenance", "retired"]).optional().describe("Defaults to active."),
+      location_id: id("Location").optional(),
+      parent_id: id("Parent asset").optional()
+    }).strict()).min(1).max(50)
+  },
+  annotations: ADD,
+  handler: async ({ assets }, ctx) => {
+    const caller = await getCaller(ctx);
+    await requireVisible(caller.sb, "locations", assets.map((row) => row.location_id));
+    await requireVisible(caller.sb, "assets", assets.map((row) => row.parent_id));
+    return createMissing(caller, "assets", assets, ["name", "serial_number", "location_id"]);
+  }
+});
+
+// src/lib/mcp/tools/create-checklist.ts
+import { defineTool as defineTool4, ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z4 } from "npm:zod@^4";
+var create_checklist_default = defineTool4({
+  name: "create_checklist",
+  title: "Add checklist",
+  description: "Add a checklist or recurring preventive maintenance schedule with its steps and assets.",
+  inputSchema: {
+    name,
+    description: text.optional(),
+    type: z4.enum(["safety", "equipment", "maintenance", "quality", "general"]).optional().describe("Defaults to maintenance."),
+    frequency: z4.enum(["one-time", "twice-daily", "daily", "weekly", "biweekly", "monthly", "quarterly", "annually"]).optional().describe("Defaults to one-time."),
+    items: z4.array(z4.object({
+      title: name,
+      description: text.optional(),
+      item_type: z4.enum(["checkbox", "text", "number", "date"]).optional().describe("Defaults to checkbox."),
+      is_required: z4.boolean().optional()
+    }).strict()).min(1).max(100),
+    asset_ids: z4.array(id("Asset")).max(50).optional()
+  },
+  annotations: ADD,
+  handler: async ({ items, asset_ids = [], type, frequency, ...details }, ctx) => {
+    const { sb, userId, companyId } = await getCaller(ctx);
+    await requireVisible(sb, "assets", asset_ids);
+    const { data: checklist, error } = await sb.from("checklists").insert({ ...details, type: type ?? "maintenance", frequency: frequency ?? "one-time", company_id: companyId, created_by: userId }).select("id, name").single();
+    if (error) fail(error);
+    const checklist_id = checklist.id;
+    const steps = await sb.from("checklist_items").insert(
+      items.map((item, sort_order) => ({ ...item, checklist_id, sort_order })),
+      { defaultToNull: false }
+    );
+    const links = steps.error || !asset_ids.length ? null : await sb.from("checklist_assets").insert([...new Set(asset_ids)].map((asset_id) => ({ checklist_id, asset_id })));
+    const schedule = steps.error || links?.error ? null : await sb.rpc("set_checklist_schedule", { _checklist_id: checklist_id });
+    const problem = steps.error ?? links?.error ?? schedule?.error;
+    if (problem) {
+      throw new ToolError2(`Checklist ${checklist_id} was created but is incomplete: ${problem.message}. Finish it in MaintenEase instead of creating it again.`);
+    }
+    return reply("Checklist added.", { row: checklist });
+  }
+});
+
+// src/lib/mcp/tools/create-locations.ts
+import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z5 } from "npm:zod@^4";
+var create_locations_default = defineTool5({
+  name: "create_locations",
+  title: "Add locations",
+  description: "Add up to 50 buildings, floors, rooms or sites. Create parents first, then use their returned ids as parent_id. Locations already saved under the same parent are skipped.",
+  inputSchema: {
+    locations: z5.array(z5.object({
+      name,
+      description: text.optional(),
+      parent_id: id("Containing location").optional(),
+      latitude: z5.number().min(-90).max(90).optional(),
+      longitude: z5.number().min(-180).max(180).optional()
+    }).strict()).min(1).max(50)
+  },
+  annotations: ADD,
+  handler: async ({ locations }, ctx) => {
+    const caller = await getCaller(ctx);
+    await requireVisible(caller.sb, "locations", locations.map((row) => row.parent_id));
+    return createMissing(caller, "locations", locations, ["name", "parent_id"]);
+  }
+});
+
+// src/lib/mcp/tools/create-meter.ts
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z6 } from "npm:zod@^4";
+var create_meter_default = defineTool6({
+  name: "create_meter",
+  title: "Add meter",
+  description: "Add an hour, mileage or usage meter to an asset.",
+  inputSchema: {
+    asset_id: id("Asset"),
+    name,
+    unit: z6.string().trim().min(1).max(30).optional().describe("Defaults to hrs."),
+    current_reading: z6.number().min(0).optional().describe("Defaults to 0.")
+  },
+  annotations: ADD,
+  handler: async ({ unit, current_reading, ...meter }, ctx) => {
+    const { sb, companyId } = await getCaller(ctx);
+    await requireVisible(sb, "assets", [meter.asset_id]);
+    const { data, error } = await sb.from("asset_meters").insert({ ...meter, unit: unit ?? "hrs", current_reading: current_reading ?? 0, company_id: companyId }).select().single();
+    if (error) fail(error);
+    return reply("Meter added.", { row: data });
+  }
+});
+
+// src/lib/mcp/tools/create-parts.ts
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z7 } from "npm:zod@^4";
+var create_parts_default = defineTool7({
+  name: "create_parts",
+  title: "Add parts",
+  description: "Add up to 50 spare parts with starting stock. Parts already saved with the same name are skipped.",
+  inputSchema: {
+    parts: z7.array(z7.object({
+      name,
+      part_number: text.optional(),
+      manufacturer: text.optional(),
+      unit_of_measure: z7.enum(["ea", "box", "ft", "m", "kg", "lb", "L", "gal"]).optional().describe("Defaults to ea."),
+      quantity_on_hand: z7.number().min(0).optional(),
+      min_quantity: z7.number().min(0).optional().describe("Reorder level."),
+      notes: text.optional()
+    }).strict()).min(1).max(50)
+  },
+  annotations: ADD,
+  handler: async ({ parts }, ctx) => createMissing(await getCaller(ctx), "parts", parts, ["name"])
+});
+
+// src/lib/mcp/tools/create-vendors.ts
+import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z9 } from "npm:zod@^4";
+
+// src/lib/mcp/vendorFields.ts
+import { z as z8 } from "npm:zod@^4";
+var vendorFields = {
+  vendor_type: z8.enum(["service", "supplier", "contractor", "consultant"]).optional().describe("Defaults to service."),
+  status: z8.enum(["active", "inactive", "suspended"]).optional(),
+  contact_person: text.optional(),
+  contact_title: text.optional(),
+  email: z8.string().email().optional(),
+  phone: text.optional(),
+  website: text.optional(),
+  address: text.optional(),
+  city: text.optional(),
+  state: text.optional(),
+  zip_code: text.optional(),
+  description: text.optional(),
+  rating: z8.number().int().min(1).max(5).optional()
+};
+
+// src/lib/mcp/tools/create-vendors.ts
+var create_vendors_default = defineTool8({
+  name: "create_vendors",
+  title: "Add vendors",
+  description: "Add up to 50 vendors, suppliers or contractors. Vendors already saved with the same name are skipped.",
+  inputSchema: {
+    vendors: z9.array(z9.object({ name, ...vendorFields }).strict()).min(1).max(50)
+  },
+  annotations: ADD,
+  handler: async ({ vendors }, ctx) => createMissing(await getCaller(ctx), "vendors", vendors, ["name"])
+});
+
+// src/lib/mcp/tools/create-work-order.ts
+import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z10 } from "npm:zod@^4";
+var create_work_order_default = defineTool9({
   name: "create_work_order",
   title: "Create work order",
-  description: "Create a new maintenance work order for the signed-in user's company.",
+  description: "Create a work order for a job that still needs doing. For work already done in the past, use log_maintenance.",
   inputSchema: {
-    title: z2.string().trim().min(1).describe("Short title for the work order."),
-    description: z2.string().optional().describe("Longer description of the work needed."),
-    priority: z2.enum(["low", "medium", "high", "urgent"]).optional().describe("Priority. Defaults to medium."),
-    due_date: z2.string().datetime().optional().describe("ISO 8601 due date."),
-    asset_id: z2.string().uuid().optional().describe("Related asset id, if known.")
+    title: name.describe("Short title for the work order."),
+    description: text.optional().describe("Longer description of the work needed."),
+    priority: z10.enum(["low", "medium", "high", "urgent"]).optional().describe("Defaults to medium."),
+    due_date: dateInput.optional(),
+    asset_id: id("Asset").optional(),
+    assigned_to: id("Team member").optional(),
+    vendor_id: id("Vendor").optional()
   },
-  annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
-  handler: async ({ title, description, priority, due_date, asset_id }, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    }
-    const sb = client2(ctx);
-    const { data: companyId, error: companyErr } = await sb.rpc("get_user_company", {
-      _user_id: ctx.getUserId()
-    });
-    if (companyErr) return { content: [{ type: "text", text: companyErr.message }], isError: true };
+  annotations: ADD,
+  handler: async ({ description, priority, due_date, ...links }, ctx) => {
+    const caller = await getCaller(ctx);
+    const { sb, userId, companyId } = caller;
+    await requireVisible(sb, "assets", [links.asset_id]);
+    await requireVisible(sb, "profiles", [links.assigned_to]);
+    await requireVisible(sb, "vendors", [links.vendor_id]);
     const { data, error } = await sb.from("work_orders").insert({
-      title,
-      description: description ?? null,
+      ...links,
+      description: description ?? "",
       priority: priority ?? "medium",
       status: "pending",
-      due_date: due_date ?? null,
-      asset_id: asset_id ?? null,
-      created_by: ctx.getUserId(),
+      due_date: due_date ? (await instantReader(caller))(due_date) : null,
+      created_by: userId,
       company_id: companyId
-    }).select().maybeSingle();
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    return {
-      content: [{ type: "text", text: `Created work order ${data?.id}` }],
-      structuredContent: { row: data }
-    };
+    }).select().single();
+    if (error) fail(error);
+    return reply(`Created work order ${data.id}.`, { row: data });
+  }
+});
+
+// src/lib/mcp/tools/list-asset-failures.ts
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_asset_failures_default = defineTool10({
+  name: "list_asset_failures",
+  title: "List asset failures",
+  description: "List recorded equipment breakdowns, newest first.",
+  inputSchema: {
+    asset_id: id("Asset").optional(),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ asset_id, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("asset_failure_events").select("*").order("failed_at", { ascending: false });
+    if (asset_id) query = query.eq("asset_id", asset_id);
+    return listPage(query, page);
   }
 });
 
 // src/lib/mcp/tools/list-assets.ts
-import { createClient as createClient3 } from "npm:@supabase/supabase-js@2.106.2";
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z3 } from "npm:zod@^4";
-function client3(ctx) {
-  return createClient3(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
-var list_assets_default = defineTool3({
+import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z11 } from "npm:zod@^4";
+var list_assets_default = defineTool11({
   name: "list_assets",
   title: "List assets",
-  description: "List equipment/assets the signed-in user's company tracks.",
+  description: "List equipment and assets the signed-in user's company tracks.",
   inputSchema: {
-    search: z3.string().optional().describe("Case-insensitive name search."),
-    limit: z3.number().int().min(1).max(200).optional()
+    search: z11.string().optional().describe("Case-insensitive name search."),
+    location_id: id("Location").optional(),
+    ...paging
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ search, limit }, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    }
-    let q = client3(ctx).from("assets").select("*").order("name").limit(limit ?? 50);
-    if (search) q = q.ilike("name", `%${search}%`);
-    const { data, error } = await q;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    return {
-      content: [{ type: "text", text: JSON.stringify(data ?? []) }],
-      structuredContent: { rows: data ?? [] }
-    };
+  annotations: READ,
+  handler: async ({ search, location_id, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("assets").select("*").order("name");
+    if (search) query = query.ilike("name", `%${search}%`);
+    if (location_id) query = query.eq("location_id", location_id);
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-checklists.ts
+import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z12 } from "npm:zod@^4";
+var list_checklists_default = defineTool12({
+  name: "list_checklists",
+  title: "List checklists",
+  description: "List checklists and preventive maintenance schedules with their steps and linked assets.",
+  inputSchema: {
+    search: z12.string().optional().describe("Case-insensitive name search."),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ search, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("checklists").select("*, items:checklist_items(*), schedule:checklist_schedules(next_due_at, last_submitted_at), assets:checklist_assets(asset_id)").order("name");
+    if (search) query = query.ilike("name", `%${search}%`);
+    return listPage(query, page);
   }
 });
 
 // src/lib/mcp/tools/list-locations.ts
-import { createClient as createClient4 } from "npm:@supabase/supabase-js@2.106.2";
-import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z4 } from "npm:zod@^4";
-function client4(ctx) {
-  return createClient4(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
-var list_locations_default = defineTool4({
+import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z13 } from "npm:zod@^4";
+var list_locations_default = defineTool13({
   name: "list_locations",
   title: "List locations",
-  description: "List buildings/sites/rooms the signed-in user's company tracks.",
+  description: "List buildings, sites and rooms the signed-in user's company tracks. parent_id links a room or floor to what contains it.",
   inputSchema: {
-    limit: z4.number().int().min(1).max(200).optional()
+    search: z13.string().optional().describe("Case-insensitive name search."),
+    ...paging
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit }, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    }
-    const { data, error } = await client4(ctx).from("locations").select("*").order("name").limit(limit ?? 100);
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    return {
-      content: [{ type: "text", text: JSON.stringify(data ?? []) }],
-      structuredContent: { rows: data ?? [] }
-    };
+  annotations: READ,
+  handler: async ({ search, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("locations").select("*").order("name");
+    if (search) query = query.ilike("name", `%${search}%`);
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-maintenance-costs.ts
+import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_maintenance_costs_default = defineTool14({
+  name: "list_maintenance_costs",
+  title: "List maintenance costs",
+  description: "List recorded maintenance costs, newest first.",
+  inputSchema: {
+    asset_id: id("Asset").optional(),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ asset_id, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("maintenance_costs").select("*").order("incurred_at", { ascending: false });
+    if (asset_id) query = query.eq("asset_id", asset_id);
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-maintenance-logs.ts
+import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z14 } from "npm:zod@^4";
+var list_maintenance_logs_default = defineTool15({
+  name: "list_maintenance_logs",
+  title: "List maintenance logs",
+  description: "List daily maintenance logs, newest first. Technicians see their own logs; administrators and managers see the company's logs.",
+  inputSchema: {
+    asset_id: id("Asset").optional(),
+    date_from: z14.string().date().optional(),
+    date_to: z14.string().date().optional(),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ asset_id, date_from, date_to, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("daily_logs").select("*").order("date", { ascending: false });
+    if (asset_id) query = query.contains("tasks", JSON.stringify([{ assetId: asset_id }]));
+    if (date_from) query = query.gte("date", date_from);
+    if (date_to) query = query.lte("date", date_to);
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-meters.ts
+import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_meters_default = defineTool16({
+  name: "list_meters",
+  title: "List meters",
+  description: "List asset meters and their current readings.",
+  inputSchema: {
+    asset_id: id("Asset").optional(),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ asset_id, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("asset_meters").select("*").order("name");
+    if (asset_id) query = query.eq("asset_id", asset_id);
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-parts.ts
+import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z15 } from "npm:zod@^4";
+var list_parts_default = defineTool17({
+  name: "list_parts",
+  title: "List parts",
+  description: "List spare parts and stock levels, including the assets each part is linked to.",
+  inputSchema: {
+    search: z15.string().optional().describe("Case-insensitive name search."),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ search, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("parts").select("*, part_assets(asset_id)").order("name");
+    if (search) query = query.ilike("name", `%${search}%`);
+    return listPage(query, page);
   }
 });
 
 // src/lib/mcp/tools/list-requests.ts
-import { createClient as createClient5 } from "npm:@supabase/supabase-js@2.106.2";
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z5 } from "npm:zod@^4";
-function client5(ctx) {
-  return createClient5(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false }
-  });
-}
-var list_requests_default = defineTool5({
+import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_requests_default = defineTool18({
   name: "list_maintenance_requests",
   title: "List maintenance requests",
   description: "List incoming maintenance requests in the request inbox for the signed-in user's company.",
   inputSchema: {
-    limit: z5.number().int().min(1).max(100).optional()
+    ...paging
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit }, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+  annotations: READ,
+  handler: async ({ ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    const query = sb.from("public_requests").select("*").order("created_at", { ascending: false });
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-team-members.ts
+import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_team_members_default = defineTool19({
+  name: "list_team_members",
+  title: "List team members",
+  description: "List people in the signed-in user's company, so work orders can be assigned to the right person.",
+  inputSchema: {
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    const query = sb.from("profiles").select("id, first_name, last_name, role").order("first_name");
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-vendors.ts
+import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z16 } from "npm:zod@^4";
+var list_vendors_default = defineTool20({
+  name: "list_vendors",
+  title: "List vendors",
+  description: "List vendors, suppliers and contractors for the signed-in user's company.",
+  inputSchema: {
+    search: z16.string().optional().describe("Case-insensitive name search."),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ search, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("vendors").select("*").order("name");
+    if (search) query = query.ilike("name", `%${search}%`);
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/list-work-orders.ts
+import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z17 } from "npm:zod@^4";
+var list_work_orders_default = defineTool21({
+  name: "list_work_orders",
+  title: "List work orders",
+  description: "List work orders for the signed-in user's company, newest first. Use asset_id for one asset's job history.",
+  inputSchema: {
+    status: z17.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
+    asset_id: id("Asset").optional(),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ status, asset_id, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("work_orders").select("*").order("created_at", { ascending: false });
+    if (status) query = query.eq("status", status);
+    if (asset_id) query = query.eq("asset_id", asset_id);
+    return listPage(query, page);
+  }
+});
+
+// src/lib/mcp/tools/log-maintenance.ts
+import { defineTool as defineTool22, ToolError as ToolError3 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z18 } from "npm:zod@^4";
+
+// src/lib/mcp/mergeLog.ts
+var withoutId = (row) => JSON.stringify(Object.entries(row).filter(([key, value]) => key !== "id" && value !== void 0).sort(([a], [b]) => a.localeCompare(b)));
+function append(current, added) {
+  const rows = Array.isArray(current) ? [...current] : [];
+  const seen = new Set(rows.map(withoutId));
+  for (const row of added) {
+    const key = withoutId(row);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({ id: crypto.randomUUID(), ...row });
+  }
+  return rows;
+}
+function appendText(current, added, separator) {
+  if (!added) return current ?? null;
+  if (!current) return added;
+  return current.split(separator).includes(added) || current === added ? current : `${current}${separator}${added}`;
+}
+function mergeLog(existing, log) {
+  const times = [existing?.shift_start?.slice(0, 5), existing?.shift_end?.slice(0, 5)];
+  const otherShift = log.shift_start && times[0] && log.shift_start !== times[0] || log.shift_end && times[1] && log.shift_end !== times[1] ? `Additional shift: ${log.shift_start ?? "?"}\u2013${log.shift_end ?? "?"}` : void 0;
+  return {
+    technician: appendText(existing?.technician, log.technician, ", "),
+    shift_start: existing?.shift_start ?? log.shift_start ?? null,
+    shift_end: existing?.shift_end ?? log.shift_end ?? null,
+    tasks: append(existing?.tasks, (log.tasks ?? []).map(({ asset_id, completed, description }) => ({
+      description,
+      completed: completed ?? true,
+      ...asset_id ? { assetId: asset_id } : {}
+    }))),
+    equipment_readings: append(existing?.equipment_readings, (log.equipment_readings ?? []).map((row) => ({
+      ...row,
+      unit: row.unit ?? "",
+      status: row.status ?? "normal"
+    }))),
+    incidents: append(existing?.incidents, (log.incidents ?? []).map((row) => ({ ...row, resolved: row.resolved ?? false }))),
+    notes: appendText(appendText(existing?.notes, log.notes, "\n\n"), otherShift, "\n\n")
+  };
+}
+
+// src/lib/mcp/tools/log-maintenance.ts
+var logEntry = z18.object({
+  date: z18.string().date().describe("Day the work was done, YYYY-MM-DD. Past dates are allowed."),
+  technician: text.optional().describe("Who did the work."),
+  shift_start: z18.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional().describe("HH:MM."),
+  shift_end: z18.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional().describe("HH:MM."),
+  tasks: z18.array(z18.object({
+    description: text.min(1).describe("Work performed, including the asset name."),
+    asset_id: id("Asset").optional(),
+    completed: z18.boolean().optional().describe("Defaults to true.")
+  }).strict()).max(100).optional(),
+  equipment_readings: z18.array(z18.object({
+    equipment: text.min(1),
+    type: z18.enum(["temperature", "pressure", "fluid_level", "status"]),
+    value: text,
+    unit: text.optional(),
+    status: z18.enum(["normal", "warning", "critical"]).optional().describe("Defaults to normal.")
+  }).strict()).max(100).optional(),
+  incidents: z18.array(z18.object({
+    description: text.min(1),
+    severity: z18.enum(["low", "medium", "high"]),
+    resolved: z18.boolean().optional().describe("Defaults to false.")
+  }).strict()).max(100).optional(),
+  notes: text.optional()
+}).strict();
+var log_maintenance_default = defineTool22({
+  name: "log_maintenance",
+  title: "Log maintenance",
+  description: "Add up to 31 days of past or current maintenance logs: work done, readings, incidents and notes. New entries are added to the signed-in user's log for that day, never replacing what is there; exact repeats are ignored.",
+  inputSchema: { logs: z18.array(logEntry).min(1).max(31) },
+  annotations: { ...ADD, idempotentHint: true },
+  handler: async ({ logs }, ctx) => {
+    const { sb, userId, companyId } = await getCaller(ctx);
+    await requireVisible(sb, "assets", logs.flatMap((log) => (log.tasks ?? []).map((task) => task.asset_id)));
+    const saved = [];
+    try {
+      for (const log of logs) {
+        await saveDay(sb, userId, companyId, log);
+        saved.push(log.date);
+      }
+    } catch (error) {
+      if (error instanceof ToolError3 && saved.length) {
+        throw new ToolError3(`Saved ${saved.join(", ")}, then stopped: ${error.message}`);
+      }
+      throw error;
     }
-    const { data, error } = await client5(ctx).from("public_requests").select("*").order("created_at", { ascending: false }).limit(limit ?? 25);
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    return {
-      content: [{ type: "text", text: JSON.stringify(data ?? []) }],
-      structuredContent: { rows: data ?? [] }
-    };
+    return reply(`Saved ${saved.length} maintenance log(s). They appear under Daily Logs in the MaintenEase calendar.`, { saved_dates: saved });
+  }
+});
+async function saveDay(sb, userId, companyId, log) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data: existing, error } = await sb.from("daily_logs").select("*").eq("user_id", userId).eq("date", log.date).maybeSingle();
+    if (error) fail(error);
+    const merged = mergeLog(existing, log);
+    if (!existing) {
+      const { error: insertError } = await sb.from("daily_logs").insert({ ...merged, date: log.date, user_id: userId, company_id: companyId });
+      if (!insertError) return;
+      if (insertError.code !== "23505") fail(insertError);
+      continue;
+    }
+    const { data: updated, error: updateError } = await sb.from("daily_logs").update(merged).eq("id", existing.id).eq("updated_at", existing.updated_at).select("id");
+    if (updateError) fail(updateError);
+    if (updated?.length) return;
+  }
+  throw new ToolError3(`The log for ${log.date} kept changing while saving. Try that day again.`);
+}
+
+// src/lib/mcp/tools/record-asset-failures.ts
+import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z19 } from "npm:zod@^4";
+var record_asset_failures_default = defineTool23({
+  name: "record_asset_failures",
+  title: "Record asset failures",
+  description: "Record up to 50 equipment breakdowns with their real dates, causes and downtime. Repeating a call records them again.",
+  inputSchema: {
+    failures: z19.array(z19.object({
+      asset_id: id("Asset"),
+      failed_at: dateInput,
+      resolved_at: dateInput.optional(),
+      downtime_minutes: z19.number().int().min(0).optional(),
+      severity: z19.enum(["low", "medium", "high", "critical"]).optional().describe("Defaults to medium."),
+      root_cause: text.optional(),
+      notes: text.optional(),
+      work_order_id: id("Work order").optional()
+    }).strict()).min(1).max(50)
+  },
+  annotations: ADD,
+  handler: async ({ failures }, ctx) => {
+    const caller = await getCaller(ctx);
+    const { sb, companyId } = caller;
+    await requireVisible(sb, "assets", failures.map((row) => row.asset_id));
+    await requireVisible(sb, "work_orders", failures.map((row) => row.work_order_id));
+    const instant = await instantReader(caller);
+    const { data, error } = await sb.from("asset_failure_events").insert(
+      failures.map((row) => ({ ...row, failed_at: instant(row.failed_at), resolved_at: instant(row.resolved_at), company_id: companyId })),
+      { defaultToNull: false }
+    ).select("id");
+    if (error) fail(error);
+    return reply(`Recorded ${data.length}.`, { created: data });
+  }
+});
+
+// src/lib/mcp/tools/record-maintenance-costs.ts
+import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z20 } from "npm:zod@^4";
+var record_maintenance_costs_default = defineTool24({
+  name: "record_maintenance_costs",
+  title: "Record maintenance costs",
+  description: "Record up to 50 labor, parts, contractor, downtime or other costs, including past costs. Repeating a call records them again.",
+  inputSchema: {
+    costs: z20.array(z20.object({
+      amount: z20.number().min(0),
+      category: z20.enum(["labor", "parts", "contractor", "downtime", "other"]),
+      maintenance_type: z20.enum(["preventive", "reactive", "other"]),
+      currency: z20.string().regex(/^[A-Z]{3}$/).optional().describe("Defaults to USD."),
+      incurred_at: dateInput,
+      description: text.optional(),
+      asset_id: id("Asset").optional(),
+      work_order_id: id("Work order").optional()
+    }).strict()).min(1).max(50)
+  },
+  annotations: ADD,
+  handler: async ({ costs }, ctx) => {
+    const caller = await getCaller(ctx);
+    const { sb, companyId } = caller;
+    await requireVisible(sb, "assets", costs.map((row) => row.asset_id));
+    await requireVisible(sb, "work_orders", costs.map((row) => row.work_order_id));
+    const instant = await instantReader(caller);
+    const { data, error } = await sb.from("maintenance_costs").insert(
+      costs.map((row) => ({ ...row, incurred_at: instant(row.incurred_at), company_id: companyId, created_by: caller.userId })),
+      { defaultToNull: false }
+    ).select("id");
+    if (error) fail(error);
+    return reply(`Recorded ${data.length}.`, { created: data });
+  }
+});
+
+// src/lib/mcp/tools/record-meter-reading.ts
+import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z21 } from "npm:zod@^4";
+var record_meter_reading_default = defineTool25({
+  name: "record_meter_reading",
+  title: "Record meter reading",
+  description: "Record a new current reading on an asset meter, dated now. It cannot be lower than the last reading.",
+  inputSchema: { meter_id: id("Meter"), reading_value: z21.number().min(0), notes: text.optional() },
+  annotations: ADD,
+  handler: async ({ meter_id, reading_value, notes }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    const { data, error } = await sb.rpc("record_asset_meter_reading", {
+      _meter_id: meter_id,
+      _reading_value: reading_value,
+      _notes: notes ?? null
+    });
+    if (error) fail(error);
+    return reply("Reading recorded.", { row: data });
+  }
+});
+
+// src/lib/mcp/tools/update-asset.ts
+import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z22 } from "npm:zod@^4";
+var update_asset_default = defineTool26({
+  name: "update_asset",
+  title: "Update asset",
+  description: "Change a saved asset, including moving it to another location. Only supplied fields change; null clears an optional field.",
+  inputSchema: {
+    id: id("Asset"),
+    name: name.optional(),
+    description: text.nullable().optional(),
+    model: text.nullable().optional(),
+    serial_number: text.nullable().optional(),
+    purchase_date: z22.string().date().nullable().optional(),
+    status: z22.enum(["active", "inactive", "maintenance", "retired"]).optional(),
+    location_id: id("Location").nullable().optional(),
+    parent_id: id("Parent asset").nullable().optional()
+  },
+  annotations: CHANGE,
+  handler: async ({ id: assetId, ...changes }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    await requireVisible(sb, "locations", [changes.location_id]);
+    await requireVisible(sb, "assets", [changes.parent_id]);
+    await requireNoCycle(sb, "assets", assetId, changes.parent_id);
+    return updateOne(sb, "assets", assetId, changes);
+  }
+});
+
+// src/lib/mcp/tools/update-location.ts
+import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z23 } from "npm:zod@^4";
+var update_location_default = defineTool27({
+  name: "update_location",
+  title: "Update location",
+  description: "Change a saved location. Only supplied fields change; null clears an optional field.",
+  inputSchema: {
+    id: id("Location"),
+    name: name.optional(),
+    description: text.nullable().optional(),
+    parent_id: id("Containing location").nullable().optional(),
+    latitude: z23.number().min(-90).max(90).nullable().optional(),
+    longitude: z23.number().min(-180).max(180).nullable().optional()
+  },
+  annotations: CHANGE,
+  handler: async ({ id: locationId, ...changes }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    await requireVisible(sb, "locations", [changes.parent_id]);
+    await requireNoCycle(sb, "locations", locationId, changes.parent_id);
+    return updateOne(sb, "locations", locationId, changes);
+  }
+});
+
+// src/lib/mcp/tools/update-part.ts
+import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z24 } from "npm:zod@^4";
+var update_part_default = defineTool28({
+  name: "update_part",
+  title: "Update part",
+  description: "Change a saved part's details. Use adjust_part_stock to change the quantity on hand.",
+  inputSchema: {
+    id: id("Part"),
+    name: name.optional(),
+    part_number: text.nullable().optional(),
+    manufacturer: text.nullable().optional(),
+    unit_of_measure: z24.enum(["ea", "box", "ft", "m", "kg", "lb", "L", "gal"]).optional(),
+    min_quantity: z24.number().min(0).optional(),
+    notes: text.nullable().optional()
+  },
+  annotations: CHANGE,
+  handler: async ({ id: partId, ...changes }, ctx) => updateOne((await getCaller(ctx)).sb, "parts", partId, changes)
+});
+
+// src/lib/mcp/tools/update-vendor.ts
+import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var update_vendor_default = defineTool29({
+  name: "update_vendor",
+  title: "Update vendor",
+  description: "Change a saved vendor. Only supplied fields change.",
+  inputSchema: { id: id("Vendor"), name: name.optional(), ...vendorFields },
+  annotations: CHANGE,
+  handler: async ({ id: vendorId, ...changes }, ctx) => updateOne((await getCaller(ctx)).sb, "vendors", vendorId, changes)
+});
+
+// src/lib/mcp/tools/update-work-order.ts
+import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z25 } from "npm:zod@^4";
+var update_work_order_default = defineTool30({
+  name: "update_work_order",
+  title: "Update work order",
+  description: "Change a work order, including its status, due date or assignee. Marking it completed records the current time and signed-in user. Only supplied fields change; null clears an optional field.",
+  inputSchema: {
+    id: id("Work order"),
+    title: name.optional(),
+    description: text.optional(),
+    status: z25.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
+    priority: z25.enum(["low", "medium", "high", "urgent"]).optional(),
+    due_date: dateInput.nullable().optional(),
+    asset_id: id("Asset").nullable().optional(),
+    assigned_to: id("Team member").nullable().optional(),
+    vendor_id: id("Vendor").nullable().optional()
+  },
+  annotations: CHANGE,
+  handler: async ({ id: workOrderId, ...changes }, ctx) => {
+    const caller = await getCaller(ctx);
+    await requireVisible(caller.sb, "assets", [changes.asset_id]);
+    await requireVisible(caller.sb, "profiles", [changes.assigned_to]);
+    await requireVisible(caller.sb, "vendors", [changes.vendor_id]);
+    if (changes.due_date) changes.due_date = (await instantReader(caller))(changes.due_date);
+    return updateOne(caller.sb, "work_orders", workOrderId, changes);
   }
 });
 
@@ -189,8 +976,8 @@ var projectRef = "wwgljhpuulhljumrhscg";
 var mcp_default = defineMcp({
   name: "maintenease-mcp",
   title: "MaintenEase",
-  version: "0.1.0",
-  instructions: "Tools for MaintenEase, a CMMS. Use these tools to list and create work orders, browse assets and locations, and read the maintenance request inbox for the signed-in user's company. All tools are tenant-scoped by RLS.",
+  version: "0.2.0",
+  instructions: "Tools for MaintenEase, a CMMS. Read and save locations, assets, work orders, maintenance logs, breakdowns, costs, vendors, parts, meters and checklists for the signed-in user's company. When importing: look up existing records first, create locations (parents before children), then assets using the returned location ids, then history that refers to those assets. Record past work with its real date using log_maintenance; create_work_order is for work still to be done. Never invent missing details: ask the user. Nothing can be deleted through these tools.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -198,7 +985,38 @@ var mcp_default = defineMcp({
   // supabase/functions/mcp/corsWrap.ts applies the shared origin allowlist to every
   // response, including Lovable previews that an exact list here cannot describe.
   allowedOrigins: "any",
-  tools: [list_work_orders_default, create_work_order_default, list_assets_default, list_locations_default, list_requests_default]
+  tools: [
+    add_work_order_comment_default,
+    adjust_part_stock_default,
+    create_assets_default,
+    create_checklist_default,
+    create_locations_default,
+    create_meter_default,
+    create_parts_default,
+    create_vendors_default,
+    create_work_order_default,
+    list_asset_failures_default,
+    list_assets_default,
+    list_checklists_default,
+    list_locations_default,
+    list_maintenance_costs_default,
+    list_maintenance_logs_default,
+    list_meters_default,
+    list_parts_default,
+    list_requests_default,
+    list_team_members_default,
+    list_vendors_default,
+    list_work_orders_default,
+    log_maintenance_default,
+    record_asset_failures_default,
+    record_maintenance_costs_default,
+    record_meter_reading_default,
+    update_asset_default,
+    update_location_default,
+    update_part_default,
+    update_vendor_default,
+    update_work_order_default
+  ]
 });
 
 // lovable-mcp-supabase-entry.ts
@@ -300,9 +1118,9 @@ function mergeVary(existing, addition) {
   return [...merged].join(", ");
 }
 function stripAccessControlHeaders(headers) {
-  for (const name of [...headers.keys()]) {
-    if (name.toLowerCase().startsWith("access-control-")) {
-      headers.delete(name);
+  for (const name2 of [...headers.keys()]) {
+    if (name2.toLowerCase().startsWith("access-control-")) {
+      headers.delete(name2);
     }
   }
 }

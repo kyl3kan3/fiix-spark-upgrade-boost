@@ -2,7 +2,7 @@
   "name": "MaintenEase",
   "description": "Modern maintenance management software (CMMS) with account plans, included seats, and published capacity limits.",
   "site": "https://maintenease.com",
-  "generated_at": "2026-12-18T13:24:18.594Z",
+  "generated_at": "2026-12-31T17:04:15.457Z",
   "llms_txt": "https://maintenease.com/llms.txt",
   "llms_full_txt": "https://maintenease.com/llms-full.txt",
   "content_negotiation": {
@@ -380,29 +380,154 @@
     "authorization": "OAuth 2.1 with PKCE",
     "tools": [
       {
-        "name": "list_work_orders",
+        "name": "list_locations",
         "access": "Read",
-        "description": "List the signed-in company's work orders and optionally filter them by status."
+        "description": "List the sites, buildings, floors, and rooms the company tracks."
       },
       {
-        "name": "create_work_order",
+        "name": "create_locations",
         "access": "Write",
-        "description": "Create an authorized work order with a title, description, priority, due date, and optional asset."
+        "description": "Add several locations at once and nest rooms inside floors and buildings."
+      },
+      {
+        "name": "update_location",
+        "access": "Write",
+        "description": "Rename, move, or correct a saved location."
       },
       {
         "name": "list_assets",
         "access": "Read",
-        "description": "Browse equipment and assets available to the signed-in user's company."
+        "description": "Browse equipment by name or location."
       },
       {
-        "name": "list_locations",
+        "name": "create_assets",
+        "access": "Write",
+        "description": "Add several assets with model, serial number, status, and location."
+      },
+      {
+        "name": "update_asset",
+        "access": "Write",
+        "description": "Correct details or move equipment to another location."
+      },
+      {
+        "name": "list_maintenance_logs",
         "access": "Read",
-        "description": "List the sites, buildings, rooms, and other locations the company tracks."
+        "description": "Read daily logs by date or asset."
+      },
+      {
+        "name": "log_maintenance",
+        "access": "Write",
+        "description": "Add past or current work, readings, incidents, and notes on their real dates."
+      },
+      {
+        "name": "list_asset_failures",
+        "access": "Read",
+        "description": "Read recorded equipment failures."
+      },
+      {
+        "name": "record_asset_failures",
+        "access": "Write",
+        "description": "Save failures with dates, causes, and downtime."
+      },
+      {
+        "name": "list_maintenance_costs",
+        "access": "Read",
+        "description": "Read labor, parts, contractor, and downtime costs."
+      },
+      {
+        "name": "record_maintenance_costs",
+        "access": "Write",
+        "description": "Save past or current maintenance costs."
+      },
+      {
+        "name": "list_work_orders",
+        "access": "Read",
+        "description": "List work orders by status or asset."
+      },
+      {
+        "name": "create_work_order",
+        "access": "Write",
+        "description": "Create a job with priority, due date, asset, and assignee."
+      },
+      {
+        "name": "update_work_order",
+        "access": "Write",
+        "description": "Change status, due date, assignee, or details."
+      },
+      {
+        "name": "add_work_order_comment",
+        "access": "Write",
+        "description": "Add a note as the signed-in user."
       },
       {
         "name": "list_maintenance_requests",
         "access": "Read",
-        "description": "Read the maintenance request inbox before turning a valid request into tracked work."
+        "description": "Read the maintenance request inbox."
+      },
+      {
+        "name": "list_team_members",
+        "access": "Read",
+        "description": "List coworkers who can be assigned work."
+      },
+      {
+        "name": "list_checklists",
+        "access": "Read",
+        "description": "Read checklist steps, linked assets, and due dates."
+      },
+      {
+        "name": "create_checklist",
+        "access": "Write",
+        "description": "Create a one-time or recurring checklist with steps and assets."
+      },
+      {
+        "name": "list_vendors",
+        "access": "Read",
+        "description": "List vendors, suppliers, and contractors."
+      },
+      {
+        "name": "create_vendors",
+        "access": "Write",
+        "description": "Add several vendors with contact details."
+      },
+      {
+        "name": "update_vendor",
+        "access": "Write",
+        "description": "Correct a saved vendor's details."
+      },
+      {
+        "name": "list_parts",
+        "access": "Read",
+        "description": "List spare parts and stock levels."
+      },
+      {
+        "name": "create_parts",
+        "access": "Write",
+        "description": "Add several parts with starting stock and reorder levels."
+      },
+      {
+        "name": "update_part",
+        "access": "Write",
+        "description": "Correct a saved part's details."
+      },
+      {
+        "name": "adjust_part_stock",
+        "access": "Write",
+        "description": "Record received stock or a count correction."
+      },
+      {
+        "name": "list_meters",
+        "access": "Read",
+        "description": "Read current asset meter values."
+      },
+      {
+        "name": "create_meter",
+        "access": "Write",
+        "description": "Add an hour or usage meter to an asset."
+      },
+      {
+        "name": "record_meter_reading",
+        "access": "Write",
+        "description": "Save a new meter reading."
       }
     ]
   },

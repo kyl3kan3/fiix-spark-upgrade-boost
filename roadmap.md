@@ -19,3 +19,8 @@
 - [x] Recover from failed or stalled approval requests and preserve consent across sign-in methods.
 - [x] Test approval, denial, recovery, and sign-in return with simulated OAuth responses; 23 targeted tests passed.
 - [ ] Publish MCP approval repair and retry the actual client connection — waits for Kyle’s publication approval and a fresh connection request.
+
+# MCP data import
+- [x] Let AI clients save locations, assets, maintenance logs, failures, costs, work orders, vendors, parts, meters and checklists.
+- [x] Repair in-app daily log saving, which the database rejected because the company was missing.
+- [ ] Publish, reconnect ChatGPT with the company account and run a real import — waits for Kyle.

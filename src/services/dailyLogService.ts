@@ -1,7 +1,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import { Json } from "@/integrations/supabase/types";
-import { requireUser } from "@/services/supabaseHelpers";
+import { requireUser, requireUserCompany } from "@/services/supabaseHelpers";
 
 export interface DailyLogEntry {
  id?: string;
@@ -61,11 +61,14 @@ const convertDbRowToLogEntry = (data: any): DailyLogEntry => {
 export class DailyLogService {
  static async getDailyLog(date: Date): Promise<DailyLogEntry | null> {
  const dateString = date.toISOString().split('T')[0];
+ const user = await requireUser();
  
  const { data, error } = await supabase
  .from('daily_logs')
  .select('*')
  .eq('date', dateString)
+ // Managers can see everyone's logs, but this form edits the signed-in user's own day.
+ .eq('user_id', user.id)
  .maybeSingle();
 
  if (error) {
@@ -77,14 +80,15 @@ export class DailyLogService {
  }
 
  static async saveDailyLog(logEntry: DailyLogEntry): Promise<DailyLogEntry> {
- const user = await requireUser();
+ const { userId, companyId } = await requireUserCompany();
 
  // Clean up time fields - if empty, set to null
  const cleanShiftStart = logEntry.shift_start?.trim() || null;
  const cleanShiftEnd = logEntry.shift_end?.trim() || null;
 
  const logData = {
- user_id: user.id,
+ user_id: userId,
+ company_id: companyId,
  date: logEntry.date,
  technician: logEntry.technician?.trim() || null,
  shift_start: cleanShiftStart,

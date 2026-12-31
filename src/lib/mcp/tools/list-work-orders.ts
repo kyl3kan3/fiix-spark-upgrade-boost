@@ -1,36 +1,22 @@
-import { createClient } from "@supabase/supabase-js";
-import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
+import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-
-function client(ctx: ToolContext) {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
+import { getCaller, listPage, paging, READ, id } from "../shared";
 
 export default defineTool({
   name: "list_work_orders",
   title: "List work orders",
-  description: "List work orders for the signed-in user's company. Optional status filter.",
+  description: "List work orders for the signed-in user's company, newest first. Use asset_id for one asset's job history.",
   inputSchema: {
-    status: z
-      .enum(["pending", "in_progress", "completed", "cancelled"]).optional()
-      .describe("Filter by work order status."),
-    limit: z.number().int().min(1).max(100).optional().describe("Max rows to return (default 25)."),
+    status: z.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
+    asset_id: id("Asset").optional(),
+    ...paging,
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ status, limit }, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    }
-    let q = client(ctx).from("work_orders").select("*").order("created_at", { ascending: false }).limit(limit ?? 25);
-    if (status) q = q.eq("status", status);
-    const { data, error } = await q;
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    return {
-      content: [{ type: "text", text: JSON.stringify(data ?? []) }],
-      structuredContent: { rows: data ?? [] },
-    };
+  annotations: READ,
+  handler: async ({ status, asset_id, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("work_orders").select("*").order("created_at", { ascending: false });
+    if (status) query = query.eq("status", status);
+    if (asset_id) query = query.eq("asset_id", asset_id);
+    return listPage(query, page);
   },
 });

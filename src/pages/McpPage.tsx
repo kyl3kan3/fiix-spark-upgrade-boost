@@ -2,15 +2,18 @@ import { Helmet } from "react-helmet-async";
 import {
   ArrowRight,
   Bot,
+  Boxes,
   Braces,
   Building2,
   CheckCircle2,
   ClipboardList,
   ExternalLink,
+  Gauge,
+  History,
   KeyRound,
+  ListChecks,
   MapPin,
   PackageSearch,
-  PlusCircle,
   ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -21,13 +24,17 @@ import { MCP_PAGE } from "@/data/mcpPage";
 
 const CANONICAL = "https://maintenease.com/mcp";
 
-const toolIcons: Record<(typeof MCP_PAGE.tools)[number]["name"], LucideIcon> = {
-  list_work_orders: ClipboardList,
-  create_work_order: PlusCircle,
-  list_assets: PackageSearch,
-  list_locations: MapPin,
-  list_maintenance_requests: Building2,
+const areaIcons: Record<(typeof MCP_PAGE.tools)[number]["area"], LucideIcon> = {
+  Locations: MapPin,
+  Assets: PackageSearch,
+  "Maintenance history": History,
+  "Work orders and requests": ClipboardList,
+  "Preventive checklists": ListChecks,
+  Vendors: Building2,
+  "Parts (Pro and Business)": Boxes,
+  "Meters (Pro and Business)": Gauge,
 };
+const toolAreas = [...new Set(MCP_PAGE.tools.map((tool) => tool.area))];
 
 const pageJsonLd = {
   "@context": "https://schema.org",
@@ -156,25 +163,36 @@ const McpPage = () => (
         </p>
       </div>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {MCP_PAGE.tools.map((tool) => {
-          const Icon = toolIcons[tool.name];
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
+        {toolAreas.map((area) => {
+          const Icon = areaIcons[area];
           return (
             <article
-              key={tool.name}
+              key={area}
               className="rounded-2xl bg-card p-6 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_-1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.04)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tool.access === "Write" ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}>
-                  {tool.access}
-                </span>
+                <h3 className="text-xl font-semibold text-foreground text-balance">{area}</h3>
               </div>
-              <h3 className="mt-5 text-xl font-semibold text-foreground text-balance">{tool.title}</h3>
-              <code className="mt-2 block text-xs font-semibold text-primary">{tool.name}</code>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground text-pretty">{tool.description}</p>
+              <ul className="mt-5 space-y-4">
+                {MCP_PAGE.tools.filter((tool) => tool.area === area).map((tool) => (
+                  <li key={tool.name}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground">{tool.title}</p>
+                        <code className="block break-all text-xs font-semibold text-primary">{tool.name}</code>
+                      </div>
+                      <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${tool.access === "Write" ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}>
+                        {tool.access}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground text-pretty">{tool.description}</p>
+                  </li>
+                ))}
+              </ul>
             </article>
           );
         })}

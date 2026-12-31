@@ -72,7 +72,7 @@ export const emergingAiGlossary: GlossaryTerm[] = [
       },
       {
         heading: "What MaintenEase can expose",
-        body: "MaintenEase has an OAuth-authenticated MCP service whose current tools can list work orders, assets, locations, and incoming maintenance requests and create work orders. Calls run with the signed-in user's token, and database row-level security keeps results scoped to that user's company. This means a ChatGPT integration can operate through defined maintenance actions rather than receive unrestricted database credentials. Administrators should still decide which users need the connection and which write tools are appropriate for each workflow.",
+        body: "MaintenEase has an OAuth-authenticated MCP service whose current tools can read and save locations, assets, maintenance logs, breakdowns, costs, work orders, vendors, parts, meters, and checklists, and read incoming maintenance requests. Calls run with the signed-in user's token, and database row-level security keeps results scoped to that user's company. This means a ChatGPT integration can operate through defined maintenance actions rather than receive unrestricted database credentials. Administrators should still decide which users need the connection and which write tools are appropriate for each workflow.",
       },
       {
         heading: "Security checklist before connecting",

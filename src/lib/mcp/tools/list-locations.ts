@@ -1,35 +1,20 @@
-import { createClient } from "@supabase/supabase-js";
-import { defineTool, type ToolContext } from "@lovable.dev/mcp-js";
+import { defineTool } from "@lovable.dev/mcp-js";
 import { z } from "zod";
-
-function client(ctx: ToolContext) {
-  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    global: { headers: { Authorization: `Bearer ${ctx.getToken()}` } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
+import { getCaller, listPage, paging, READ } from "../shared";
 
 export default defineTool({
   name: "list_locations",
   title: "List locations",
-  description: "List buildings/sites/rooms the signed-in user's company tracks.",
+  description: "List buildings, sites and rooms the signed-in user's company tracks. parent_id links a room or floor to what contains it.",
   inputSchema: {
-    limit: z.number().int().min(1).max(200).optional(),
+    search: z.string().optional().describe("Case-insensitive name search."),
+    ...paging,
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
-  handler: async ({ limit }, ctx) => {
-    if (!ctx.isAuthenticated()) {
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
-    }
-    const { data, error } = await client(ctx)
-      .from("locations")
-      .select("*")
-      .order("name")
-      .limit(limit ?? 100);
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
-    return {
-      content: [{ type: "text", text: JSON.stringify(data ?? []) }],
-      structuredContent: { rows: data ?? [] },
-    };
+  annotations: READ,
+  handler: async ({ search, ...page }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    let query = sb.from("locations").select("*").order("name");
+    if (search) query = query.ilike("name", `%${search}%`);
+    return listPage(query, page);
   },
 });

@@ -1,6 +1,6 @@
 # MaintenEase MCP server: connect ChatGPT and Claude to your CMMS
 
-> The MaintenEase MCP server gives compatible AI clients a controlled way to read maintenance data and create work orders after a user signs in and approves access. Your database credentials are never shared with the model.
+> The MaintenEase MCP server gives compatible AI clients a controlled way to read and save maintenance data — locations, assets, maintenance logs, work orders, costs, vendors, parts, and checklists — after a user signs in and approves access. Your database credentials are never shared with the model.
 
 Canonical URL: https://maintenease.com/mcp
 
@@ -14,11 +14,36 @@ Authorization: OAuth 2.1 with PKCE
 
 ## Available tools
 
-- **`list_work_orders`** (Read) — List the signed-in company's work orders and optionally filter them by status.
-- **`create_work_order`** (Write) — Create an authorized work order with a title, description, priority, due date, and optional asset.
-- **`list_assets`** (Read) — Browse equipment and assets available to the signed-in user's company.
-- **`list_locations`** (Read) — List the sites, buildings, rooms, and other locations the company tracks.
-- **`list_maintenance_requests`** (Read) — Read the maintenance request inbox before turning a valid request into tracked work.
+- **`list_locations`** (Read) — List the sites, buildings, floors, and rooms the company tracks.
+- **`create_locations`** (Write) — Add several locations at once and nest rooms inside floors and buildings.
+- **`update_location`** (Write) — Rename, move, or correct a saved location.
+- **`list_assets`** (Read) — Browse equipment by name or location.
+- **`create_assets`** (Write) — Add several assets with model, serial number, status, and location.
+- **`update_asset`** (Write) — Correct details or move equipment to another location.
+- **`list_maintenance_logs`** (Read) — Read daily logs by date or asset.
+- **`log_maintenance`** (Write) — Add past or current work, readings, incidents, and notes on their real dates.
+- **`list_asset_failures`** (Read) — Read recorded equipment failures.
+- **`record_asset_failures`** (Write) — Save failures with dates, causes, and downtime.
+- **`list_maintenance_costs`** (Read) — Read labor, parts, contractor, and downtime costs.
+- **`record_maintenance_costs`** (Write) — Save past or current maintenance costs.
+- **`list_work_orders`** (Read) — List work orders by status or asset.
+- **`create_work_order`** (Write) — Create a job with priority, due date, asset, and assignee.
+- **`update_work_order`** (Write) — Change status, due date, assignee, or details.
+- **`add_work_order_comment`** (Write) — Add a note as the signed-in user.
+- **`list_maintenance_requests`** (Read) — Read the maintenance request inbox.
+- **`list_team_members`** (Read) — List coworkers who can be assigned work.
+- **`list_checklists`** (Read) — Read checklist steps, linked assets, and due dates.
+- **`create_checklist`** (Write) — Create a one-time or recurring checklist with steps and assets.
+- **`list_vendors`** (Read) — List vendors, suppliers, and contractors.
+- **`create_vendors`** (Write) — Add several vendors with contact details.
+- **`update_vendor`** (Write) — Correct a saved vendor's details.
+- **`list_parts`** (Read) — List spare parts and stock levels.
+- **`create_parts`** (Write) — Add several parts with starting stock and reorder levels.
+- **`update_part`** (Write) — Correct a saved part's details.
+- **`adjust_part_stock`** (Write) — Record received stock or a count correction.
+- **`list_meters`** (Read) — Read current asset meter values.
+- **`create_meter`** (Write) — Add an hour or usage meter to an asset.
+- **`record_meter_reading`** (Write) — Save a new meter reading.
 
 ## Security and access
 
@@ -38,7 +63,7 @@ Authorization: OAuth 2.1 with PKCE
 
 ### What is the MaintenEase MCP server?
 
-It is a Model Context Protocol service that publishes controlled CMMS tools for compatible AI clients. It can list work orders, assets, locations, and maintenance requests and can create a work order after user authorization.
+It is a Model Context Protocol service that publishes controlled CMMS tools for compatible AI clients. After user authorization it can read and save locations, assets, maintenance logs, breakdowns, costs, work orders, vendors, parts, meters, and checklists, and read incoming requests.
 
 ### Can ChatGPT or Claude connect to MaintenEase?
 
@@ -48,9 +73,9 @@ They can connect when the relevant product, plan, and workspace policy support r
 
 No. The client receives a revocable OAuth access token after user consent. MaintenEase applies the signed-in user's permissions and tenant-scoped data rules to every tool call.
 
-### Can an AI client create work orders?
+### Can I add existing assets, locations, and maintenance logs from ChatGPT?
 
-Yes. The create_work_order tool accepts a narrow, validated set of fields. The work order is created for the signed-in user's company and records that user as its creator.
+Yes. Paste or describe your records and the AI client can save them in batches, skipping locations and assets that already exist. Past maintenance keeps the date you give it. Your MaintenEase role and plan still apply: locations need an administrator, vendors need an administrator or manager, and parts and meters need Pro or Business. The tools cannot delete records or upload photos.
 
 ### Where can an AI crawler find the machine-readable details?
 

@@ -105,7 +105,7 @@ const OAuthConsentPage: React.FC = () => {
       <Card>
         <CardHeader>
           <CardTitle>Connect {clientName} to MaintenEase</CardTitle>
-          <CardDescription>This lets {clientName} access your MaintenEase data — work orders, assets, locations, and requests — as you.</CardDescription>
+          <CardDescription>This lets {clientName} view, add, and change your MaintenEase data as you — work orders, assets, locations, maintenance logs, costs, vendors, parts, meters, and checklists. It can also view incoming requests and team members’ names. The connection has no delete actions.</CardDescription>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground">Only approve a client you recognize and a connection you started.</CardContent>
         <CardFooter className="flex justify-end gap-3">
