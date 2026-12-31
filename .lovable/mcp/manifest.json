@@ -12,7 +12,7 @@
   "mcp": {
     "server": {
       "name": "maintenease-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "title": "MaintenEase"
     },
     "tools": [
@@ -89,6 +89,81 @@
             "part_id",
             "adjustment_type",
             "quantity_delta"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "attach_photos",
+        "title": "Attach photos",
+        "description": "Save photos the user attached to the chat onto an asset, location or work order. JPG, PNG, WebP or GIF, up to 10 MB each. Look up the record's id first, and ask which record a photo belongs to when it is unclear.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "record_type": {
+              "type": "string",
+              "enum": [
+                "asset",
+                "location",
+                "work_order"
+              ]
+            },
+            "record_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Asset, location or work order id."
+            },
+            "photos": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "download_url": {
+                    "type": "string",
+                    "description": "Temporary https link to the file, supplied by the app the file was attached in."
+                  },
+                  "file_id": {
+                    "type": "string",
+                    "description": "The file's id in the app it was attached in."
+                  },
+                  "mime_type": {
+                    "type": "string"
+                  },
+                  "file_name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "download_url",
+                  "file_id"
+                ]
+              },
+              "description": "The attached image files."
+            },
+            "caption": {
+              "description": "Caption saved with every photo in this call.",
+              "type": "string",
+              "maxLength": 5000
+            },
+            "set_as_main_photo": {
+              "description": "Also make the first photo the asset's or location's main photo, replacing the current one. Only when the user asks.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "record_type",
+            "record_id",
+            "photos"
           ],
           "additionalProperties": false
         },
@@ -730,6 +805,53 @@
               "maximum": 9007199254740991
             }
           },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_files",
+        "title": "List photos and documents",
+        "description": "List saved photos, documents or floor plans, each with a private link that works for five minutes.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "photos",
+                "documents",
+                "floor_plans"
+              ]
+            },
+            "record_id": {
+              "description": "Only photos of this asset, location or work order.",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "limit": {
+              "description": "Max rows to return (default 50).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "offset": {
+              "description": "Rows to skip. Pass next_offset from the previous result to continue.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "kind"
+          ],
           "additionalProperties": false
         },
         "outputSchema": null
@@ -1424,6 +1546,119 @@
           "required": [
             "meter_id",
             "reading_value"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "save_document",
+        "title": "Save a document",
+        "description": "Save a file the user attached to the chat, such as a manual, warranty, invoice or asset list, to the company's Onboarding Documents page. PDF, Word, Excel, CSV, text, JPG, PNG or WebP, up to 25 MB. This stores the file only; to add the records inside it, also use the matching create tools. Use attach_photos for photos of equipment.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "properties": {
+                "download_url": {
+                  "type": "string",
+                  "description": "Temporary https link to the file, supplied by the app the file was attached in."
+                },
+                "file_id": {
+                  "type": "string",
+                  "description": "The file's id in the app it was attached in."
+                },
+                "mime_type": {
+                  "type": "string"
+                },
+                "file_name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "download_url",
+                "file_id"
+              ],
+              "description": "The attached file."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "asset_list",
+                "manual",
+                "warranty",
+                "floor_plan",
+                "invoice",
+                "other"
+              ]
+            },
+            "notes": {
+              "description": "What the document covers, such as the asset it belongs to.",
+              "type": "string",
+              "maxLength": 5000
+            }
+          },
+          "required": [
+            "file"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "save_floor_plan",
+        "title": "Save a floor plan",
+        "description": "Save a floor plan image the user attached to the chat, so assets can be pinned on it in MaintenEase. JPG, PNG, WebP or GIF, up to 15 MB. Save a PDF floor plan with save_document instead.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "object",
+              "properties": {
+                "download_url": {
+                  "type": "string",
+                  "description": "Temporary https link to the file, supplied by the app the file was attached in."
+                },
+                "file_id": {
+                  "type": "string",
+                  "description": "The file's id in the app it was attached in."
+                },
+                "mime_type": {
+                  "type": "string"
+                },
+                "file_name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "download_url",
+                "file_id"
+              ],
+              "description": "The attached floor plan image."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Floor plan name, such as Main building, 2nd floor."
+            }
+          },
+          "required": [
+            "file",
+            "name"
           ],
           "additionalProperties": false
         },

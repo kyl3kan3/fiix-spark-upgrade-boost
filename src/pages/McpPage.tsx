@@ -14,6 +14,7 @@ import {
   ListChecks,
   MapPin,
   PackageSearch,
+  Paperclip,
   ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -30,6 +31,7 @@ const areaIcons: Record<(typeof MCP_PAGE.tools)[number]["area"], LucideIcon> = {
   "Maintenance history": History,
   "Work orders and requests": ClipboardList,
   "Preventive checklists": ListChecks,
+  "Photos and documents": Paperclip,
   Vendors: Building2,
   "Parts (Pro and Business)": Boxes,
   "Meters (Pro and Business)": Gauge,

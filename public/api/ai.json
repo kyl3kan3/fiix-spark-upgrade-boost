@@ -2,7 +2,7 @@
   "name": "MaintenEase",
   "description": "Modern maintenance management software (CMMS) with account plans, included seats, and published capacity limits.",
   "site": "https://maintenease.com",
-  "generated_at": "2026-12-31T17:04:15.457Z",
+  "generated_at": "2026-12-31T17:33:00.369Z",
   "llms_txt": "https://maintenease.com/llms.txt",
   "llms_full_txt": "https://maintenease.com/llms-full.txt",
   "content_negotiation": {
@@ -478,6 +478,26 @@
         "name": "create_checklist",
         "access": "Write",
         "description": "Create a one-time or recurring checklist with steps and assets."
+      },
+      {
+        "name": "attach_photos",
+        "access": "Write",
+        "description": "Add photos from the chat to an asset, location, or work order."
+      },
+      {
+        "name": "save_document",
+        "access": "Write",
+        "description": "Store a manual, warranty, invoice, or asset list."
+      },
+      {
+        "name": "save_floor_plan",
+        "access": "Write",
+        "description": "Store a floor plan image for pinning assets."
+      },
+      {
+        "name": "list_files",
+        "access": "Read",
+        "description": "List saved files with short-lived private links."
       },
       {
         "name": "list_vendors",

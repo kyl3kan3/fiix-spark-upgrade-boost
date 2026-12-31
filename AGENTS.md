@@ -10,3 +10,4 @@
 - Date-only work-order due values pass through `workOrderDueInstantFromDateInput` with the company timezone before storage; explicit timestamps keep their instant, preventing imported and scheduled jobs from shifting calendar days.
 - Checklist schedule saving and bulk PM expansion both call `public.next_checklist_due`; keep the UTC client helper and month-end/DST fixtures in parity so reminders and generated jobs cannot drift.
 - MCP tools go through `src/lib/mcp/shared.ts` (caller token, company check, `requireVisible` on every linked id) and never use elevated keys or delete records; foreign keys alone would accept another company's ids.
+- MCP file inputs use the `fileInput` shape and `download` from `src/lib/mcp/files.ts`; `supabase/functions/mcp/fileInputs.ts` announces them to ChatGPT because the SDK cannot set tool metadata, and links are fetched only from public https hosts to prevent internal requests.

@@ -4,7 +4,7 @@ export const MCP_PAGE = {
     "Connect ChatGPT, Claude, and compatible AI clients to MaintenEase through an OAuth-secured MCP server to read and save assets, locations, logs, and work.",
   h1: "MaintenEase MCP server: connect ChatGPT and Claude to your CMMS",
   intro:
-    "The MaintenEase MCP server gives compatible AI clients a controlled way to read and save maintenance data — locations, assets, maintenance logs, work orders, costs, vendors, parts, and checklists — after a user signs in and approves access. Your database credentials are never shared with the model.",
+    "The MaintenEase MCP server gives compatible AI clients a controlled way to read and save maintenance data — locations, assets, maintenance logs, work orders, costs, vendors, parts, checklists, photos, and documents — after a user signs in and approves access. Your database credentials are never shared with the model.",
   endpoint: "https://wwgljhpuulhljumrhscg.supabase.co/functions/v1/mcp",
   serverCardUrl: "https://maintenease.com/.well-known/mcp/server-card.json",
   authDocumentationUrl: "https://maintenease.com/auth.md",
@@ -33,6 +33,10 @@ export const MCP_PAGE = {
     { area: "Work orders and requests", name: "list_team_members", title: "Find team members", description: "List coworkers who can be assigned work.", access: "Read" },
     { area: "Preventive checklists", name: "list_checklists", title: "Review checklists", description: "Read checklist steps, linked assets, and due dates.", access: "Read" },
     { area: "Preventive checklists", name: "create_checklist", title: "Add a checklist", description: "Create a one-time or recurring checklist with steps and assets.", access: "Write" },
+    { area: "Photos and documents", name: "attach_photos", title: "Attach photos", description: "Add photos from the chat to an asset, location, or work order.", access: "Write" },
+    { area: "Photos and documents", name: "save_document", title: "Save a document", description: "Store a manual, warranty, invoice, or asset list.", access: "Write" },
+    { area: "Photos and documents", name: "save_floor_plan", title: "Save a floor plan", description: "Store a floor plan image for pinning assets.", access: "Write" },
+    { area: "Photos and documents", name: "list_files", title: "Find photos and documents", description: "List saved files with short-lived private links.", access: "Read" },
     { area: "Vendors", name: "list_vendors", title: "Find vendors", description: "List vendors, suppliers, and contractors.", access: "Read" },
     { area: "Vendors", name: "create_vendors", title: "Add vendors", description: "Add several vendors with contact details.", access: "Write" },
     { area: "Vendors", name: "update_vendor", title: "Update a vendor", description: "Correct a saved vendor's details.", access: "Write" },
@@ -83,7 +87,7 @@ export const MCP_PAGE = {
   faqs: [
     {
       q: "What is the MaintenEase MCP server?",
-      a: "It is a Model Context Protocol service that publishes controlled CMMS tools for compatible AI clients. After user authorization it can read and save locations, assets, maintenance logs, breakdowns, costs, work orders, vendors, parts, meters, and checklists, and read incoming requests.",
+      a: "It is a Model Context Protocol service that publishes controlled CMMS tools for compatible AI clients. After user authorization it can read and save locations, assets, maintenance logs, breakdowns, costs, work orders, vendors, parts, meters, checklists, photos, and documents, and read incoming requests.",
     },
     {
       q: "Can ChatGPT or Claude connect to MaintenEase?",
@@ -95,7 +99,11 @@ export const MCP_PAGE = {
     },
     {
       q: "Can I add existing assets, locations, and maintenance logs from ChatGPT?",
-      a: "Yes. Paste or describe your records and the AI client can save them in batches, skipping locations and assets that already exist. Past maintenance keeps the date you give it. Your MaintenEase role and plan still apply: locations need an administrator, vendors need an administrator or manager, and parts and meters need Pro or Business. The tools cannot delete records or upload photos.",
+      a: "Yes. Paste or describe your records and the AI client can save them in batches, skipping locations and assets that already exist. Past maintenance keeps the date you give it. Your MaintenEase role and plan still apply: locations need an administrator, vendors need an administrator or manager, and parts and meters need Pro or Business. The tools cannot delete records.",
+    },
+    {
+      q: "Can I send photos and documents from ChatGPT?",
+      a: "Yes. Attach a photo in ChatGPT and name the asset, location, or work order it belongs to. Photos can be JPG, PNG, WebP, or GIF up to 10 MB each. Manuals, warranties, invoices, and asset lists can be PDF, Word, Excel, CSV, or text files up to 25 MB, and are saved to Onboarding Documents. Some phone apps do not pass attachments to connected services; if that happens, use ChatGPT on the web or upload the file in MaintenEase.",
     },
     {
       q: "Where can an AI crawler find the machine-readable details?",

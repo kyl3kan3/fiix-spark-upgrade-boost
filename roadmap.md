@@ -25,3 +25,4 @@
 - [x] Repair in-app daily log saving, which the database rejected because the company was missing.
 - [x] Fix live connection failing on a missing backend key name.
 - [ ] Publish, reconnect ChatGPT with the company account and run a real import — waits for Kyle.
+- [x] Accept photos, documents and floor plans sent from ChatGPT.

@@ -1,4 +1,5 @@
 import { corsHeadersForRequest } from "../_shared/cors.ts";
+import { announceFileInputs } from "./fileInputs.ts";
 
 const BASE_ALLOW_HEADERS =
   "authorization, x-client-info, apikey, content-type, x-notify-secret, x-ingest-token, svix-id, svix-timestamp, svix-signature, paddle-signature";
@@ -86,7 +87,7 @@ export function wrapMcpHandler(
   return async (req) => {
     const preflight = handleMcpCorsPreflight(req);
     if (preflight) return preflight;
-    const response = await handler(req);
+    const response = await announceFileInputs(req, handler);
     return applyMcpCors(req, response);
   };
 }

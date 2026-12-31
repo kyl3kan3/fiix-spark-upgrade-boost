@@ -238,21 +238,239 @@ var adjust_part_stock_default = defineTool2({
   }
 });
 
-// src/lib/mcp/tools/create-assets.ts
-import { defineTool as defineTool3 } from "npm:@lovable.dev/mcp-js@3.7.1";
+// src/lib/mcp/tools/attach-photos.ts
+import { defineTool as defineTool3, ToolError as ToolError3 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z4 } from "npm:zod@^4";
+
+// src/lib/mcp/files.ts
+import { ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@3.7.1";
 import { z as z3 } from "npm:zod@^4";
-var create_assets_default = defineTool3({
+var fileInput = z3.object(
+  {
+    download_url: z3.string().describe("Temporary https link to the file, supplied by the app the file was attached in."),
+    file_id: z3.string().describe("The file's id in the app it was attached in."),
+    mime_type: z3.string().optional(),
+    file_name: z3.string().optional()
+  },
+  { error: "The file did not arrive. Ask the user to attach it again in ChatGPT on the web, or to upload it on the record's page in MaintenEase." }
+);
+var starts = (bytes, ...signature) => signature.every((byte, i) => bytes[i] === byte);
+var ascii = (bytes, from, to) => String.fromCharCode(...bytes.subarray(from, to));
+function imageType(bytes) {
+  if (starts(bytes, 255, 216, 255)) return { ext: "jpg", mime: "image/jpeg" };
+  if (starts(bytes, 137, 80, 78, 71)) return { ext: "png", mime: "image/png" };
+  if (ascii(bytes, 0, 4) === "GIF8") return { ext: "gif", mime: "image/gif" };
+  if (ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 12) === "WEBP") return { ext: "webp", mime: "image/webp" };
+  return null;
+}
+var OFFICE = "application/vnd.openxmlformats-officedocument";
+var DOCUMENTS = {
+  docx: { mime: `${OFFICE}.wordprocessingml.document`, kind: "zip" },
+  xlsx: { mime: `${OFFICE}.spreadsheetml.sheet`, kind: "zip" },
+  doc: { mime: "application/msword", kind: "ole" },
+  xls: { mime: "application/vnd.ms-excel", kind: "ole" },
+  csv: { mime: "text/csv", kind: "text" },
+  txt: { mime: "text/plain", kind: "text" }
+};
+function documentType(bytes, fileName, mimeType) {
+  const image = imageType(bytes);
+  if (image) return image.ext === "gif" ? null : image;
+  if (ascii(bytes, 0, 4) === "%PDF") return { ext: "pdf", mime: "application/pdf" };
+  const named = fileName?.split(".").pop()?.toLowerCase() ?? "";
+  const claimed = mimeType?.split(";")[0].trim().toLowerCase();
+  const ext = DOCUMENTS[named] ? named : Object.keys(DOCUMENTS).find((key) => DOCUMENTS[key].mime === claimed);
+  if (!ext || fileName?.includes(".") && ext !== named) return null;
+  const { mime, kind } = DOCUMENTS[ext];
+  const matches = kind === "zip" ? starts(bytes, 80, 75) : kind === "ole" ? starts(bytes, 208, 207, 17, 224) : !bytes.subarray(0, 4096).includes(0);
+  return matches ? { ext, mime } : null;
+}
+function publicUrl(value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ToolError2(
+      "No downloadable link arrived for this file. Some phone apps do not send one: ask the user to attach it in ChatGPT on the web, or upload it on the record's page in MaintenEase."
+    );
+  }
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  const isAddress = /^[\d.]+$/.test(host) || host.startsWith("[");
+  const isInternal = !host.includes(".") || /\.(local|localhost|internal|lan|home|arpa)$/.test(host);
+  if (url.protocol !== "https:" || url.port || url.username || url.password || isAddress || isInternal) {
+    throw new ToolError2("The file link must be a public https link.");
+  }
+  return url;
+}
+async function download(link, maxBytes, signal) {
+  const limit = AbortSignal.timeout(3e4);
+  const stop = signal ? AbortSignal.any([signal, limit]) : limit;
+  const tooLarge = () => new ToolError2(`The file is larger than ${maxBytes / 1024 / 1024} MB.`);
+  try {
+    let url = publicUrl(link);
+    for (let hop = 0; hop < 4; hop++) {
+      const response = await fetch(url, { redirect: "manual", signal: stop });
+      const next = response.headers.get("location");
+      if (response.status >= 300 && response.status < 400 && next) {
+        await response.body?.cancel();
+        url = publicUrl(new URL(next, url).href);
+        continue;
+      }
+      if (!response.ok || !response.body) {
+        await response.body?.cancel();
+        throw new ToolError2("The file link has expired or cannot be opened. Attach the file again and retry.");
+      }
+      const reader = response.body.getReader();
+      const chunks = [];
+      let size = 0;
+      for (; ; ) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > maxBytes) {
+          await reader.cancel();
+          throw tooLarge();
+        }
+        chunks.push(value);
+      }
+      if (!size) throw new ToolError2("The file is empty.");
+      const bytes = new Uint8Array(size);
+      let at = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, at);
+        at += chunk.byteLength;
+      }
+      return bytes;
+    }
+    throw new ToolError2("The file link redirects too many times.");
+  } catch (error) {
+    if (error instanceof ToolError2) throw error;
+    throw new ToolError2("The file could not be downloaded. Attach it again and retry.");
+  }
+}
+async function store({ sb }, bucket, path, bytes, mime, saveRecord) {
+  const { error } = await sb.storage.from(bucket).upload(path, bytes, { contentType: mime, upsert: false });
+  if (error) throw new ToolError2(`The file could not be stored: ${error.message}`);
+  const saved = await saveRecord();
+  if (saved.error) {
+    await sb.storage.from(bucket).remove([path]);
+    throw new ToolError2(`The file could not be saved: ${saved.error.message}`);
+  }
+  return saved.data;
+}
+var withExtension = (fileName, fallback, ext) => {
+  const name2 = (fileName?.split(/[\\/]/).pop()?.trim() || fallback).slice(0, 200);
+  const current = name2.split(".").pop()?.toLowerCase();
+  if (current === ext || ext === "jpg" && current === "jpeg") return name2;
+  return `${name2.replace(/\.[a-z0-9]{1,5}$/i, "")}.${ext}`;
+};
+
+// src/lib/mcp/tools/attach-photos.ts
+var BUCKET = "asset-images";
+var MAX_BYTES = 10 * 1024 * 1024;
+var TABLES = { asset: "assets", location: "locations", work_order: "work_orders" };
+var attach_photos_default = defineTool3({
+  name: "attach_photos",
+  title: "Attach photos",
+  description: "Save photos the user attached to the chat onto an asset, location or work order. JPG, PNG, WebP or GIF, up to 10 MB each. Look up the record's id first, and ask which record a photo belongs to when it is unclear.",
+  inputSchema: {
+    record_type: z4.enum(["asset", "location", "work_order"]),
+    record_id: id("Asset, location or work order"),
+    photos: z4.array(fileInput).min(1).max(10).describe("The attached image files."),
+    caption: text.optional().describe("Caption saved with every photo in this call."),
+    set_as_main_photo: z4.boolean().optional().describe("Also make the first photo the asset's or location's main photo, replacing the current one. Only when the user asks.")
+  },
+  annotations: ADD,
+  handler: async ({ record_type, record_id, photos, caption, set_as_main_photo }, ctx) => {
+    const caller = await getCaller(ctx);
+    const { sb, userId, companyId } = caller;
+    if (set_as_main_photo && record_type === "work_order") throw new ToolError3("Work orders have no main photo. Nothing was saved.");
+    await requireVisible(sb, TABLES[record_type], [record_id]);
+    const { data: current, error } = await sb.from("attachments").select("id, file_name, size_bytes, url").eq("entity_type", record_type).eq("entity_id", record_id);
+    if (error) fail(error);
+    const known = [...current ?? []];
+    const saved = [];
+    const skipped = [];
+    const failed = [];
+    let mainUrl = null;
+    for (const [index, photo] of photos.entries()) {
+      try {
+        const bytes = await download(photo.download_url, MAX_BYTES, ctx.signal);
+        const type = imageType(bytes);
+        if (!type) throw new ToolError3("Not a JPG, PNG, WebP or GIF image. Convert it and try again.");
+        const file_name = withExtension(photo.file_name, `photo-${index + 1}`, type.ext);
+        const repeat = known.find((row2) => row2.file_name === file_name && row2.size_bytes === bytes.byteLength);
+        if (repeat) {
+          skipped.push({ id: repeat.id, file_name });
+          if (index === 0) mainUrl = repeat.url;
+          continue;
+        }
+        const path = `${companyId}/${record_type}/${record_id}/${crypto.randomUUID()}.${type.ext}`;
+        const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+        const row = await store(
+          caller,
+          BUCKET,
+          path,
+          bytes,
+          type.mime,
+          () => sb.from("attachments").insert({
+            company_id: companyId,
+            entity_type: record_type,
+            entity_id: record_id,
+            url,
+            storage_path: path,
+            file_name,
+            content_type: type.mime,
+            size_bytes: bytes.byteLength,
+            uploaded_by: userId,
+            caption: caption || null,
+            sort_order: Date.now() % 1e6 + index
+          }).select("id").single()
+        );
+        await sb.rpc("log_attachment_event", {
+          _entity_type: record_type,
+          _entity_id: record_id,
+          _action: "uploaded",
+          _attachment_id: row.id,
+          _details: { file_name, size_bytes: bytes.byteLength, source: "mcp" }
+        });
+        known.push({ id: row.id, file_name, size_bytes: bytes.byteLength, url });
+        saved.push({ id: row.id, file_name });
+        if (index === 0) mainUrl = url;
+      } catch (problem) {
+        if (!(problem instanceof ToolError3)) throw problem;
+        failed.push({ file_name: photo.file_name ?? `photo-${index + 1}`, reason: problem.message });
+      }
+    }
+    if (!saved.length && !skipped.length) throw new ToolError3(`No photos were saved. ${failed.map((f) => `${f.file_name}: ${f.reason}`).join(" ")}`);
+    let main_photo_set = false;
+    if (set_as_main_photo && mainUrl) {
+      const { data } = await sb.from(TABLES[record_type]).update({ image_url: mainUrl }).eq("id", record_id).select("id");
+      main_photo_set = Boolean(data?.length);
+    }
+    return reply(`Saved ${saved.length} photo(s); skipped ${skipped.length} already saved; ${failed.length} failed.`, {
+      saved,
+      skipped,
+      failed,
+      ...set_as_main_photo ? { main_photo_set } : {}
+    });
+  }
+});
+
+// src/lib/mcp/tools/create-assets.ts
+import { defineTool as defineTool4 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z5 } from "npm:zod@^4";
+var create_assets_default = defineTool4({
   name: "create_assets",
   title: "Add assets",
   description: "Add up to 50 pieces of equipment, each optionally linked to a location and a parent asset. Assets already saved with the same name, serial number and location are skipped.",
   inputSchema: {
-    assets: z3.array(z3.object({
+    assets: z5.array(z5.object({
       name,
       description: text.optional(),
       model: text.optional(),
       serial_number: text.optional(),
-      purchase_date: z3.string().date().optional().describe("YYYY-MM-DD."),
-      status: z3.enum(["active", "inactive", "maintenance", "retired"]).optional().describe("Defaults to active."),
+      purchase_date: z5.string().date().optional().describe("YYYY-MM-DD."),
+      status: z5.enum(["active", "inactive", "maintenance", "retired"]).optional().describe("Defaults to active."),
       location_id: id("Location").optional(),
       parent_id: id("Parent asset").optional()
     }).strict()).min(1).max(50)
@@ -267,24 +485,24 @@ var create_assets_default = defineTool3({
 });
 
 // src/lib/mcp/tools/create-checklist.ts
-import { defineTool as defineTool4, ToolError as ToolError2 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z4 } from "npm:zod@^4";
-var create_checklist_default = defineTool4({
+import { defineTool as defineTool5, ToolError as ToolError4 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z6 } from "npm:zod@^4";
+var create_checklist_default = defineTool5({
   name: "create_checklist",
   title: "Add checklist",
   description: "Add a checklist or recurring preventive maintenance schedule with its steps and assets.",
   inputSchema: {
     name,
     description: text.optional(),
-    type: z4.enum(["safety", "equipment", "maintenance", "quality", "general"]).optional().describe("Defaults to maintenance."),
-    frequency: z4.enum(["one-time", "twice-daily", "daily", "weekly", "biweekly", "monthly", "quarterly", "annually"]).optional().describe("Defaults to one-time."),
-    items: z4.array(z4.object({
+    type: z6.enum(["safety", "equipment", "maintenance", "quality", "general"]).optional().describe("Defaults to maintenance."),
+    frequency: z6.enum(["one-time", "twice-daily", "daily", "weekly", "biweekly", "monthly", "quarterly", "annually"]).optional().describe("Defaults to one-time."),
+    items: z6.array(z6.object({
       title: name,
       description: text.optional(),
-      item_type: z4.enum(["checkbox", "text", "number", "date"]).optional().describe("Defaults to checkbox."),
-      is_required: z4.boolean().optional()
+      item_type: z6.enum(["checkbox", "text", "number", "date"]).optional().describe("Defaults to checkbox."),
+      is_required: z6.boolean().optional()
     }).strict()).min(1).max(100),
-    asset_ids: z4.array(id("Asset")).max(50).optional()
+    asset_ids: z6.array(id("Asset")).max(50).optional()
   },
   annotations: ADD,
   handler: async ({ items, asset_ids = [], type, frequency, ...details }, ctx) => {
@@ -301,26 +519,26 @@ var create_checklist_default = defineTool4({
     const schedule = steps.error || links?.error ? null : await sb.rpc("set_checklist_schedule", { _checklist_id: checklist_id });
     const problem = steps.error ?? links?.error ?? schedule?.error;
     if (problem) {
-      throw new ToolError2(`Checklist ${checklist_id} was created but is incomplete: ${problem.message}. Finish it in MaintenEase instead of creating it again.`);
+      throw new ToolError4(`Checklist ${checklist_id} was created but is incomplete: ${problem.message}. Finish it in MaintenEase instead of creating it again.`);
     }
     return reply("Checklist added.", { row: checklist });
   }
 });
 
 // src/lib/mcp/tools/create-locations.ts
-import { defineTool as defineTool5 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z5 } from "npm:zod@^4";
-var create_locations_default = defineTool5({
+import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z7 } from "npm:zod@^4";
+var create_locations_default = defineTool6({
   name: "create_locations",
   title: "Add locations",
   description: "Add up to 50 buildings, floors, rooms or sites. Create parents first, then use their returned ids as parent_id. Locations already saved under the same parent are skipped.",
   inputSchema: {
-    locations: z5.array(z5.object({
+    locations: z7.array(z7.object({
       name,
       description: text.optional(),
       parent_id: id("Containing location").optional(),
-      latitude: z5.number().min(-90).max(90).optional(),
-      longitude: z5.number().min(-180).max(180).optional()
+      latitude: z7.number().min(-90).max(90).optional(),
+      longitude: z7.number().min(-180).max(180).optional()
     }).strict()).min(1).max(50)
   },
   annotations: ADD,
@@ -332,17 +550,17 @@ var create_locations_default = defineTool5({
 });
 
 // src/lib/mcp/tools/create-meter.ts
-import { defineTool as defineTool6 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z6 } from "npm:zod@^4";
-var create_meter_default = defineTool6({
+import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z8 } from "npm:zod@^4";
+var create_meter_default = defineTool7({
   name: "create_meter",
   title: "Add meter",
   description: "Add an hour, mileage or usage meter to an asset.",
   inputSchema: {
     asset_id: id("Asset"),
     name,
-    unit: z6.string().trim().min(1).max(30).optional().describe("Defaults to hrs."),
-    current_reading: z6.number().min(0).optional().describe("Defaults to 0.")
+    unit: z8.string().trim().min(1).max(30).optional().describe("Defaults to hrs."),
+    current_reading: z8.number().min(0).optional().describe("Defaults to 0.")
   },
   annotations: ADD,
   handler: async ({ unit, current_reading, ...meter }, ctx) => {
@@ -355,20 +573,20 @@ var create_meter_default = defineTool6({
 });
 
 // src/lib/mcp/tools/create-parts.ts
-import { defineTool as defineTool7 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z7 } from "npm:zod@^4";
-var create_parts_default = defineTool7({
+import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z9 } from "npm:zod@^4";
+var create_parts_default = defineTool8({
   name: "create_parts",
   title: "Add parts",
   description: "Add up to 50 spare parts with starting stock. Parts already saved with the same name are skipped.",
   inputSchema: {
-    parts: z7.array(z7.object({
+    parts: z9.array(z9.object({
       name,
       part_number: text.optional(),
       manufacturer: text.optional(),
-      unit_of_measure: z7.enum(["ea", "box", "ft", "m", "kg", "lb", "L", "gal"]).optional().describe("Defaults to ea."),
-      quantity_on_hand: z7.number().min(0).optional(),
-      min_quantity: z7.number().min(0).optional().describe("Reorder level."),
+      unit_of_measure: z9.enum(["ea", "box", "ft", "m", "kg", "lb", "L", "gal"]).optional().describe("Defaults to ea."),
+      quantity_on_hand: z9.number().min(0).optional(),
+      min_quantity: z9.number().min(0).optional().describe("Reorder level."),
       notes: text.optional()
     }).strict()).min(1).max(50)
   },
@@ -377,17 +595,17 @@ var create_parts_default = defineTool7({
 });
 
 // src/lib/mcp/tools/create-vendors.ts
-import { defineTool as defineTool8 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z9 } from "npm:zod@^4";
+import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z11 } from "npm:zod@^4";
 
 // src/lib/mcp/vendorFields.ts
-import { z as z8 } from "npm:zod@^4";
+import { z as z10 } from "npm:zod@^4";
 var vendorFields = {
-  vendor_type: z8.enum(["service", "supplier", "contractor", "consultant"]).optional().describe("Defaults to service."),
-  status: z8.enum(["active", "inactive", "suspended"]).optional(),
+  vendor_type: z10.enum(["service", "supplier", "contractor", "consultant"]).optional().describe("Defaults to service."),
+  status: z10.enum(["active", "inactive", "suspended"]).optional(),
   contact_person: text.optional(),
   contact_title: text.optional(),
-  email: z8.string().email().optional(),
+  email: z10.string().email().optional(),
   phone: text.optional(),
   website: text.optional(),
   address: text.optional(),
@@ -395,32 +613,32 @@ var vendorFields = {
   state: text.optional(),
   zip_code: text.optional(),
   description: text.optional(),
-  rating: z8.number().int().min(1).max(5).optional()
+  rating: z10.number().int().min(1).max(5).optional()
 };
 
 // src/lib/mcp/tools/create-vendors.ts
-var create_vendors_default = defineTool8({
+var create_vendors_default = defineTool9({
   name: "create_vendors",
   title: "Add vendors",
   description: "Add up to 50 vendors, suppliers or contractors. Vendors already saved with the same name are skipped.",
   inputSchema: {
-    vendors: z9.array(z9.object({ name, ...vendorFields }).strict()).min(1).max(50)
+    vendors: z11.array(z11.object({ name, ...vendorFields }).strict()).min(1).max(50)
   },
   annotations: ADD,
   handler: async ({ vendors }, ctx) => createMissing(await getCaller(ctx), "vendors", vendors, ["name"])
 });
 
 // src/lib/mcp/tools/create-work-order.ts
-import { defineTool as defineTool9 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z10 } from "npm:zod@^4";
-var create_work_order_default = defineTool9({
+import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z12 } from "npm:zod@^4";
+var create_work_order_default = defineTool10({
   name: "create_work_order",
   title: "Create work order",
   description: "Create a work order for a job that still needs doing. For work already done in the past, use log_maintenance.",
   inputSchema: {
     title: name.describe("Short title for the work order."),
     description: text.optional().describe("Longer description of the work needed."),
-    priority: z10.enum(["low", "medium", "high", "urgent"]).optional().describe("Defaults to medium."),
+    priority: z12.enum(["low", "medium", "high", "urgent"]).optional().describe("Defaults to medium."),
     due_date: dateInput.optional(),
     asset_id: id("Asset").optional(),
     assigned_to: id("Team member").optional(),
@@ -448,8 +666,8 @@ var create_work_order_default = defineTool9({
 });
 
 // src/lib/mcp/tools/list-asset-failures.ts
-import { defineTool as defineTool10 } from "npm:@lovable.dev/mcp-js@3.7.1";
-var list_asset_failures_default = defineTool10({
+import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_asset_failures_default = defineTool11({
   name: "list_asset_failures",
   title: "List asset failures",
   description: "List recorded equipment breakdowns, newest first.",
@@ -467,14 +685,14 @@ var list_asset_failures_default = defineTool10({
 });
 
 // src/lib/mcp/tools/list-assets.ts
-import { defineTool as defineTool11 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z11 } from "npm:zod@^4";
-var list_assets_default = defineTool11({
+import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z13 } from "npm:zod@^4";
+var list_assets_default = defineTool12({
   name: "list_assets",
   title: "List assets",
   description: "List equipment and assets the signed-in user's company tracks.",
   inputSchema: {
-    search: z11.string().optional().describe("Case-insensitive name search."),
+    search: z13.string().optional().describe("Case-insensitive name search."),
     location_id: id("Location").optional(),
     ...paging
   },
@@ -489,14 +707,14 @@ var list_assets_default = defineTool11({
 });
 
 // src/lib/mcp/tools/list-checklists.ts
-import { defineTool as defineTool12 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z12 } from "npm:zod@^4";
-var list_checklists_default = defineTool12({
+import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z14 } from "npm:zod@^4";
+var list_checklists_default = defineTool13({
   name: "list_checklists",
   title: "List checklists",
   description: "List checklists and preventive maintenance schedules with their steps and linked assets.",
   inputSchema: {
-    search: z12.string().optional().describe("Case-insensitive name search."),
+    search: z14.string().optional().describe("Case-insensitive name search."),
     ...paging
   },
   annotations: READ,
@@ -508,15 +726,53 @@ var list_checklists_default = defineTool12({
   }
 });
 
+// src/lib/mcp/tools/list-files.ts
+import { defineTool as defineTool14, ToolError as ToolError5 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z15 } from "npm:zod@^4";
+var SOURCES = {
+  photos: { table: "attachments", bucket: "asset-images", columns: "id, entity_type, entity_id, file_name, caption, created_at, storage_path" },
+  documents: { table: "onboarding_documents", bucket: "onboarding-docs", columns: "id, file_name, doc_kind, notes, created_at, storage_path" },
+  floor_plans: { table: "floor_plans", bucket: "floor-plans", columns: "id, name, created_at, storage_path" }
+};
+var list_files_default = defineTool14({
+  name: "list_files",
+  title: "List photos and documents",
+  description: "List saved photos, documents or floor plans, each with a private link that works for five minutes.",
+  inputSchema: {
+    kind: z15.enum(["photos", "documents", "floor_plans"]),
+    record_id: id("Asset, location or work order").optional().describe("Only photos of this asset, location or work order."),
+    ...paging
+  },
+  annotations: READ,
+  handler: async ({ kind, record_id, limit = 50, offset = 0 }, ctx) => {
+    const { sb } = await getCaller(ctx);
+    if (record_id && kind !== "photos") throw new ToolError5("Only photos are linked to a record.");
+    const { table, bucket, columns } = SOURCES[kind];
+    let query = sb.from(table).select(columns);
+    if (record_id) query = query.eq("entity_id", record_id);
+    const { data, error } = await query.order("created_at", { ascending: false }).order("id").range(offset, offset + limit - 1);
+    if (error) fail(error);
+    const files = Array.from(data ?? [], (row) => Object(row));
+    const links = /* @__PURE__ */ new Map();
+    if (files.length) {
+      const signed = await sb.storage.from(bucket).createSignedUrls(files.map((row) => row.storage_path), 300);
+      if (signed.error) fail(signed.error);
+      for (const item of signed.data ?? []) if (item.path && item.signedUrl) links.set(item.path, item.signedUrl);
+    }
+    const rows = files.map(({ storage_path, ...row }) => ({ ...row, link: links.get(storage_path) ?? null }));
+    return reply(`${rows.length} file(s).`, { rows, next_offset: rows.length === limit ? offset + rows.length : null });
+  }
+});
+
 // src/lib/mcp/tools/list-locations.ts
-import { defineTool as defineTool13 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z13 } from "npm:zod@^4";
-var list_locations_default = defineTool13({
+import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z16 } from "npm:zod@^4";
+var list_locations_default = defineTool15({
   name: "list_locations",
   title: "List locations",
   description: "List buildings, sites and rooms the signed-in user's company tracks. parent_id links a room or floor to what contains it.",
   inputSchema: {
-    search: z13.string().optional().describe("Case-insensitive name search."),
+    search: z16.string().optional().describe("Case-insensitive name search."),
     ...paging
   },
   annotations: READ,
@@ -529,8 +785,8 @@ var list_locations_default = defineTool13({
 });
 
 // src/lib/mcp/tools/list-maintenance-costs.ts
-import { defineTool as defineTool14 } from "npm:@lovable.dev/mcp-js@3.7.1";
-var list_maintenance_costs_default = defineTool14({
+import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_maintenance_costs_default = defineTool16({
   name: "list_maintenance_costs",
   title: "List maintenance costs",
   description: "List recorded maintenance costs, newest first.",
@@ -548,16 +804,16 @@ var list_maintenance_costs_default = defineTool14({
 });
 
 // src/lib/mcp/tools/list-maintenance-logs.ts
-import { defineTool as defineTool15 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z14 } from "npm:zod@^4";
-var list_maintenance_logs_default = defineTool15({
+import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z17 } from "npm:zod@^4";
+var list_maintenance_logs_default = defineTool17({
   name: "list_maintenance_logs",
   title: "List maintenance logs",
   description: "List daily maintenance logs, newest first. Technicians see their own logs; administrators and managers see the company's logs.",
   inputSchema: {
     asset_id: id("Asset").optional(),
-    date_from: z14.string().date().optional(),
-    date_to: z14.string().date().optional(),
+    date_from: z17.string().date().optional(),
+    date_to: z17.string().date().optional(),
     ...paging
   },
   annotations: READ,
@@ -572,8 +828,8 @@ var list_maintenance_logs_default = defineTool15({
 });
 
 // src/lib/mcp/tools/list-meters.ts
-import { defineTool as defineTool16 } from "npm:@lovable.dev/mcp-js@3.7.1";
-var list_meters_default = defineTool16({
+import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_meters_default = defineTool18({
   name: "list_meters",
   title: "List meters",
   description: "List asset meters and their current readings.",
@@ -591,14 +847,14 @@ var list_meters_default = defineTool16({
 });
 
 // src/lib/mcp/tools/list-parts.ts
-import { defineTool as defineTool17 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z15 } from "npm:zod@^4";
-var list_parts_default = defineTool17({
+import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z18 } from "npm:zod@^4";
+var list_parts_default = defineTool19({
   name: "list_parts",
   title: "List parts",
   description: "List spare parts and stock levels, including the assets each part is linked to.",
   inputSchema: {
-    search: z15.string().optional().describe("Case-insensitive name search."),
+    search: z18.string().optional().describe("Case-insensitive name search."),
     ...paging
   },
   annotations: READ,
@@ -611,8 +867,8 @@ var list_parts_default = defineTool17({
 });
 
 // src/lib/mcp/tools/list-requests.ts
-import { defineTool as defineTool18 } from "npm:@lovable.dev/mcp-js@3.7.1";
-var list_requests_default = defineTool18({
+import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_requests_default = defineTool20({
   name: "list_maintenance_requests",
   title: "List maintenance requests",
   description: "List incoming maintenance requests in the request inbox for the signed-in user's company.",
@@ -628,8 +884,8 @@ var list_requests_default = defineTool18({
 });
 
 // src/lib/mcp/tools/list-team-members.ts
-import { defineTool as defineTool19 } from "npm:@lovable.dev/mcp-js@3.7.1";
-var list_team_members_default = defineTool19({
+import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var list_team_members_default = defineTool21({
   name: "list_team_members",
   title: "List team members",
   description: "List people in the signed-in user's company, so work orders can be assigned to the right person.",
@@ -645,14 +901,14 @@ var list_team_members_default = defineTool19({
 });
 
 // src/lib/mcp/tools/list-vendors.ts
-import { defineTool as defineTool20 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z16 } from "npm:zod@^4";
-var list_vendors_default = defineTool20({
+import { defineTool as defineTool22 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z19 } from "npm:zod@^4";
+var list_vendors_default = defineTool22({
   name: "list_vendors",
   title: "List vendors",
   description: "List vendors, suppliers and contractors for the signed-in user's company.",
   inputSchema: {
-    search: z16.string().optional().describe("Case-insensitive name search."),
+    search: z19.string().optional().describe("Case-insensitive name search."),
     ...paging
   },
   annotations: READ,
@@ -665,14 +921,14 @@ var list_vendors_default = defineTool20({
 });
 
 // src/lib/mcp/tools/list-work-orders.ts
-import { defineTool as defineTool21 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z17 } from "npm:zod@^4";
-var list_work_orders_default = defineTool21({
+import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z20 } from "npm:zod@^4";
+var list_work_orders_default = defineTool23({
   name: "list_work_orders",
   title: "List work orders",
   description: "List work orders for the signed-in user's company, newest first. Use asset_id for one asset's job history.",
   inputSchema: {
-    status: z17.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
+    status: z20.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
     asset_id: id("Asset").optional(),
     ...paging
   },
@@ -687,8 +943,8 @@ var list_work_orders_default = defineTool21({
 });
 
 // src/lib/mcp/tools/log-maintenance.ts
-import { defineTool as defineTool22, ToolError as ToolError3 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z18 } from "npm:zod@^4";
+import { defineTool as defineTool24, ToolError as ToolError6 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z21 } from "npm:zod@^4";
 
 // src/lib/mcp/mergeLog.ts
 var withoutId = (row) => JSON.stringify(Object.entries(row).filter(([key, value]) => key !== "id" && value !== void 0).sort(([a], [b]) => a.localeCompare(b)));
@@ -731,35 +987,35 @@ function mergeLog(existing, log) {
 }
 
 // src/lib/mcp/tools/log-maintenance.ts
-var logEntry = z18.object({
-  date: z18.string().date().describe("Day the work was done, YYYY-MM-DD. Past dates are allowed."),
+var logEntry = z21.object({
+  date: z21.string().date().describe("Day the work was done, YYYY-MM-DD. Past dates are allowed."),
   technician: text.optional().describe("Who did the work."),
-  shift_start: z18.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional().describe("HH:MM."),
-  shift_end: z18.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional().describe("HH:MM."),
-  tasks: z18.array(z18.object({
+  shift_start: z21.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional().describe("HH:MM."),
+  shift_end: z21.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional().describe("HH:MM."),
+  tasks: z21.array(z21.object({
     description: text.min(1).describe("Work performed, including the asset name."),
     asset_id: id("Asset").optional(),
-    completed: z18.boolean().optional().describe("Defaults to true.")
+    completed: z21.boolean().optional().describe("Defaults to true.")
   }).strict()).max(100).optional(),
-  equipment_readings: z18.array(z18.object({
+  equipment_readings: z21.array(z21.object({
     equipment: text.min(1),
-    type: z18.enum(["temperature", "pressure", "fluid_level", "status"]),
+    type: z21.enum(["temperature", "pressure", "fluid_level", "status"]),
     value: text,
     unit: text.optional(),
-    status: z18.enum(["normal", "warning", "critical"]).optional().describe("Defaults to normal.")
+    status: z21.enum(["normal", "warning", "critical"]).optional().describe("Defaults to normal.")
   }).strict()).max(100).optional(),
-  incidents: z18.array(z18.object({
+  incidents: z21.array(z21.object({
     description: text.min(1),
-    severity: z18.enum(["low", "medium", "high"]),
-    resolved: z18.boolean().optional().describe("Defaults to false.")
+    severity: z21.enum(["low", "medium", "high"]),
+    resolved: z21.boolean().optional().describe("Defaults to false.")
   }).strict()).max(100).optional(),
   notes: text.optional()
 }).strict();
-var log_maintenance_default = defineTool22({
+var log_maintenance_default = defineTool24({
   name: "log_maintenance",
   title: "Log maintenance",
   description: "Add up to 31 days of past or current maintenance logs: work done, readings, incidents and notes. New entries are added to the signed-in user's log for that day, never replacing what is there; exact repeats are ignored.",
-  inputSchema: { logs: z18.array(logEntry).min(1).max(31) },
+  inputSchema: { logs: z21.array(logEntry).min(1).max(31) },
   annotations: { ...ADD, idempotentHint: true },
   handler: async ({ logs }, ctx) => {
     const { sb, userId, companyId } = await getCaller(ctx);
@@ -771,8 +1027,8 @@ var log_maintenance_default = defineTool22({
         saved.push(log.date);
       }
     } catch (error) {
-      if (error instanceof ToolError3 && saved.length) {
-        throw new ToolError3(`Saved ${saved.join(", ")}, then stopped: ${error.message}`);
+      if (error instanceof ToolError6 && saved.length) {
+        throw new ToolError6(`Saved ${saved.join(", ")}, then stopped: ${error.message}`);
       }
       throw error;
     }
@@ -794,23 +1050,23 @@ async function saveDay(sb, userId, companyId, log) {
     if (updateError) fail(updateError);
     if (updated?.length) return;
   }
-  throw new ToolError3(`The log for ${log.date} kept changing while saving. Try that day again.`);
+  throw new ToolError6(`The log for ${log.date} kept changing while saving. Try that day again.`);
 }
 
 // src/lib/mcp/tools/record-asset-failures.ts
-import { defineTool as defineTool23 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z19 } from "npm:zod@^4";
-var record_asset_failures_default = defineTool23({
+import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z22 } from "npm:zod@^4";
+var record_asset_failures_default = defineTool25({
   name: "record_asset_failures",
   title: "Record asset failures",
   description: "Record up to 50 equipment breakdowns with their real dates, causes and downtime. Repeating a call records them again.",
   inputSchema: {
-    failures: z19.array(z19.object({
+    failures: z22.array(z22.object({
       asset_id: id("Asset"),
       failed_at: dateInput,
       resolved_at: dateInput.optional(),
-      downtime_minutes: z19.number().int().min(0).optional(),
-      severity: z19.enum(["low", "medium", "high", "critical"]).optional().describe("Defaults to medium."),
+      downtime_minutes: z22.number().int().min(0).optional(),
+      severity: z22.enum(["low", "medium", "high", "critical"]).optional().describe("Defaults to medium."),
       root_cause: text.optional(),
       notes: text.optional(),
       work_order_id: id("Work order").optional()
@@ -833,18 +1089,18 @@ var record_asset_failures_default = defineTool23({
 });
 
 // src/lib/mcp/tools/record-maintenance-costs.ts
-import { defineTool as defineTool24 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z20 } from "npm:zod@^4";
-var record_maintenance_costs_default = defineTool24({
+import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z23 } from "npm:zod@^4";
+var record_maintenance_costs_default = defineTool26({
   name: "record_maintenance_costs",
   title: "Record maintenance costs",
   description: "Record up to 50 labor, parts, contractor, downtime or other costs, including past costs. Repeating a call records them again.",
   inputSchema: {
-    costs: z20.array(z20.object({
-      amount: z20.number().min(0),
-      category: z20.enum(["labor", "parts", "contractor", "downtime", "other"]),
-      maintenance_type: z20.enum(["preventive", "reactive", "other"]),
-      currency: z20.string().regex(/^[A-Z]{3}$/).optional().describe("Defaults to USD."),
+    costs: z23.array(z23.object({
+      amount: z23.number().min(0),
+      category: z23.enum(["labor", "parts", "contractor", "downtime", "other"]),
+      maintenance_type: z23.enum(["preventive", "reactive", "other"]),
+      currency: z23.string().regex(/^[A-Z]{3}$/).optional().describe("Defaults to USD."),
       incurred_at: dateInput,
       description: text.optional(),
       asset_id: id("Asset").optional(),
@@ -868,13 +1124,13 @@ var record_maintenance_costs_default = defineTool24({
 });
 
 // src/lib/mcp/tools/record-meter-reading.ts
-import { defineTool as defineTool25 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z21 } from "npm:zod@^4";
-var record_meter_reading_default = defineTool25({
+import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z24 } from "npm:zod@^4";
+var record_meter_reading_default = defineTool27({
   name: "record_meter_reading",
   title: "Record meter reading",
   description: "Record a new current reading on an asset meter, dated now. It cannot be lower than the last reading.",
-  inputSchema: { meter_id: id("Meter"), reading_value: z21.number().min(0), notes: text.optional() },
+  inputSchema: { meter_id: id("Meter"), reading_value: z24.number().min(0), notes: text.optional() },
   annotations: ADD,
   handler: async ({ meter_id, reading_value, notes }, ctx) => {
     const { sb } = await getCaller(ctx);
@@ -888,10 +1144,108 @@ var record_meter_reading_default = defineTool25({
   }
 });
 
+// src/lib/mcp/tools/save-document.ts
+import { defineTool as defineTool28, ToolError as ToolError7 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z25 } from "npm:zod@^4";
+
+// src/lib/documentDump.ts
+var MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+function sanitizeFileName(name2) {
+  const trimmed = (name2 ?? "").trim();
+  const dot = trimmed.lastIndexOf(".");
+  const hasExt = dot > 0 && dot < trimmed.length - 1;
+  const base = hasExt ? trimmed.slice(0, dot) : trimmed;
+  const ext = hasExt ? trimmed.slice(dot + 1) : "";
+  const cleanBase = base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "file";
+  const cleanExt = ext.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  return cleanExt ? `${cleanBase}.${cleanExt}` : cleanBase;
+}
+function buildStoragePath(companyId, fileName, uuid) {
+  return `${companyId}/${uuid}-${sanitizeFileName(fileName)}`;
+}
+function inferDocKind(fileName) {
+  const n = (fileName ?? "").toLowerCase();
+  if (/\.(csv|xlsx?|)$/.test(n) && /(asset|equipment|inventory|list)/.test(n)) return "asset_list";
+  if (/(manual|guide|handbook|spec)/.test(n)) return "manual";
+  if (/(warrant)/.test(n)) return "warranty";
+  if (/(floor.?plan|blueprint|drawing|layout)/.test(n)) return "floor_plan";
+  if (/(invoice|receipt|bill)/.test(n)) return "invoice";
+  return "other";
+}
+
+// src/lib/mcp/tools/save-document.ts
+var save_document_default = defineTool28({
+  name: "save_document",
+  title: "Save a document",
+  description: "Save a file the user attached to the chat, such as a manual, warranty, invoice or asset list, to the company's Onboarding Documents page. PDF, Word, Excel, CSV, text, JPG, PNG or WebP, up to 25 MB. This stores the file only; to add the records inside it, also use the matching create tools. Use attach_photos for photos of equipment.",
+  inputSchema: {
+    file: fileInput.describe("The attached file."),
+    kind: z25.enum(["asset_list", "manual", "warranty", "floor_plan", "invoice", "other"]).optional(),
+    notes: text.optional().describe("What the document covers, such as the asset it belongs to.")
+  },
+  annotations: ADD,
+  handler: async ({ file, kind, notes }, ctx) => {
+    const caller = await getCaller(ctx);
+    const { sb, companyId } = caller;
+    const bytes = await download(file.download_url, 25 * 1024 * 1024, ctx.signal);
+    const type = documentType(bytes, file.file_name, file.mime_type);
+    if (!type) throw new ToolError7("This file type is not supported. Use PDF, Word, Excel, CSV, text, JPG, PNG or WebP. Nothing was saved.");
+    const file_name = withExtension(file.file_name, "document", type.ext);
+    const { data: repeat, error } = await sb.from("onboarding_documents").select("id, file_name").eq("file_name", file_name).eq("size_bytes", bytes.byteLength).limit(1);
+    if (error) fail(error);
+    if (repeat?.length) return reply("This document is already saved.", { row: repeat[0], already_saved: true });
+    const path = buildStoragePath(companyId, file_name, crypto.randomUUID());
+    const row = await store(
+      caller,
+      "onboarding-docs",
+      path,
+      bytes,
+      type.mime,
+      () => sb.from("onboarding_documents").insert({
+        company_id: companyId,
+        file_name,
+        storage_path: path,
+        mime_type: type.mime,
+        size_bytes: bytes.byteLength,
+        doc_kind: kind ?? inferDocKind(file_name),
+        notes: notes || null
+      }).select("id, file_name, doc_kind").single()
+    );
+    return reply("Document saved.", { row });
+  }
+});
+
+// src/lib/mcp/tools/save-floor-plan.ts
+import { defineTool as defineTool29, ToolError as ToolError8 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var save_floor_plan_default = defineTool29({
+  name: "save_floor_plan",
+  title: "Save a floor plan",
+  description: "Save a floor plan image the user attached to the chat, so assets can be pinned on it in MaintenEase. JPG, PNG, WebP or GIF, up to 15 MB. Save a PDF floor plan with save_document instead.",
+  inputSchema: { file: fileInput.describe("The attached floor plan image."), name: name.describe("Floor plan name, such as Main building, 2nd floor.") },
+  annotations: ADD,
+  handler: async ({ file, name: planName }, ctx) => {
+    const caller = await getCaller(ctx);
+    const { sb, companyId } = caller;
+    const bytes = await download(file.download_url, 15 * 1024 * 1024, ctx.signal);
+    const type = imageType(bytes);
+    if (!type) throw new ToolError8("A floor plan must be a JPG, PNG, WebP or GIF image. Save other files with save_document. Nothing was saved.");
+    const path = buildStoragePath(companyId, withExtension(file.file_name, "floor-plan", type.ext), crypto.randomUUID());
+    const row = await store(
+      caller,
+      "floor-plans",
+      path,
+      bytes,
+      type.mime,
+      () => sb.from("floor_plans").insert({ company_id: companyId, name: planName, storage_path: path }).select("id, name").single()
+    );
+    return reply("Floor plan saved.", { row });
+  }
+});
+
 // src/lib/mcp/tools/update-asset.ts
-import { defineTool as defineTool26 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z22 } from "npm:zod@^4";
-var update_asset_default = defineTool26({
+import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z26 } from "npm:zod@^4";
+var update_asset_default = defineTool30({
   name: "update_asset",
   title: "Update asset",
   description: "Change a saved asset, including moving it to another location. Only supplied fields change; null clears an optional field.",
@@ -901,8 +1255,8 @@ var update_asset_default = defineTool26({
     description: text.nullable().optional(),
     model: text.nullable().optional(),
     serial_number: text.nullable().optional(),
-    purchase_date: z22.string().date().nullable().optional(),
-    status: z22.enum(["active", "inactive", "maintenance", "retired"]).optional(),
+    purchase_date: z26.string().date().nullable().optional(),
+    status: z26.enum(["active", "inactive", "maintenance", "retired"]).optional(),
     location_id: id("Location").nullable().optional(),
     parent_id: id("Parent asset").nullable().optional()
   },
@@ -917,9 +1271,9 @@ var update_asset_default = defineTool26({
 });
 
 // src/lib/mcp/tools/update-location.ts
-import { defineTool as defineTool27 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z23 } from "npm:zod@^4";
-var update_location_default = defineTool27({
+import { defineTool as defineTool31 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z27 } from "npm:zod@^4";
+var update_location_default = defineTool31({
   name: "update_location",
   title: "Update location",
   description: "Change a saved location. Only supplied fields change; null clears an optional field.",
@@ -928,8 +1282,8 @@ var update_location_default = defineTool27({
     name: name.optional(),
     description: text.nullable().optional(),
     parent_id: id("Containing location").nullable().optional(),
-    latitude: z23.number().min(-90).max(90).nullable().optional(),
-    longitude: z23.number().min(-180).max(180).nullable().optional()
+    latitude: z27.number().min(-90).max(90).nullable().optional(),
+    longitude: z27.number().min(-180).max(180).nullable().optional()
   },
   annotations: CHANGE,
   handler: async ({ id: locationId, ...changes }, ctx) => {
@@ -941,9 +1295,9 @@ var update_location_default = defineTool27({
 });
 
 // src/lib/mcp/tools/update-part.ts
-import { defineTool as defineTool28 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z24 } from "npm:zod@^4";
-var update_part_default = defineTool28({
+import { defineTool as defineTool32 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z28 } from "npm:zod@^4";
+var update_part_default = defineTool32({
   name: "update_part",
   title: "Update part",
   description: "Change a saved part's details. Use adjust_part_stock to change the quantity on hand.",
@@ -952,8 +1306,8 @@ var update_part_default = defineTool28({
     name: name.optional(),
     part_number: text.nullable().optional(),
     manufacturer: text.nullable().optional(),
-    unit_of_measure: z24.enum(["ea", "box", "ft", "m", "kg", "lb", "L", "gal"]).optional(),
-    min_quantity: z24.number().min(0).optional(),
+    unit_of_measure: z28.enum(["ea", "box", "ft", "m", "kg", "lb", "L", "gal"]).optional(),
+    min_quantity: z28.number().min(0).optional(),
     notes: text.nullable().optional()
   },
   annotations: CHANGE,
@@ -961,8 +1315,8 @@ var update_part_default = defineTool28({
 });
 
 // src/lib/mcp/tools/update-vendor.ts
-import { defineTool as defineTool29 } from "npm:@lovable.dev/mcp-js@3.7.1";
-var update_vendor_default = defineTool29({
+import { defineTool as defineTool33 } from "npm:@lovable.dev/mcp-js@3.7.1";
+var update_vendor_default = defineTool33({
   name: "update_vendor",
   title: "Update vendor",
   description: "Change a saved vendor. Only supplied fields change.",
@@ -972,9 +1326,9 @@ var update_vendor_default = defineTool29({
 });
 
 // src/lib/mcp/tools/update-work-order.ts
-import { defineTool as defineTool30 } from "npm:@lovable.dev/mcp-js@3.7.1";
-import { z as z25 } from "npm:zod@^4";
-var update_work_order_default = defineTool30({
+import { defineTool as defineTool34 } from "npm:@lovable.dev/mcp-js@3.7.1";
+import { z as z29 } from "npm:zod@^4";
+var update_work_order_default = defineTool34({
   name: "update_work_order",
   title: "Update work order",
   description: "Change a work order, including its status, due date or assignee. Marking it completed records the current time and signed-in user. Only supplied fields change; null clears an optional field.",
@@ -982,8 +1336,8 @@ var update_work_order_default = defineTool30({
     id: id("Work order"),
     title: name.optional(),
     description: text.optional(),
-    status: z25.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
-    priority: z25.enum(["low", "medium", "high", "urgent"]).optional(),
+    status: z29.enum(["pending", "in_progress", "completed", "cancelled"]).optional(),
+    priority: z29.enum(["low", "medium", "high", "urgent"]).optional(),
     due_date: dateInput.nullable().optional(),
     asset_id: id("Asset").nullable().optional(),
     assigned_to: id("Team member").nullable().optional(),
@@ -1005,8 +1359,8 @@ var projectRef = "wwgljhpuulhljumrhscg";
 var mcp_default = defineMcp({
   name: "maintenease-mcp",
   title: "MaintenEase",
-  version: "0.2.0",
-  instructions: "Tools for MaintenEase, a CMMS. Read and save locations, assets, work orders, maintenance logs, breakdowns, costs, vendors, parts, meters and checklists for the signed-in user's company. When importing: look up existing records first, create locations (parents before children), then assets using the returned location ids, then history that refers to those assets. Record past work with its real date using log_maintenance; create_work_order is for work still to be done. Never invent missing details: ask the user. Nothing can be deleted through these tools.",
+  version: "0.3.0",
+  instructions: "Tools for MaintenEase, a CMMS. Read and save locations, assets, work orders, maintenance logs, breakdowns, costs, vendors, parts, meters, checklists, photos, documents and floor plans for the signed-in user's company. When importing: look up existing records first, create locations (parents before children), then assets using the returned location ids, then history that refers to those assets. Record past work with its real date using log_maintenance; create_work_order is for work still to be done. When the user attaches a photo or file, save it with attach_photos, save_document or save_floor_plan. Never invent missing details: ask the user. Nothing can be deleted through these tools.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated"
@@ -1017,6 +1371,7 @@ var mcp_default = defineMcp({
   tools: [
     add_work_order_comment_default,
     adjust_part_stock_default,
+    attach_photos_default,
     create_assets_default,
     create_checklist_default,
     create_locations_default,
@@ -1027,6 +1382,7 @@ var mcp_default = defineMcp({
     list_asset_failures_default,
     list_assets_default,
     list_checklists_default,
+    list_files_default,
     list_locations_default,
     list_maintenance_costs_default,
     list_maintenance_logs_default,
@@ -1040,6 +1396,8 @@ var mcp_default = defineMcp({
     record_asset_failures_default,
     record_maintenance_costs_default,
     record_meter_reading_default,
+    save_document_default,
+    save_floor_plan_default,
     update_asset_default,
     update_location_default,
     update_part_default,
@@ -1128,6 +1486,33 @@ function corsHeadersForRequest(req, extraHeaders) {
   return headers;
 }
 
+// supabase/functions/mcp/fileInputs.ts
+function isFile(schema) {
+  return Boolean(schema?.properties?.download_url && schema.properties.file_id);
+}
+function takesFiles(schema) {
+  return isFile(schema) || isFile(schema?.items);
+}
+function markFileInputs(message) {
+  for (const tool of message?.result?.tools ?? []) {
+    const fields = Object.keys(tool.inputSchema?.properties ?? {}).filter((field) => takesFiles(tool.inputSchema.properties[field]));
+    if (fields.length) tool._meta = { ...tool._meta, "openai/fileParams": fields };
+  }
+  return message;
+}
+async function announceFileInputs(req, handler) {
+  const isList = req.method === "POST" && /"method"\s*:\s*"tools\/list"/.test(await req.clone().text());
+  const response = await handler(req);
+  if (!isList || !response.ok) return response;
+  const body = await response.text();
+  const rewrite = (json) => JSON.stringify(markFileInputs(JSON.parse(json)));
+  const type = response.headers.get("content-type") ?? "";
+  const output = type.includes("text/event-stream") ? body.replace(/^data:[ ]?(\{.*\})\r?$/gm, (_line, json) => `data: ${rewrite(json)}`) : type.includes("json") ? rewrite(body) : body;
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  return new Response(output, { status: response.status, statusText: response.statusText, headers });
+}
+
 // supabase/functions/mcp/corsWrap.ts
 var BASE_ALLOW_HEADERS = "authorization, x-client-info, apikey, content-type, x-notify-secret, x-ingest-token, svix-id, svix-timestamp, svix-signature, paddle-signature";
 var MCP_CORS_EXTRAS = {
@@ -1194,7 +1579,7 @@ function wrapMcpHandler(handler) {
   return async (req) => {
     const preflight = handleMcpCorsPreflight(req);
     if (preflight) return preflight;
-    const response = await handler(req);
+    const response = await announceFileInputs(req, handler);
     return applyMcpCors(req, response);
   };
 }

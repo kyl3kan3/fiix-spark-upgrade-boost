@@ -1,8 +1,8 @@
 {
-  "serverInfo": { "name": "maintenease-mcp", "title": "MaintenEase", "version": "0.2.0" },
+  "serverInfo": { "name": "maintenease-mcp", "title": "MaintenEase", "version": "0.3.0" },
   "transport": { "type": "streamable-http", "endpoint": "https://wwgljhpuulhljumrhscg.supabase.co/functions/v1/mcp" },
   "capabilities": { "tools": { "listChanged": false } },
-  "instructions": "Tools for MaintenEase, a CMMS. Read and save locations, assets, work orders, maintenance logs, breakdowns, costs, vendors, parts, meters, and checklists, and read the request inbox, for the signed-in user's company. All tools are tenant-scoped.",
+  "instructions": "Tools for MaintenEase, a CMMS. Read and save locations, assets, work orders, maintenance logs, breakdowns, costs, vendors, parts, meters, checklists, photos, and documents, and read the request inbox, for the signed-in user's company. All tools are tenant-scoped.",
   "authorization": {
     "type": "oauth2",
     "protectedResourceMetadata": "https://wwgljhpuulhljumrhscg.supabase.co/functions/v1/mcp/.well-known/oauth-protected-resource"

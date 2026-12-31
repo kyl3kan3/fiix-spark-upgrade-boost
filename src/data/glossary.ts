@@ -176,7 +176,7 @@ export const glossary: GlossaryTerm[] = [
  },
  {
  heading: "How MaintenEase exposes maintenance tools",
- body: "MaintenEase includes an OAuth-authenticated MCP service for authorized accounts. Its current tool set can read and save locations, assets, maintenance logs, breakdowns, costs, work orders, vendors, parts, meters, and checklists, and read incoming maintenance requests. Requests run as the signed-in user and use the same tenant-scoped data access as the application. This is a working product interface rather than a hypothetical AI feature, so teams can begin with focused workflows instead of handing an agent unrestricted database access.",
+ body: "MaintenEase includes an OAuth-authenticated MCP service for authorized accounts. Its current tool set can read and save locations, assets, maintenance logs, breakdowns, costs, work orders, vendors, parts, meters, checklists, photos, and documents, and read incoming maintenance requests. Requests run as the signed-in user and use the same tenant-scoped data access as the application. This is a working product interface rather than a hypothetical AI feature, so teams can begin with focused workflows instead of handing an agent unrestricted database access.",
  },
  {
  heading: "A real example: request to work order",

@@ -7,9 +7,9 @@
     {
       "name": "maintenease-cmms",
       "type": "skill",
-      "description": "Connect to the MaintenEase MCP server to read and save work orders, assets, locations, maintenance logs, costs, vendors, parts, meters, and checklists.",
+      "description": "Connect to the MaintenEase MCP server to read and save work orders, assets, locations, maintenance logs, costs, vendors, parts, meters, checklists, photos, and documents.",
       "url": "https://maintenease.com/.well-known/agent-skills/maintenease-cmms/SKILL.md",
-      "sha256": "31175839045c8f356b27fd93cd50402da616e370d57b09a2419732dbf069d7b4"
+      "sha256": "9c810db45b3206928ab3fc3740dc2d721a460fe4a57b4b31c34b84053e55e6f8"
     }
   ]
 }

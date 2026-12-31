@@ -1,6 +1,6 @@
 ---
 name: maintenease-cmms
-description: Connect to MaintenEase, a CMMS, to read and save work orders, assets, locations, maintenance logs, costs, vendors, parts, meters, and checklists for the signed-in user's company.
+description: Connect to MaintenEase, a CMMS, to read and save work orders, assets, locations, maintenance logs, costs, vendors, parts, meters, checklists, photos, and documents for the signed-in user's company.
 ---
 
 # MaintenEase CMMS
@@ -41,6 +41,10 @@ client registration supported). See https://maintenease.com/auth.md.
 - `list_team_members` — List coworkers who can be assigned work.
 - `list_checklists` — Read checklist steps, linked assets, and due dates.
 - `create_checklist` — Create a one-time or recurring checklist with steps and assets.
+- `attach_photos` — Add photos from the chat to an asset, location, or work order.
+- `save_document` — Store a manual, warranty, invoice, or asset list.
+- `save_floor_plan` — Store a floor plan image for pinning assets.
+- `list_files` — List saved files with short-lived private links.
 - `list_vendors` — List vendors, suppliers, and contractors.
 - `create_vendors` — Add several vendors with contact details.
 - `update_vendor` — Correct a saved vendor's details.
