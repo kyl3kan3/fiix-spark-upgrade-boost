@@ -51,7 +51,7 @@ const Hero = () => {
               technicians already carry.
             </p>
 
-            <div className="mt-8 flex">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button
                 size="lg"
                 className="w-full bg-highlight px-7 text-highlight-foreground hover:bg-highlight hover:brightness-95 focus-visible:ring-white focus-visible:ring-offset-sidebar sm:w-auto"
@@ -59,6 +59,9 @@ const Hero = () => {
               >
                 Start free trial
                 <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button asChild size="lg" variant="ghost" className="text-white underline underline-offset-4 hover:bg-sidebar-accent hover:text-white focus-visible:ring-white focus-visible:ring-offset-sidebar">
+                <a href="#pilot-waitlist">Join the pilot</a>
               </Button>
             </div>
           </div>
