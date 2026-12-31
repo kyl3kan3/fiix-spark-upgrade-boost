@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { setStorageItem } from "@/utils/storageUtils";
 import { trackQualifyLead } from "@/lib/gtag";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 interface SignUpData {
  first_name?: string;
@@ -48,13 +49,14 @@ export function useAuthOperations() {
        const hasPendingInvite =
         typeof window !== "undefined" &&
         !!localStorage.getItem("pending_invite_token");
-      const redirectPath = hasPendingInvite ? "/onboarding" : "/auth";
+      const next = new URLSearchParams(window.location.search).get("next");
+      const redirectPath = next ? oauthReturnPath(next) : hasPendingInvite ? "/onboarding" : "/auth";
   const { data, error } = await supabase.auth.signUp({
  email,
  password,
  options: {
  data: userData || {},
-          emailRedirectTo: `${window.location.origin}${redirectPath}`,
+          emailRedirectTo: new URL(redirectPath, window.location.origin).href,
           captchaToken,
  }
  });

@@ -26,10 +26,19 @@ vi.mock("sonner", () => ({
 describe("useAuthOperations", () => {
   beforeEach(() => {
     localStorage.clear();
+    window.history.replaceState(null, "", "/auth");
     signUpMock.mockReset().mockResolvedValue({
       data: { user: { identities: [{ id: "identity-1" }] } },
       error: null,
     });
+  });
+
+  it("preserves the MCP consent request in the confirmation email", async () => {
+    const path = "/.lovable/oauth/consent?authorization_id=original#review";
+    window.history.replaceState(null, "", "/auth?next=" + encodeURIComponent(path));
+    const { result } = renderHook(() => useAuthOperations());
+    await act(async () => { await result.current.signUp("owner@example.com", "SecurePassword123!"); });
+    expect(signUpMock.mock.calls[0][0].options.emailRedirectTo).toBe(new URL(path, window.location.origin).href);
   });
 
   it("binds the CAPTCHA token to the Supabase Auth signup request", async () => {

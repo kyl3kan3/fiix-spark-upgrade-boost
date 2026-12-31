@@ -14,3 +14,8 @@
 - [x] Check fresh SEO foundations and live robots settings; prepare existing-page sharing copy.
 - [ ] Post sharing copy — waits for approved account, destination and message.
 - [x] Save preparation materials, update growth-plan statuses and group Files.
+
+# MCP approval
+- [x] Recover from failed or stalled approval requests and preserve consent across sign-in methods.
+- [x] Test approval, denial, recovery, and sign-in return with simulated OAuth responses; 23 targeted tests passed.
+- [ ] Publish MCP approval repair and retry the actual client connection — waits for Kyle’s publication approval and a fresh connection request.

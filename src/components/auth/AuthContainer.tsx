@@ -11,6 +11,7 @@ import { useAuthNavigation } from "@/hooks/auth/useAuthNavigation";
 import AuthLoader from "./AuthLoader";
 import { AUTH_STORAGE_KEYS } from "@/constants/authConstants";
 import { getStorageItem, removeStorageItem, setStorageItem } from "@/utils/storageUtils";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 /** Invitation links and `?signup=true` open on Create Account; everything else opens on Log In. */
 const opensOnSignUp = (search: string) => {
@@ -34,11 +35,7 @@ export const AuthContainer: React.FC = () => {
       const hasPendingInvite = !!getStorageItem("pending_invite_token");
   const params = new URLSearchParams(location.search);
   const nextParam = params.get("next");
-  // Only accept same-origin relative paths for `next`.
-  const safeNext =
-    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
-      ? nextParam
-      : null;
+  const safeNext = nextParam ? oauthReturnPath(nextParam) : null;
   const from = safeNext || location.state?.from?.pathname || "/dashboard";
  navigate(hasPendingInvite ? "/onboarding" : from, { replace: true });
  }

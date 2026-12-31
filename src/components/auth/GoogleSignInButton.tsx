@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 interface GoogleSignInButtonProps {
   label?: string;
@@ -17,8 +18,12 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
   const handleClick = async () => {
     setLoading(true);
     try {
+      const next = new URLSearchParams(window.location.search).get("next");
+      const destination = next ? oauthReturnPath(next) : "/dashboard";
+      const callback = new URL("/auth", window.location.origin);
+      if (next) callback.searchParams.set("next", destination);
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: callback.href,
       });
       if (result.error) {
         toast.error("Google sign-in failed", { description: result.error.message });
@@ -26,7 +31,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
         return;
       }
       if (result.redirected) return;
-      window.location.assign("/dashboard");
+      window.location.assign(destination);
     } catch (err: any) {
       toast.error("Google sign-in failed", { description: err?.message });
       setLoading(false);
