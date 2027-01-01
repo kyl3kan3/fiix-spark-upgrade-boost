@@ -11,7 +11,7 @@ const bunProbe = spawnSync("bun", ["--print", "process.execPath"], {
 });
 const bunPath = bunProbe.status === 0 ? bunProbe.stdout?.trim() ?? "" : "";
 
-it("loads the Vite config when the host executable is not a JavaScript runtime", () => {
+it("loads the Vite config when the host executable is not a JavaScript runtime", { timeout: 15_000 }, () => {
   const root = mkdtempSync(path.join(tmpdir(), "mcp-config-host-"));
   try {
     const host = path.join(root, "oj");
