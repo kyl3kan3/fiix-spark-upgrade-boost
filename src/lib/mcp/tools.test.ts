@@ -52,6 +52,8 @@ const ours = "11111111-1111-4111-8111-111111111111";
 const theirs = "22222222-2222-4222-8222-222222222222";
 
 beforeEach(() => {
+  vi.stubEnv("SUPABASE_URL", "https://db.test");
+  vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "key");
   db = {
     companyId: [{ id: "company" }],
     companies: [{ id: "company", timezone: "America/Chicago" }],
