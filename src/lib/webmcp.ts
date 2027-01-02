@@ -10,6 +10,7 @@ import {
   PRODUCT_SUPPORT_SUMMARY,
   PRODUCT_TRIAL_SUMMARY,
 } from "@/data/productCatalog";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 type WebMcpTool = {
   name: string;
@@ -75,9 +76,11 @@ const tools: WebMcpTool[] = [
     },
     execute: async ({ path }) => {
       const raw = String(path ?? "");
-      if (!raw.startsWith("/") || raw.startsWith("//")) return text("Rejected: path must be a same-origin path starting with /.");
-      window.location.assign(raw);
-      return text(`Navigating to ${raw}`);
+      const target = oauthReturnPath(raw);
+      // The helper falls back to "/" for anything that could leave this site.
+      if (target === "/" && raw !== "/") return text("Rejected: path must be a same-origin path starting with /.");
+      window.location.assign(target);
+      return text(`Navigating to ${target}`);
     },
   },
 ];

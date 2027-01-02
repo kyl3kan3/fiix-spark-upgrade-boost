@@ -1,14 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-
-export type AttachmentAction = "uploaded" | "deleted" | "reordered" | "updated";
-
-export interface AttachmentAuditEntry {
-  entityType: string;
-  entityId: string;
-  attachmentId?: string | null;
-  action: AttachmentAction;
-  details?: Record<string, unknown>;
-}
+import { logger } from "@/lib/logger";
 
 export interface ReportAttachment {
   url: string;
@@ -35,21 +26,28 @@ export async function listReportAttachments(reportEntityId: string): Promise<Rep
   return data ?? [];
 }
 
-/**
- * Writes a row to the attachment audit log via the log_attachment_event RPC.
- *
- * Throws on failure — callers in audit code paths are expected to swallow the
- * error, since best-effort audit logging must never block the primary user
- * action (see src/lib/attachments/audit.ts).
- */
-export async function insertAttachmentAuditEvent(entry: AttachmentAuditEntry): Promise<void> {
-  const { error } = await supabase.rpc("log_attachment_event", {
-    _entity_type: entry.entityType,
-    _entity_id: entry.entityId,
-    _action: entry.action,
-    _attachment_id: (entry.attachmentId ?? null) as unknown as string | undefined,
-    _details: (entry.details ?? {}) as never,
-  });
+const PHOTO_BUCKET = "asset-images";
 
+/** Files behind a record's photos. Read this before deleting the record, which removes the photo rows. */
+export async function listPhotoFiles(
+  entityType: "asset" | "location" | "work_order",
+  entityId: string,
+): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("attachments")
+    .select("storage_path")
+    .eq("entity_type", entityType)
+    .eq("entity_id", entityId);
   if (error) throw error;
+  return (data ?? []).map((row) => row.storage_path);
+}
+
+/**
+ * Erases photo files after their record was deleted. Never throws: the record is already gone,
+ * and the storage rules hide leftover files from the team.
+ */
+export async function removePhotoFiles(paths: string[]): Promise<void> {
+  if (paths.length === 0) return;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).remove(paths);
+  if (error) logger.warn("Could not erase photos of a deleted record", error);
 }

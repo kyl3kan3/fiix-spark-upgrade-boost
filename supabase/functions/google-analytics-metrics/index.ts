@@ -71,11 +71,13 @@ Deno.serve(async (req) => {
     // Allow caller to switch property
     let property_id = body.property_id || conn.property_id;
     if (body.property_id && body.property_id !== conn.property_id) {
+      // Only properties this Google account lists may be queried or saved.
       const match = properties.find((p) => p.id === body.property_id);
+      if (!match) return json(req, { error: 'That Analytics property is not available to the connected Google account.' }, 400);
       await admin.from('google_analytics_connections').update({
-        property_id: body.property_id,
-        property_display_name: match?.displayName ?? null,
-        account_display_name: match?.account ?? null,
+        property_id: match.id,
+        property_display_name: match.displayName,
+        account_display_name: match.account,
       }).eq('id', conn.id);
     }
 

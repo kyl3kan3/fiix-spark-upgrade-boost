@@ -9,6 +9,7 @@ import {
 import { WorkOrderFormValues } from "@/components/workOrders/WorkOrderFormSchema";
 import { WorkOrderStatus } from "@/types/workOrders";
 import { getCompanyTimezone } from "@/services/companyTimezoneService";
+import { listPhotoFiles, removePhotoFiles } from "@/services/attachmentService";
 
 async function resolveDueDateIso(dateOnly: string | undefined | null): Promise<string | null> {
   if (!dateOnly?.trim()) return null;
@@ -58,6 +59,7 @@ export async function updateWorkOrder(workOrderId: string, values: WorkOrderForm
 }
 
 export async function deleteWorkOrder(workOrderId: string) {
+ const photoFiles = await listPhotoFiles("work_order", workOrderId);
  const { data, error } = await supabase
  .from("work_orders")
  .delete()
@@ -68,6 +70,7 @@ export async function deleteWorkOrder(workOrderId: string) {
  if (!data || data.length === 0) {
  throw new Error("You don't have permission to delete this work order.");
  }
+ await removePhotoFiles(photoFiles);
 
  return data;
 }

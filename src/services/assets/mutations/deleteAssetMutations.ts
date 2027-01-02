@@ -1,5 +1,6 @@
 
 import { supabase } from "@/integrations/supabase/client";
+import { listPhotoFiles, removePhotoFiles } from "@/services/attachmentService";
 
 // Delete an asset with comprehensive constraint checking
 export async function deleteAsset(assetId: string) {
@@ -73,6 +74,8 @@ export async function deleteAsset(assetId: string) {
  }
  }
 
+ const photoFiles = await listPhotoFiles("asset", assetId);
+
  const { error: deleteError } = await supabase
  .from("assets")
  .delete()
@@ -94,4 +97,6 @@ export async function deleteAsset(assetId: string) {
  console.error('❌ deleteAsset service - Asset still exists after deletion attempt');
  throw new Error(`Asset deletion failed - "${assetDetails.name}" could not be deleted. This may be due to database constraints or permissions.`);
  }
+
+ await removePhotoFiles(photoFiles);
 }

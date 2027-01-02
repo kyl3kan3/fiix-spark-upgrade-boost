@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersForRequest } from "../_shared/cors.ts";
 import { confirmedEmail } from "../_shared/contact.ts";
 import { claimDailySlot } from "../_shared/dailyLimit.ts";
+import { inviteCompanyName, inviteDailyLimit } from "../_shared/inviteRules.ts";
 import { sendTemplateEmailWithLog } from "../_shared/transactional-email-templates/send-with-log.ts";
 
 interface EmailRequest {
@@ -76,15 +77,25 @@ const handler = async (req: Request): Promise<Response> => {
       if (!invite || invite.status !== "pending" || invite.invited_by !== user.id) {
         return reply(403, { success: false, error: "Recipient not permitted for this sender" });
       }
-      const { data: company } = await adminClient
-        .from("companies").select("name").eq("id", (invite as any).organization_id).maybeSingle();
-      const companyName = String((company as any)?.name ?? "your team").slice(0, 200);
+      if (!confirmedEmail(user)) return reply(403, { success: false, error: "Confirm your account email first" });
+      // The sender must still be an administrator of the company they are inviting people to.
+      const [role, profile, company, subscription] = await Promise.all([
+        adminClient.from("user_roles").select("role").eq("user_id", user.id)
+          .eq("company_id", invite.organization_id).eq("role", "administrator").maybeSingle(),
+        adminClient.from("profiles").select("company_id").eq("id", user.id).maybeSingle(),
+        adminClient.from("companies").select("name").eq("id", invite.organization_id).maybeSingle(),
+        adminClient.from("subscriptions").select("status").eq("company_id", invite.organization_id).maybeSingle(),
+      ]);
+      if (!role.data || profile.data?.company_id !== invite.organization_id) {
+        return reply(403, { success: false, error: "Only administrators can send invitations" });
+      }
+      const companyName = inviteCompanyName(company.data?.name);
       const inviteUrl = `https://maintenease.com/auth?signup=true&token=${encodeURIComponent(String((invite as any).token ?? ""))}`;
       email = {
         to: String(invite.email).trim(),
-        subject: `You're invited to join ${companyName.replace(/[\r\n]+/g, " ")} on MaintenEase`,
+        subject: `You're invited to join ${companyName} on MaintenEase`,
         html: `<div style="font-family:sans-serif;max-width:600px;margin:0 auto"><h2>You're invited to join ${esc(companyName)}!</h2><p>You've been invited to join <strong>${esc(companyName)}</strong> on MaintenEase, a maintenance management platform.</p><p style="margin:20px 0"><a href="${esc(inviteUrl)}" style="background-color:#2563eb;color:#ffffff;padding:12px 24px;text-decoration:none;border-radius:6px;display:inline-block">Accept Invitation</a></p><p>Or copy and paste this link into your browser:</p><p style="word-break:break-all;color:#666">${esc(inviteUrl)}</p><p>This invitation will expire in 7 days.</p><p>Best regards,<br>The MaintenEase Team</p></div>`,
-        dailyLimit: 50,
+        dailyLimit: inviteDailyLimit(subscription.data?.status),
         idempotencyKey: `invitation-${referenceId}`,
       };
     } else {

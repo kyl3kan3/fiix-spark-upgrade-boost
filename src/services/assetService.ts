@@ -2,6 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getCurrentUser } from "@/services/supabaseHelpers";
+import { listPhotoFiles, removePhotoFiles } from "@/services/attachmentService";
 
 export interface Asset {
  id: string;
@@ -158,6 +159,7 @@ export const updateAsset = async (id: string, updates: Partial<CreateAssetData>)
 
 export const deleteAsset = async (id: string): Promise<void> => {
  try {
+ const photoFiles = await listPhotoFiles("asset", id);
  const { error } = await supabase
  .from('assets')
  .delete()
@@ -169,6 +171,7 @@ export const deleteAsset = async (id: string): Promise<void> => {
  throw error;
  }
 
+ await removePhotoFiles(photoFiles);
  toast.success('Asset deleted successfully');
  } catch (error) {
  console.error('Error in deleteAsset:', error);

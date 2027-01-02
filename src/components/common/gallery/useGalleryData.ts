@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { logAttachmentEvent } from "@/lib/attachments/audit";
 import {
   GALLERY_ALLOWED_TYPES,
   GALLERY_BUCKET,
@@ -74,7 +73,7 @@ export function useGalleryData({
     if (upErr) throw upErr;
     const { data: pub } = supabase.storage.from(GALLERY_BUCKET).getPublicUrl(path);
 
-    const { data: inserted, error: insErr } = await supabase.from("attachments").insert({
+    const { error: insErr } = await supabase.from("attachments").insert({
       company_id: companyId,
       entity_type: entityType,
       entity_id: entityId,
@@ -85,17 +84,8 @@ export function useGalleryData({
       size_bytes: file.size,
       uploaded_by: user.id,
       sort_order: Date.now() % 1000000,
-    }).select("id").single();
-    if (insErr) throw insErr;
-    await logAttachmentEvent({
-      companyId,
-      entityType,
-      entityId,
-      attachmentId: inserted?.id ?? null,
-      action: "uploaded",
-      actorId: user.id,
-      details: { file_name: file.name, size_bytes: file.size },
     });
+    if (insErr) throw insErr;
   };
 
   const uploadMutation = useMutation({
@@ -112,21 +102,9 @@ export function useGalleryData({
 
   const deleteMutation = useMutation({
     mutationFn: async (item: AttachmentRow) => {
-      const { user, companyId } = await getUserCompany();
       await supabase.storage.from(GALLERY_BUCKET).remove([item.storage_path]);
       const { error } = await supabase.from("attachments").delete().eq("id", item.id);
       if (error) throw error;
-      if (user && companyId) {
-        await logAttachmentEvent({
-          companyId,
-          entityType,
-          entityId,
-          attachmentId: item.id,
-          action: "deleted",
-          actorId: user.id,
-          details: { file_name: item.file_name },
-        });
-      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey });
@@ -140,17 +118,6 @@ export function useGalleryData({
       await Promise.all(ids.map((id, idx) =>
         supabase.from("attachments").update({ sort_order: idx }).eq("id", id),
       ));
-      const { user, companyId } = await getUserCompany();
-      if (user && companyId) {
-        await logAttachmentEvent({
-          companyId,
-          entityType,
-          entityId,
-          action: "reordered",
-          actorId: user.id,
-          details: { order: ids },
-        });
-      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey });
@@ -167,18 +134,6 @@ export function useGalleryData({
         .update({ caption: vars.caption ?? null, description: vars.description ?? null })
         .eq("id", vars.id);
       if (error) throw error;
-      const { user, companyId } = await getUserCompany();
-      if (user && companyId) {
-        await logAttachmentEvent({
-          companyId,
-          entityType,
-          entityId,
-          attachmentId: vars.id,
-          action: "updated",
-          actorId: user.id,
-          details: { caption: vars.caption, description: vars.description },
-        });
-      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey });

@@ -3955,6 +3955,10 @@ export type Database = {
         Args: { _body?: Json; _name: string }
         Returns: number
       }
+      can_approve_purchases: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_internal_call: {
         Args: { _function_name: string; _ticket: string }
         Returns: boolean

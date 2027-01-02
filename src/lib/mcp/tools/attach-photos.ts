@@ -58,11 +58,6 @@ export default defineTool({
             sort_order: (Date.now() % 1000000) + index,
           }).select("id").single(),
         );
-        // The app also treats this history entry as best effort.
-        await sb.rpc("log_attachment_event", {
-          _entity_type: record_type, _entity_id: record_id, _action: "uploaded", _attachment_id: row.id,
-          _details: { file_name, size_bytes: bytes.byteLength, source: "mcp" },
-        });
         known.push({ id: row.id, file_name, size_bytes: bytes.byteLength, url });
         saved.push({ id: row.id, file_name });
         if (index === 0) mainUrl = url;

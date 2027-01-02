@@ -18,6 +18,8 @@ import QueryErrorState from "@/components/common/QueryErrorState";
 import { useQuery } from "@tanstack/react-query";
 import { usePurchasing } from "@/hooks/usePurchasing";
 import { useParts } from "@/hooks/useParts";
+import { useUserRole } from "@/hooks/team/useUserRole";
+import { canReceivePurchases } from "@/lib/purchasingAccess";
 import { getAllVendors } from "@/services/vendorService";
 import type { PurchaseOrder, PurchaseOrderLine } from "@/types/purchasing";
 
@@ -32,6 +34,7 @@ export function PurchasingDashboard() {
   const { requests, orders, isLoading, error, refetch, createRequest, createOrder, receiveLine, setTaxRate } =
     usePurchasing();
   const { parts } = useParts();
+  const { role } = useUserRole();
 
   const [reqOpen, setReqOpen] = useState(false);
   const [reqTitle, setReqTitle] = useState("");
@@ -206,6 +209,7 @@ export function PurchasingDashboard() {
                   onReceive={(lineId, qty) => receiveLine.mutateAsync({ lineId, qty })}
                   onTaxChange={(rate) => setTaxRate.mutateAsync({ poId: selectedPo.id, rate })}
                   receiving={receiveLine.isPending}
+                  canReceive={canReceivePurchases(role)}
                 />
               )}
             </Card>
@@ -335,6 +339,7 @@ function PoDetail({
   onReceive,
   onTaxChange,
   receiving,
+  canReceive,
 }: {
   po: PurchaseOrder;
   receiveQty: Record<string, string>;
@@ -342,6 +347,7 @@ function PoDetail({
   onReceive: (lineId: string, qty: number) => Promise<unknown>;
   onTaxChange: (rate: number) => Promise<unknown>;
   receiving: boolean;
+  canReceive: boolean;
 }) {
   const [taxEdit, setTaxEdit] = useState(String(po.tax_rate_percent));
 
@@ -364,6 +370,9 @@ function PoDetail({
           </Button>
         </div>
       </div>
+      {!canReceive && po.status !== "received" && (
+        <p className="text-xs text-muted-foreground">Administrators and managers can mark items as received.</p>
+      )}
       <ul className="space-y-3">
         {(po.lines ?? []).map((line: PurchaseOrderLine) => {
           const remaining = line.quantity - line.qty_received;
@@ -375,7 +384,7 @@ function PoDetail({
                 Ordered {line.quantity} @ ${line.unit_cost.toFixed(2)} · Received {line.qty_received}
                 {line.part?.name ? ` · Part: ${line.part.name}` : ""}
               </p>
-              {remaining > 0 && (
+              {remaining > 0 && canReceive && (
                 <div className="flex gap-2 mt-2 items-center">
                   <Input
                     className="h-8 w-24"

@@ -2,6 +2,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getCurrentUser } from "@/services/supabaseHelpers";
+import { listPhotoFiles, removePhotoFiles } from "@/services/attachmentService";
 
 export interface Location {
  id: string;
@@ -212,6 +213,7 @@ export const deleteLocation = async (id: string): Promise<void> => {
  }
 
  // Proceed with deletion if no dependencies
+ const photoFiles = await listPhotoFiles("location", id);
  const { error } = await supabase
  .from('locations')
  .delete()
@@ -224,6 +226,7 @@ export const deleteLocation = async (id: string): Promise<void> => {
  throw error;
  }
 
+ await removePhotoFiles(photoFiles);
  toast.success('Location deleted successfully');
  } catch (error) {
  console.error('Error in deleteLocation:', error);

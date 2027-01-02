@@ -123,6 +123,7 @@ const corsTests = [
   path.join("supabase", "functions", "_shared", "cors.test.ts"),
   path.join("supabase", "functions", "_shared", "contact.test.ts"),
   path.join("supabase", "functions", "_shared", "dailyLimit.test.ts"),
+  path.join("supabase", "functions", "_shared", "inviteRules.test.ts"),
   path.join("supabase", "functions", "_shared", "internalCall.test.ts"),
   path.join("supabase", "functions", "_shared", "aiLimit.test.ts"),
   path.join("supabase", "functions", "notify-event", "summary.test.ts"),

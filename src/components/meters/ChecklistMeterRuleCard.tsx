@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Gauge } from "lucide-react";
@@ -60,7 +61,12 @@ export function ChecklistMeterRuleCard({ checklistId, assetIds }: Props) {
   const save = async () => {
     const units = Number(interval);
     if (!meterId || Number.isNaN(units) || units <= 0) return;
-    await upsertChecklistMeterRule(checklistId, meterId, units);
+    try {
+      await upsertChecklistMeterRule(checklistId, meterId, units);
+    } catch {
+      toast.error("Couldn't save. Only the checklist's creator, administrators and managers can change this.");
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["checklist-meter-rule", checklistId] });
   };
 

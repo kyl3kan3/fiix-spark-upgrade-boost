@@ -36,6 +36,13 @@
       "when": 1798571373246,
       "tag": "0004_align_bulk_pm_checklist_recurrence",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798889366189,
+      "tag": "0005_close_security_scan_findings",
+      "breakpoints": true
     }
   ]
 }
